@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parcours Leadership — prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16201D; --paper:#F5F6F2; --card:#FFFFFF; --forest:#0E5A4A; --forest-2:#0A4538;
+  --gold:#F0B429; --clay:#B5432A; --mist:#DCE3DE; --muted:#5B6863; --line:#E3E8E4;
+  --on-forest:#F5F6F2;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#E9EEEA; --paper:#101715; --card:#18211E; --forest:#3FA58A; --forest-2:#2E8A72;
+    --gold:#F0B429; --clay:#E07A5F; --mist:#2A3531; --muted:#9AA8A2; --line:#26302C; --on-forest:#0C1311;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#E9EEEA; --paper:#101715; --card:#18211E; --forest:#3FA58A; --forest-2:#2E8A72;
+  --gold:#F0B429; --clay:#E07A5F; --mist:#2A3531; --muted:#9AA8A2; --line:#26302C; --on-forest:#0C1311;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55}
+h1,h2,h3{font-family:"Bricolage Grotesque","Source Sans 3",system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:24px;font-weight:700}
+h3{font-size:19px;font-weight:700}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 64px}
+.wide{max-width:1080px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:18px}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--forest);display:grid;place-items:center}
+.tag{font-size:13px;color:var(--muted);font-weight:600;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 18px 0;max-width:1080px;margin:0 auto}
+.tab{border:0;background:transparent;color:var(--muted);font-weight:600;padding:10px 14px;border-radius:10px 10px 0 0;border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--forest)}
+.banner{background:var(--mist);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--forest);color:var(--on-forest);min-height:46px}
+.btn:hover{background:var(--forest-2)}
+.btn[disabled]{background:var(--mist);color:var(--muted);cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.danger{background:transparent;color:var(--clay);border:1.5px solid var(--clay)}
+.link{background:none;border:0;color:var(--forest);font-weight:700;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+label{font-weight:600;display:block;margin-bottom:6px}
+input[type=text],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px}
+textarea{min-height:96px;resize:vertical}
+
+/* Le sentier : élément signature */
+.hero{padding:6px 0 18px}
+.hero p{margin-top:8px}
+.trail{position:relative;margin:8px 0 0;padding:0;list-style:none}
+.trail::before{content:"";position:absolute;left:27px;top:20px;bottom:20px;width:4px;border-radius:4px;
+  background:repeating-linear-gradient(to bottom,var(--forest) 0 10px,transparent 10px 18px)}
+.stop{position:relative;display:grid;grid-template-columns:58px 1fr;gap:14px;align-items:start;padding:10px 0}
+.node{position:relative;z-index:1;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+  background:var(--card);border:4px solid var(--forest);font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:22px;color:var(--forest)}
+.node.done{background:var(--gold);border-color:var(--gold);color:#16201D}
+.node.pending{border-style:dashed}
+.stop-card{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--ink)}
+.stop-card:hover{border-color:var(--forest)}
+.bar{height:8px;border-radius:999px;background:var(--mist);overflow:hidden;margin-top:10px}
+.bar > i{display:block;height:100%;background:var(--forest);border-radius:999px}
+.status{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;margin-top:8px}
+.st-none{background:var(--mist);color:var(--ink)}
+.st-pending{background:transparent;border:1.5px dashed var(--forest);color:var(--forest)}
+.st-approved{background:var(--gold);color:#16201D}
+.st-refused{background:transparent;border:1.5px solid var(--clay);color:var(--clay)}
+
+.act{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink)}
+.act:hover{border-color:var(--forest)}
+.tick{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center}
+.tick.on{background:var(--forest);border-color:var(--forest)}
+.kind{font-size:13px;color:var(--muted);font-weight:600}
+
+/* Questionnaire */
+.qnum{font-size:14px;color:var(--muted);font-weight:600}
+.qtext{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(21px,4.6vw,26px);font-weight:500;line-height:1.3;margin:10px 0 22px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:74px}
+.opt b{font-size:22px;font-family:"Bricolage Grotesque",sans-serif}
+.opt span{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.2}
+.opt[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:var(--on-forest)}
+.opt[aria-pressed="true"] span{color:var(--on-forest)}
+.choice{width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font-weight:600}
+.choice.good{border-color:var(--forest);background:var(--forest);color:var(--on-forest)}
+.choice.bad{border-color:var(--clay);color:var(--clay)}
+
+/* Résultats */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart{width:100%;overflow-x:auto}
+.style-row{border-top:1px solid var(--line);padding:12px 0}
+.badges{display:flex;gap:12px;flex-wrap:wrap}
+.badge{width:96px;text-align:center;font-size:13px;font-weight:600}
+.badge .medal{width:64px;height:64px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#16201D;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:22px}
+.badge.off .medal{background:var(--mist);color:var(--muted)}
+.cert{border:3px double var(--forest);border-radius:16px;padding:26px 20px;text-align:center;background:var(--card)}
+.cert h2{font-size:26px;margin:8px 0}
+
+.fiche{margin:8px 0 0;display:grid;grid-template-columns:1fr;gap:2px}
+.fiche dt{font-weight:700;font-size:14px;color:var(--forest);margin-top:8px}
+.fiche dd{margin:0}
+.fold{border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card)}
+.fold[open]{border-color:var(--forest);padding-bottom:12px}
+.fold summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 0}
+.fold summary::-webkit-details-marker{display:none}
+.fnum{flex:none;width:32px;height:32px;border-radius:50%;background:var(--mist);display:grid;place-items:center;font-weight:700;font-size:14px}
+.fold[open] .fnum{background:var(--forest);color:var(--on-forest)}
+/* Formateur */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:32px;line-height:1.1}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700}
+.req{border-left:4px solid var(--gold)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;z-index:20;max-width:90vw}
+@media (prefers-reduced-motion: no-preference){
+  .opt,.choice,.act,.stop-card{transition:border-color .15s,background .15s}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 20l6-10 4 6 3-4 5 8H3z" fill="#F0B429"/><circle cx="17" cy="5" r="2" fill="#F5F6F2"/></svg></span>Parcours Leadership</div>
+  <span class="tag">Prototype</span>
+</header>
+<nav class="tabs" id="tabs" role="tablist"></nav>
+<main id="app" class="wrap" aria-live="polite"><p class="muted">Chargement du parcours…</p></main>
+
+<script>
+/* ---------------- Contenu du parcours ---------------- */
+const STYLES = [
+ {k:"coercitif",n:"Coercitif",d:"Vous savez trancher vite et donner des consignes claires, surtout en urgence.",p:"Réservez ce style aux crises, et expliquez vos décisions une fois l'urgence passée."},
+ {k:"visionnaire",n:"Visionnaire",d:"Vous donnez un cap et du sens, tout en laissant chacun choisir comment y arriver.",p:"Vérifiez que votre vision est comprise : demandez à un collaborateur de la reformuler."},
+ {k:"affiliatif",n:"Affiliatif",d:"Vous prenez soin des relations et de l'harmonie du groupe.",p:"Osez un retour exigeant quand le travail n'est pas au niveau : l'harmonie n'exclut pas l'exigence."},
+ {k:"democratique",n:"Participatif",d:"Vous associez l'équipe aux décisions et faites émerger les idées.",p:"Fixez un délai à chaque consultation pour que la décision ne traîne pas."},
+ {k:"pacesetting",n:"Meneur d'allure",d:"Vous montrez l'exemple et fixez des standards élevés.",p:"Surveillez la fatigue de l'équipe, et confiez davantage au lieu de reprendre vous-même."},
+ {k:"coach",n:"Coach",d:"Vous faites progresser les personnes sur le long terme.",p:"Gardez un œil sur les résultats à court terme pendant que vous développez les compétences."},
+ {k:"bureaucratique",n:"Bureaucratique",d:"Vous garantissez le respect des règles et des procédures.",p:"Demandez-vous régulièrement quelle règle pourrait être simplifiée."},
+ {k:"altruiste",n:"Altruiste",d:"Vous vous mettez au service de l'équipe et de la mission.",p:"Préservez votre propre énergie : servir n'est pas s'oublier."},
+ {k:"innovant",n:"Innovant",d:"Vous ouvrez l'équipe aux idées nouvelles et à l'expérimentation.",p:"Choisissez les idées à mener jusqu'au bout pour éviter la dispersion."}
+];
+const FAMILIES = [
+ {id:1,t:"Les styles de base",m:"Module 1"},
+ {id:2,t:"Les styles d'adaptation",m:"Module 2"},
+ {id:3,t:"Les styles d'inspiration",m:"Module 3"},
+ {id:4,t:"Les styles ancrés dans le contexte",m:"Module 4"}
+];
+const FICHES = [
+ {f:1,n:"Autocratique",au:"Lewin",d:"Le leader décide seul, fixe les tâches et attend qu'elles soient exécutées sans discussion.",a:"Décisions rapides, consignes claires, efficacité en situation d'urgence ou de danger.",i:"Démotivation, peu d'initiative, dépendance de l'équipe envers le chef, idées des autres perdues.",s:"Réserver ce style aux urgences, expliquer ses décisions après coup, consulter l'équipe dès que le temps le permet."},
+ {f:1,n:"Démocratique",au:"Lewin",d:"Le leader associe le groupe aux décisions et l'invite à proposer des solutions.",a:"Forte adhésion, meilleure créativité, bon climat de groupe, responsabilisation de chacun.",i:"Lenteur, risque de débats sans fin, décisions diluées pour contenter tout le monde.",s:"Fixer un délai pour chaque consultation, annoncer clairement qui tranche en dernier ressort, garder les sujets urgents hors du débat."},
+ {f:1,n:"Laissez-faire",au:"Lewin",d:"Le leader délègue presque tout et intervient très peu.",a:"Grande autonomie, liberté appréciée par des experts, place laissée à l'innovation.",i:"Absence de cap, désorganisation, sentiment d'abandon chez les moins expérimentés, conflits non réglés.",s:"Fixer au minimum les objectifs et les échéances, organiser des points réguliers, rester disponible en cas de difficulté."},
+ {f:1,k:"coercitif",n:"Coercitif (directif)",au:"Goleman",d:"« Faites ce que je dis. » Le leader impose et contrôle, souvent sous pression.",a:"Redresse une situation de crise, met fin rapidement à un comportement inacceptable.",i:"Climat dégradé s'il dure, peur, perte de confiance, départ des meilleurs éléments.",s:"Limiter ce style dans le temps, expliquer le pourquoi des consignes, revenir à un style plus participatif dès la crise passée."},
+ {f:1,k:"visionnaire",n:"Autoritaire (visionnaire)",au:"Goleman, Toastmasters",d:"Le leader mobilise autour d'une vision claire et laisse chacun libre de choisir le chemin pour y arriver.",a:"Donne du sens, aligne l'équipe, très efficace en période de changement ou quand l'équipe manque de direction.",i:"Perd sa crédibilité face à des experts plus pointus que lui, risque de vision déconnectée du terrain.",s:"Construire la vision avec les personnes concernées, vérifier qu'elle est comprise en demandant de la reformuler, la relier à des objectifs concrets."},
+ {f:1,k:"affiliatif",n:"Affiliatif",au:"Goleman, Toastmasters",d:"« Les personnes d'abord. » Le leader cherche l'harmonie et crée des liens forts dans l'équipe.",a:"Confiance, solidarité, apaisement des tensions, fidélité de l'équipe.",i:"Évite les conflits nécessaires, tolère la médiocrité, retours insuffisants sur la performance.",s:"Oser des retours exigeants, associer bienveillance et objectifs précis, ne pas confondre harmonie et absence de désaccord."},
+ {f:1,k:"democratique",n:"Participatif",au:"Goleman, Toastmasters",d:"« Qu'en pensez-vous ? » Le leader construit les décisions avec l'équipe, par la consultation et le consensus.",a:"Idées nouvelles, engagement, sentiment d'être écouté et utile.",i:"Réunions nombreuses, lenteur, inadapté aux urgences ou à des équipes peu expérimentées.",s:"Préparer les réunions avec des options claires, limiter la durée des échanges, conclure chaque consultation par une décision annoncée."},
+ {f:1,k:"coach",n:"Coach",au:"Goleman, Toastmasters",d:"Le leader fait grandir chaque personne sur le long terme, en guidant plutôt qu'en donnant les réponses.",a:"Compétences qui progressent, motivation durable, relève préparée.",i:"Demande beaucoup de temps, inefficace avec une personne qui ne veut pas évoluer, résultats lents à court terme.",s:"Cibler les personnes motivées, fixer des objectifs de progrès mesurables, équilibrer développement et résultats immédiats."},
+ {f:1,k:"pacesetting",n:"Meneur d'allure (pacesetting)",au:"Goleman, Toastmasters",d:"« Faites comme moi, maintenant. » Le leader fixe des standards très élevés et montre lui-même l'exemple.",a:"Résultats rapides avec une équipe compétente et motivée, exemplarité visible.",i:"Épuisement, pression permanente, découragement des moins rapides, leader qui refait le travail lui-même.",s:"Adapter les exigences au niveau de chacun, déléguer au lieu de reprendre, surveiller la fatigue et reconnaître les efforts."},
+ {f:1,k:"bureaucratique",n:"Bureaucratique",au:"Toastmasters",d:"Le leader s'appuie sur les règles, les procédures et la hiérarchie.",a:"Sécurité, conformité, équité de traitement, traçabilité des décisions.",i:"Rigidité, lenteur, peu d'innovation, démotivation des personnes créatives.",s:"Revoir régulièrement les procédures inutiles, expliquer le sens des règles, laisser des marges d'initiative là où le risque est faible."},
+ {f:1,k:"altruiste",n:"Altruiste",au:"Toastmasters",d:"Le leader se met au service de l'équipe et de la mission, et fait passer les besoins des autres avant les siens.",a:"Confiance, loyauté, climat de générosité, exemple inspirant dans les associations et l'éducation.",i:"Épuisement personnel, risque d'être exploité, difficulté à dire non ou à exiger.",s:"Préserver son énergie, apprendre à refuser, associer le service à des attentes claires envers l'équipe."},
+ {f:1,k:"innovant",n:"Innovant",au:"Toastmasters",d:"Le leader encourage la créativité, l'expérimentation et les nouvelles idées.",a:"Solutions originales, adaptation au changement, équipe stimulée.",i:"Dispersion, instabilité, projets lancés mais non terminés, fatigue face aux changements constants.",s:"Choisir les idées à mener jusqu'au bout, tester à petite échelle avant de généraliser, garder des repères stables pour l'équipe."},
+ {f:1,n:"Appauvri (1,1)",au:"Blake et Mouton",d:"Le leader s'intéresse peu à la tâche comme aux personnes ; il fait le minimum.",a:"Aucun sur la durée. Il peut seulement signaler un épuisement ou un poste mal défini.",i:"Équipe livrée à elle-même, résultats faibles, climat dégradé.",s:"Identifier la cause (fatigue, démotivation, poste inadapté), se fixer un premier objectif simple, demander un accompagnement."},
+ {f:1,n:"Centré sur la tâche (9,1)",au:"Blake et Mouton",d:"Les résultats passent avant tout ; les personnes sont vues comme des moyens.",a:"Objectifs atteints à court terme, organisation rigoureuse.",i:"Usure des équipes, absentéisme, départs, faible créativité.",s:"Prendre le temps d'écouter, reconnaître les efforts, impliquer l'équipe dans l'organisation du travail."},
+ {f:1,n:"Club social (1,9)",au:"Blake et Mouton",d:"La bonne ambiance passe avant tout ; les objectifs sont secondaires.",a:"Climat agréable, faible conflit, équipe soudée.",i:"Résultats faibles, performances non suivies, frustration des plus engagés.",s:"Fixer des objectifs clairs, suivre les résultats ensemble, montrer que l'exigence peut rester bienveillante."},
+ {f:1,n:"Compromis (5,5)",au:"Blake et Mouton",d:"Un peu d'intérêt pour la tâche, un peu pour les personnes, sans excès.",a:"Stabilité, équilibre apparent, peu de crises.",i:"Médiocrité tranquille, peu d'ambition, potentiel inexploité.",s:"Viser plus haut sur les deux axes, se fixer un défi collectif ambitieux, associer l'équipe à sa réussite."},
+ {f:1,n:"Leader d'équipe (9,9)",au:"Blake et Mouton",d:"Fort engagement à la fois sur les résultats et sur les personnes.",a:"Performance durable, engagement élevé, confiance mutuelle. C'est le style visé à long terme.",i:"Exige beaucoup d'énergie et de temps, difficile à tenir en période de crise.",s:"Partager le leadership pour ne pas tout porter seul, garder des moments de recul, adapter le style aux situations exceptionnelles."},
+ {f:2,n:"Diriger",au:"Hersey et Blanchard",d:"Le leader donne des consignes précises et contrôle de près ; il s'adresse au débutant enthousiaste (compétence faible, motivation forte).",a:"Apprentissage rapide, erreurs évitées, débutant rassuré par un cadre clair.",i:"Étouffe un collaborateur déjà compétent, crée de la dépendance s'il dure trop.",s:"Donner des modèles et des exemples, réduire le contrôle à mesure que la compétence augmente, annoncer dès le départ l'étape suivante vers plus d'autonomie."},
+ {f:2,n:"Entraîner",au:"Hersey et Blanchard",d:"Le leader explique, encourage et décide encore ; il s'adresse à l'apprenant découragé (compétence moyenne, motivation fragile).",a:"Restaure la confiance, consolide les compétences, maintient l'engagement dans les moments difficiles.",i:"Demande beaucoup de temps et de présence, risque de rester trop longtemps à ce stade.",s:"Célébrer les petits progrès, transformer les erreurs en apprentissages, associer progressivement le collaborateur aux décisions."},
+ {f:2,n:"Soutenir",au:"Hersey et Blanchard",d:"Le leader écoute, rassure et partage la décision ; il s'adresse au compétent hésitant (compétence bonne, motivation variable).",a:"Relance la motivation, valorise l'expertise, renforce la confiance mutuelle.",i:"Manque de fermeté si les problèmes persistent, risque d'écouter sans jamais agir.",s:"Chercher la cause de l'hésitation, confier une responsabilité valorisante, conclure chaque échange par un engagement concret."},
+ {f:2,n:"Déléguer",au:"Hersey et Blanchard",d:"Le leader confie la tâche et la responsabilité ; il s'adresse à l'expert autonome (compétence et motivation fortes).",a:"Autonomie, valorisation, temps libéré pour le leader, préparation de la relève.",i:"Sentiment d'abandon sans suivi, dérives non repérées à temps.",s:"Fixer clairement le résultat attendu et l'échéance, convenir d'un point de suivi léger, rester disponible sans contrôler."},
+ {f:2,n:"Leader orienté tâche ou relation",au:"Fiedler",d:"Chaque leader a un style naturel, centré soit sur la tâche, soit sur la relation, et ce style change difficilement. On adapte donc la situation au leader, ou on choisit le bon leader pour la situation.",a:"Réaliste sur les limites de chacun, aide à bien répartir les rôles et les responsabilités.",i:"Peut décourager l'effort de progression personnelle, suppose de pouvoir modifier la situation ou de changer de responsable.",s:"Bien connaître son style naturel, s'entourer de profils complémentaires, confier les situations difficiles à la personne la mieux adaptée."},
+ {f:3,n:"Transactionnel",au:"Burns, Bass",d:"Le leader fonctionne par échange : objectifs, récompenses en cas de réussite, sanctions en cas d'échec.",a:"Attentes claires, performance mesurable, efficace pour les tâches routinières.",i:"Engagement limité au contrat, peu d'initiative, motivation qui disparaît avec la récompense.",s:"Expliquer le sens des objectifs, reconnaître aussi les efforts et pas seulement les résultats, compléter par des leviers transformationnels."},
+ {f:3,n:"Transformationnel",au:"Burns, Bass",d:"Le leader élève les personnes au-delà de leur intérêt personnel par les « 4 I » : influence idéalisée, motivation inspirante, stimulation intellectuelle, considération individualisée.",a:"Engagement profond, dépassement de soi, accompagnement réussi du changement.",i:"Dépendance au charisme du leader, risque de promesses non tenues, fatigue si l'enthousiasme est permanent.",s:"Appuyer la vision sur des résultats concrets, préparer d'autres leaders pour ne pas tout centrer sur soi, garder une base transactionnelle solide."},
+ {f:3,n:"Serviteur",au:"Greenleaf",d:"Le leader sert d'abord ; il se demande de quoi son équipe a besoin pour réussir et grandir.",a:"Confiance, fidélité, épanouissement des personnes, culture de l'entraide.",i:"Peut être perçu comme faible, lenteur des décisions, risque de négliger les résultats.",s:"Garder un cap clair, savoir trancher quand il le faut, rappeler que servir n'est pas tout accepter."},
+ {f:3,n:"Authentique",au:"George, Avolio",d:"Le leader agit selon des valeurs claires, avec cohérence entre ses paroles et ses actes, et reconnaît ses erreurs.",a:"Crédibilité, confiance durable, exemple éthique pour l'équipe.",i:"Peut devenir rigide au nom de ses valeurs, s'exposer en se montrant vulnérable.",s:"Rester ouvert aux valeurs des autres, demander régulièrement des retours sur son comportement, adapter la forme sans renoncer au fond."},
+ {f:3,n:"Niveau 5",au:"Collins",d:"Le leader combine une grande humilité personnelle et une volonté professionnelle farouche.",a:"Organisations solides et durables, succès attribué à l'équipe, relève préparée.",i:"Leader peu visible à l'extérieur, parfois sous-estimé, mérites personnels peu reconnus.",s:"Porter publiquement la voix de l'organisation quand c'est utile, documenter les réussites, préparer activement son successeur."},
+ {f:3,n:"Adaptatif",au:"Heifetz",d:"Face aux défis sans solution connue, le leader aide le groupe à changer ses habitudes, ses valeurs ou ses croyances, au lieu d'imposer une solution technique.",a:"Changements profonds et durables, groupe qui apprend à résoudre lui-même ses problèmes.",i:"Inconfort, résistances fortes, processus long, leader parfois contesté.",s:"Distinguer d'abord technique et adaptatif, doser le rythme du changement, protéger ceux qui osent poser les vraies questions."},
+ {f:4,n:"Ubuntu",au:"Mbigi",d:"« Je suis parce que nous sommes. » Le leader tire sa force de la communauté et lui doit des comptes ; il agit par la solidarité, le consensus et le respect de la dignité de chacun.",a:"Forte cohésion, légitimité culturelle, sens du collectif, entraide spontanée.",i:"Décisions lentes, pression du groupe sur l'individu, difficulté à sanctionner un membre de la communauté.",s:"Associer solidarité et exigence, laisser une place à l'initiative individuelle, définir clairement les responsabilités de chacun."},
+ {f:4,n:"Palabre",au:"Tradition africaine",d:"La décision naît de la parole donnée à tous, sans interruption, jusqu'à une solution que chacun peut accepter ; un sage reformule et veille à l'équilibre des échanges.",a:"Chacun se sent entendu, adhésion forte et durable, conflits apaisés en profondeur.",i:"Très long, influence des plus puissants ou des plus âgés, inadapté aux urgences.",s:"Fixer la durée et les règles au départ, désigner un animateur neutre, donner explicitement la parole aux jeunes et aux femmes, consigner les accords par écrit."},
+ {f:4,n:"Partagé (distribué)",au:"Spillane, Pearce",d:"Le leadership ne repose pas sur une seule personne ; il circule selon les compétences de chacun.",a:"Responsabilisation, meilleure utilisation des talents, organisation moins dépendante d'une seule personne.",i:"Flou sur qui décide, risque de conflits de pouvoir, dilution des responsabilités.",s:"Préciser par écrit qui décide de quoi, garder un coordinateur, faire régulièrement le point sur la répartition des rôles."},
+ {f:4,n:"Pédagogique",au:"Hallinger",d:"Le chef d'établissement place la qualité de l'enseignement et les apprentissages des élèves au centre de son action.",a:"Meilleurs résultats des élèves, enseignants soutenus, projet d'établissement cohérent.",i:"Gestion administrative et financière parfois négligée, forte charge de travail.",s:"Déléguer une partie de l'administratif, organiser des visites de classe régulières et bienveillantes, s'appuyer sur des enseignants référents."},
+ {f:4,n:"Leadership de soi",au:"Manz",d:"La capacité à se fixer un cap, à se motiver et à tenir ses engagements avant de diriger les autres.",a:"Crédibilité, exemplarité, résistance au stress, base de tous les autres styles.",i:"Peut tourner au perfectionnisme ou à l'isolement s'il n'est pas relié aux autres.",s:"Se fixer peu d'objectifs mais les tenir, faire un bilan personnel chaque semaine, chercher un mentor ou un binôme de progression."}
+];
+const ficheOf = k => FICHES.find(x=>x.k===k);
+
+const ITEMS = [
+ "En situation difficile, je donne des ordres clairs et j'attends qu'ils soient exécutés sans discussion.",
+ "J'explique souvent à l'équipe où nous allons et pourquoi.",
+ "Je veille d'abord à ce que les membres de l'équipe s'entendent bien.",
+ "Avant une décision importante, je demande l'avis de l'équipe.",
+ "Je fixe des objectifs très élevés et je montre moi-même l'exemple.",
+ "Je prends du temps pour aider chacun à identifier ses forces et ses faiblesses.",
+ "Je m'assure que les règles et les procédures sont respectées.",
+ "Je fais passer les besoins de l'équipe avant les miens.",
+ "J'encourage l'équipe à proposer de nouvelles idées.",
+ "Je contrôle de près le travail de mes collaborateurs.",
+ "Je fixe le cap, mais je laisse chacun choisir comment y arriver.",
+ "Je félicite souvent et j'évite les critiques en public.",
+ "J'organise des réunions pour construire les solutions ensemble.",
+ "Je m'impatiente quand le travail n'avance pas assez vite.",
+ "Je confie des tâches difficiles pour faire progresser, même si cela ralentit le travail.",
+ "Je préfère que chaque tâche suive un processus écrit.",
+ "Je donne de mon temps personnel pour aider un collaborateur en difficulté.",
+ "J'accepte qu'on essaie de nouvelles méthodes, quitte à se tromper.",
+ "Quand un collaborateur se trompe, je le recadre immédiatement et fermement.",
+ "Je relie les tâches quotidiennes à la mission de l'organisation.",
+ "En cas de conflit, je cherche d'abord à apaiser les esprits.",
+ "J'accepte de changer d'avis quand le groupe propose une meilleure idée.",
+ "Je préfère reprendre une tâche moi-même plutôt que d'attendre qu'elle soit bien faite.",
+ "J'ai des entretiens réguliers avec mes collaborateurs sur leur progression.",
+ "Je documente les décisions et les responsabilités de chacun.",
+ "Je considère que mon rôle est de servir la mission et les personnes.",
+ "Je remets en question les façons de faire habituelles."
+];
+const SCALE = ["Jamais","Rarement","Parfois","Souvent","Toujours"];
+
+const LEVELS = [
+ {id:"L1",n:1,t:"Se connaître pour diriger",s:"Votre style naturel et ses effets sur les autres.",acts:[
+   {id:"l1a",type:"lecture",t:"Leader, manager, chef",body:[
+     "Le chef tient son autorité d'un titre ou d'une position. Le manager organise, planifie et contrôle les ressources. Le leader donne envie de le suivre, avec ou sans titre.",
+     "Une même personne peut jouer les trois rôles. Ce parcours vous aide à développer le troisième.",
+     "À méditer : pensez à une personne que vous avez suivie sans qu'elle ait de titre. Qu'est-ce qui vous donnait envie de la suivre ?"]},
+   {id:"l1b",type:"lecture",t:"Les 3 styles de Kurt Lewin",body:[
+     "Autocratique : le leader décide seul et donne les ordres. Utile en urgence, démotivant s'il dure.",
+     "Démocratique : le leader associe le groupe aux décisions. Il favorise l'adhésion et la créativité, au prix d'un peu de lenteur.",
+     "Laissez-faire : le leader délègue presque tout. Il convient à des experts très autonomes, mais laisse les autres sans cap.",
+     "Dans ses expériences de 1939, Lewin a observé que le style démocratique produisait le meilleur climat de groupe."]},
+   {id:"l1q",type:"questionnaire",t:"Découvrez votre style de leadership",info:"27 affirmations · environ 10 minutes"},
+   {id:"l1r",type:"reflexion",t:"Ma carte de leader",fields:["Le style que je veux développer, et pourquoi","Une situation récente où mon style a bien fonctionné","Une situation où il a été inadapté"]}
+ ]},
+ {id:"L2",n:2,t:"S'adapter aux situations",s:"Le bon style pour chaque personne et chaque tâche.",acts:[
+   {id:"l2a",type:"lecture",t:"Les 4 niveaux, les 4 styles",body:[
+     "Deux questions guident tout diagnostic : la personne sait-elle faire cette tâche ? Veut-elle la faire ?",
+     "Débutant enthousiaste (compétence faible, motivation forte) : diriger, avec des consignes précises.",
+     "Apprenant découragé (compétence moyenne, motivation fragile) : entraîner, en expliquant et en encourageant.",
+     "Compétent hésitant (compétence bonne, motivation variable) : soutenir, en écoutant et en partageant la décision.",
+     "Expert autonome (compétence et motivation fortes) : déléguer la tâche et la responsabilité.",
+     "Attention : le niveau dépend de la tâche, pas de la personne. Une experte peut être débutante sur une tâche nouvelle."]},
+   {id:"l2q",type:"quiz",t:"Diagnostiquer 6 personnages",info:"6 situations · choisissez le style adapté",qs:[
+     {q:"Awa, 23 ans, enseignante stagiaire, pleine d'énergie, n'a jamais préparé de fiche de séquence.",a:0,e:"Compétence faible, motivation forte : il faut diriger, avec des modèles et des visites rapprochées."},
+     {q:"Konan, comptable depuis 15 ans, maîtrise tout mais se démotive depuis le refus de sa promotion.",a:2,e:"La compétence est là, c'est la motivation qui manque : soutenir, écouter, l'associer aux décisions."},
+     {q:"Fatou, chargée de communication depuis 6 mois, doute d'elle après deux campagnes peu réussies.",a:1,e:"Compétence moyenne, confiance fragile : entraîner, en expliquant et en encourageant."},
+     {q:"Yao, coordinateur terrain depuis 8 ans, autonome, rapports toujours remis à temps.",a:3,e:"Compétence et motivation fortes : déléguer, en fixant le résultat attendu."},
+     {q:"Mariam, formatrice expérimentée, gère pour la première fois un budget de projet, avec enthousiasme.",a:0,e:"Sur cette tâche nouvelle, elle est débutante : diriger, même si elle est experte ailleurs."},
+     {q:"Serge, technicien compétent, hésite à partir seul depuis un incident chez un client.",a:2,e:"Bonne compétence, motivation variable : soutenir, l'accompagner une fois, puis le laisser faire."}],
+     opts:["Diriger","Entraîner","Soutenir","Déléguer"]},
+   {id:"l2r",type:"reflexion",t:"Mon équipe",fields:["Collaborateur 1 (initiales) : son niveau, le style à adopter, ma première action","Collaborateur 2 (initiales) : son niveau, le style à adopter, ma première action"]}
+ ]},
+ {id:"L3",n:3,t:"Inspirer et mobiliser",s:"Vision, valeurs et confiance.",acts:[
+   {id:"l3a",type:"lecture",t:"Gérer ou inspirer : les « 4 I »",body:[
+     "Le leader transactionnel échange : des objectifs contre des récompenses ou des sanctions. Il assure la base.",
+     "Le leader transformationnel élève les personnes grâce à quatre leviers : l'influence idéalisée (être un modèle), la motivation inspirante (donner du sens), la stimulation intellectuelle (encourager à penser autrement) et la considération individualisée (prendre en compte chaque personne).",
+     "Les deux sont nécessaires : le second s'ajoute au premier, il ne le remplace pas."]},
+   {id:"l3b",type:"lecture",t:"Problème technique ou défi adaptatif ?",body:[
+     "Un problème technique a une solution connue : un expert ou une procédure suffit. Exemple : un générateur en panne.",
+     "Un défi adaptatif demande que les personnes changent leurs habitudes ou leurs croyances. Exemple : des enseignants qui refusent un nouvel outil numérique.",
+     "L'erreur la plus fréquente consiste à traiter un défi adaptatif avec une solution technique, comme une note de service."]},
+   {id:"l3r",type:"reflexion",t:"Ma vision en 5 temps",fields:["D'où nous partons","Où nous allons","Pourquoi c'est important","Ce que j'attends de chacun","Notre premier pas"]}
+ ]},
+ {id:"L4",n:4,t:"Ancrer son leadership",s:"Ubuntu, palabre et passage à l'action.",acts:[
+   {id:"l4a",type:"lecture",t:"Ubuntu et palabre",body:[
+     "Ubuntu se résume par « je suis parce que nous sommes » : le leader tire sa force de la communauté et lui doit des comptes. Ses valeurs : solidarité, consensus, dignité de chacun.",
+     "La palabre donne la parole à tous, sans interruption, et cherche une solution que chacun peut accepter plutôt qu'un vote.",
+     "Sa limite : l'influence des plus puissants. Le rôle du sage, qui reformule et veille à ce que chacun parle, est donc essentiel."]},
+   {id:"l4r",type:"reflexion",t:"Mon plan d'action à 90 jours",fields:["Engagement à 30 jours, et comment je saurai qu'il est tenu","Engagement à 60 jours, et son indicateur","Engagement à 90 jours, et son indicateur"]}
+ ]}
+];
+const ALL_ACTS = LEVELS.flatMap(l => l.acts);
+
+/* ---------------- Utilitaires ---------------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $app = document.getElementById("app");
+const $tabs = document.getElementById("tabs");
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function deepMerge(a,b){const o=Array.isArray(a)?[...a]:{...(a||{})};for(const k in b){const v=b[k];o[k]=(v&&typeof v==="object"&&!Array.isArray(v))?deepMerge(o[k],v):v}return o}
+function seededOrder(n, seed){const arr=[...Array(n).keys()];let h=0;for(const c of String(seed))h=(h*31+c.charCodeAt(0))>>>0;for(let i=n-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function scoresFrom(ans){const s={};STYLES.forEach(st=>s[st.k]=0);for(let i=0;i<ITEMS.length;i++){const v=ans?.[i];if(v)s[STYLES[i%9].k]+=v}return s}
+function band(v){return v>=12?"dominant":v>=9?"reserve":"develop"}
+function dominantOf(scores){if(!scores)return[];return STYLES.filter(s=>(scores[s.k]||0)>=12).sort((a,b)=>scores[b.k]-scores[a.k]).map(s=>s.k)}
+function styleName(k){return STYLES.find(s=>s.k===k)?.n||k}
+function levelProgress(level, me){const req=level.acts;const done=req.filter(a=>me?.done?.[a.id]).length;return {done,total:req.length}}
+function fmtDate(iso){try{return new Date(iso).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}catch{return ""}}
+
+/* ---------------- Couche de données ---------------- */
+const S = {db:null,user:null,uid:null,trainer:false,demo:false,me:null,meLoaded:false,priv:{},all:[],
+  view:"home",tab:"parcours",levelId:null,actId:null,qIndex:0,focusId:null,writeQ:Promise.resolve(),readOnly:false};
+const mem = {participants:{}, priv:{}};
+
+function enqueue(fn){S.writeQ=S.writeQ.then(fn).catch(err=>{
+  console.error(err);
+  if(err&&err.code==="invalid_argument"){S.readOnly=true;toast("Enregistrement impossible : demandez un accès « Contributeur » au formateur.")}
+  else toast("Enregistrement momentanément impossible. Réessayez.");
+});return S.writeQ}
+
+async function saveMe(patch){
+  patch = {...patch, updatedAt:new Date().toISOString()};
+  if(S.demo){mem.participants[S.uid]=deepMerge(mem.participants[S.uid],patch);S.me=mem.participants[S.uid];S.all=Object.entries(mem.participants).map(([id,d])=>({id,...d}));render();return}
+  S.me = deepMerge(S.me, patch); render();
+  return enqueue(async()=>{const ref=S.db.doc("participants/"+S.uid);const snap=await ref.get();if(snap.exists)await ref.update(patch);else await ref.set(deepMerge({},S.me))});
+}
+async function savePriv(patch){
+  S.priv = deepMerge(S.priv, patch);
+  if(S.demo){mem.priv=S.priv;return}
+  return enqueue(async()=>{const ref=S.db.doc("data/users/"+S.uid+"/journal");const snap=await ref.get();if(snap.exists)await ref.update(patch);else await ref.set(S.priv)});
+}
+async function saveOther(id, patch){
+  patch = {...patch, updatedAt:new Date().toISOString()};
+  if(S.demo){mem.participants[id]=deepMerge(mem.participants[id],patch);if(id===S.uid)S.me=mem.participants[id];S.all=Object.entries(mem.participants).map(([i,d])=>({id:i,...d}));render();return}
+  return enqueue(()=>S.db.doc("participants/"+id).update(patch));
+}
+
+async function boot(){
+  render();
+  const c = window.claude;
+  let db=null,user=null;
+  if(c && typeof c.use==="function"){
+    try{[db,user]=await Promise.all([c.use("db"),c.use("user")])}catch(e){db=null;user=null}
+  }
+  let uid = user ? await user.id() : null;
+  if(!db || !uid){
+    S.demo=true; S.uid="demo"; S.trainer=true; S.meLoaded=true; S.me=null; render(); return;
+  }
+  S.db=db; S.user=user; S.uid=uid;
+  S.trainer = await user.canEdit();
+  db.doc("participants/"+uid).onSnapshot(snap=>{S.me=snap.exists?snap.data():null;S.meLoaded=true;render()},err=>{console.error(err);S.meLoaded=true;render()});
+  db.doc("data/users/"+uid+"/journal").onSnapshot(snap=>{if(snap.exists&&!snap.metadata.hasPendingWrites){S.priv=deepMerge({},snap.data())}},()=>{});
+  if(S.trainer){
+    db.collection("participants").onSnapshot(q=>{S.all=q.docs.map(d=>({id:d.id,...d.data()}));if(S.tab==="formateur")render()},err=>console.error(err));
+  }
+}
+
+/* ---------------- Navigation ---------------- */
+function go(view, extra={}){Object.assign(S,{view},extra);render();window.scrollTo({top:0,behavior:"instant"})}
+function setTab(tab){S.tab=tab;go(tab==="parcours"?"home":tab)}
+function renderTabs(){
+  if(!S.meLoaded){$tabs.innerHTML="";return}
+  const tabs=S.me?[["parcours","Mon parcours"],["resultats","Mes résultats"],["styles","Les styles"],["badges","Badges"]]:[["parcours","Mon parcours"]];
+  if(S.trainer)tabs.push(["formateur","Espace formateur"]);
+  if(tabs.length<2){$tabs.innerHTML="";return}
+  $tabs.innerHTML=tabs.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join("");
+}
+$tabs.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
+
+/* ---------------- Rendu ---------------- */
+function render(){
+  renderTabs();
+  if(!S.meLoaded){$app.className="wrap";$app.innerHTML=`<p class="muted">Chargement du parcours…</p>`;return}
+  const demoBanner = S.demo?`<div class="banner"><b>Mode démonstration.</b> Ouvrez la page publiée et connectez-vous pour que vos réponses soient enregistrées et visibles par le formateur.</div>`:"";
+  if(!S.me && S.tab!=="formateur"){ $app.className="wrap"; $app.innerHTML=demoBanner+viewOnboarding(); bindOnboarding(); return }
+  $app.className = S.tab==="formateur" ? "wrap wide" : "wrap";
+  let html="";
+  if(S.tab==="formateur") html=viewTrainer();
+  else if(S.tab==="resultats") html=viewResults(S.me);
+  else if(S.tab==="badges") html=viewBadges();
+  else if(S.tab==="styles") html=viewStyles();
+  else if(S.view==="level") html=viewLevel();
+  else if(S.view==="act") html=viewAct();
+  else html=viewHome();
+  $app.innerHTML=demoBanner+html;
+  bindView();
+}
+
+function viewOnboarding(){
+  return `<section class="stack" style="padding-top:10px">
+    <h1>Bienvenue dans votre parcours de leadership</h1>
+    <p class="muted">Quatre niveaux, des activités courtes et un profil personnel. Votre formateur valide chaque niveau.</p>
+    <form id="onb" class="card stack">
+      <div><label for="nm">Votre nom, tel qu'il apparaîtra sur l'attestation</label><input id="nm" type="text" autocomplete="name" required maxlength="80"></div>
+      <div><label for="gp">Code de votre groupe</label><input id="gp" type="text" required maxlength="24" placeholder="Exemple : ABJ-OCT26" style="text-transform:uppercase"></div>
+      <button class="btn" type="submit">Commencer le parcours</button>
+    </form>
+  </section>`;
+}
+function bindOnboarding(){
+  const f=document.getElementById("onb"); if(!f)return;
+  f.addEventListener("submit",e=>{e.preventDefault();const nm=f.querySelector("#nm").value.trim();const gp=f.querySelector("#gp").value.trim().toUpperCase();if(!nm||!gp)return;
+    saveMe({displayName:nm,group:gp,joinedAt:new Date().toISOString(),done:{},levels:{}});S.tab="parcours";S.view="home"});
+}
+
+function statusPill(st){const m={pending:["st-pending","En attente de validation"],approved:["st-approved","Niveau validé"],refused:["st-refused","À reprendre"]};const [c,l]=m[st]||["st-none","En cours"];return `<span class="status ${c}">${l}</span>`}
+
+function viewHome(){
+  const me=S.me;
+  const totalDone=ALL_ACTS.filter(a=>me.done?.[a.id]).length;
+  const approved=LEVELS.filter(l=>me.levels?.[l.id]?.status==="approved").length;
+  return `<section class="hero">
+    <h1>Bonjour ${esc(me.displayName)}</h1>
+    <p class="muted">Groupe ${esc(me.group)} · ${totalDone} activité${totalDone>1?"s":""} sur ${ALL_ACTS.length} · ${approved} niveau${approved>1?"x":""} validé${approved>1?"s":""} sur 4</p>
+  </section>
+  <ol class="trail" aria-label="Les 4 niveaux du parcours">
+    ${LEVELS.map(l=>{const p=levelProgress(l,me);const st=me.levels?.[l.id]?.status;const cls=st==="approved"?"done":st==="pending"?"pending":"";
+      return `<li class="stop"><span class="node ${cls}" aria-hidden="true">${st==="approved"?"★":l.n}</span>
+      <button class="stop-card" data-level="${l.id}"><span class="kind">Niveau ${l.n}</span><h3>${esc(l.t)}</h3><p class="muted small">${esc(l.s)}</p>
+      <div class="bar" aria-hidden="true"><i style="width:${Math.round(p.done/p.total*100)}%"></i></div>
+      <span class="small muted">${p.done} sur ${p.total} activités</span> ${statusPill(st)}</button></li>`}).join("")}
+  </ol>`;
+}
+
+function viewLevel(){
+  const l=LEVELS.find(x=>x.id===S.levelId); const me=S.me; const p=levelProgress(l,me); const lv=me.levels?.[l.id]||{};
+  const canSubmit = p.done===p.total && lv.status!=="pending" && lv.status!=="approved";
+  const kindLabel={lecture:"Lecture",questionnaire:"Questionnaire",quiz:"Mise en situation",reflexion:"Réflexion personnelle"};
+  return `<button class="link" data-home>Retour au parcours</button>
+  <section class="stack" style="margin-top:8px">
+    <div><span class="kind">Niveau ${l.n}</span><h1>${esc(l.t)}</h1><p class="muted" style="margin-top:6px">${esc(l.s)}</p>${statusPill(lv.status)}</div>
+    ${lv.status==="refused"&&lv.comment?`<div class="card" style="border-color:var(--clay)"><b>Commentaire du formateur :</b> ${esc(lv.comment)}</div>`:""}
+    ${lv.status==="approved"&&lv.comment?`<div class="card"><b>Commentaire du formateur :</b> ${esc(lv.comment)}</div>`:""}
+    <div class="stack">${l.acts.map(a=>`<button class="act" data-act="${a.id}"><span class="tick ${me.done?.[a.id]?"on":""}" aria-hidden="true">${me.done?.[a.id]?'<svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>':""}</span>
+      <span><span class="kind">${kindLabel[a.type]}${a.info?" · "+esc(a.info):""}</span><br><b>${esc(a.t)}</b></span><span style="position:absolute;left:-9999px">${me.done?.[a.id]?"terminée":"à faire"}</span></button>`).join("")}</div>
+    <div class="card stack">
+      <h3>Valider le niveau</h3>
+      <p class="muted small">${lv.status==="pending"?"Votre demande est chez le formateur. Vous serez notifié de sa décision ici.":lv.status==="approved"?"Ce niveau est validé : votre badge est dans l'onglet Badges.":p.done<p.total?`Terminez les ${p.total-p.done} activité${p.total-p.done>1?"s":""} restante${p.total-p.done>1?"s":""} pour soumettre ce niveau au formateur.`:"Toutes les activités sont faites : soumettez le niveau à votre formateur."}</p>
+      <div><button class="btn" data-submit="${l.id}" ${canSubmit?"":"disabled"}>Soumettre le niveau ${l.n}</button></div>
+    </div>
+  </section>`;
+}
+
+function findAct(id){for(const l of LEVELS){const a=l.acts.find(x=>x.id===id);if(a)return {a,l}}return {}}
+
+function viewAct(){
+  const {a,l}=findAct(S.actId); const back=`<button class="link" data-level="${l.id}">Retour au niveau ${l.n}</button>`;
+  if(a.type==="lecture") return `${back}<article class="stack" style="margin-top:8px"><h1>${esc(a.t)}</h1>${a.body.map(p=>`<p>${esc(p)}</p>`).join("")}
+    <div><button class="btn" data-done="${a.id}">${S.me.done?.[a.id]?"Lu, revenir au niveau":"J'ai lu ce contenu"}</button></div></article>`;
+  if(a.type==="reflexion"){const vals=S.priv?.reflex?.[a.id]||{};
+    return `${back}<form id="refl" class="stack" style="margin-top:8px"><h1>${esc(a.t)}</h1><p class="muted small">Vos réponses restent privées : le formateur voit seulement que l'activité est faite.</p>
+    ${a.fields.map((f,i)=>`<div><label for="f${i}">${esc(f)}</label><textarea id="f${i}" maxlength="1200">${esc(vals["f"+i]||"")}</textarea></div>`).join("")}
+    <div><button class="btn" type="submit">Enregistrer ma réflexion</button></div></form>`}
+  if(a.type==="quiz") return viewQuiz(a,back);
+  if(a.type==="questionnaire") return viewQuestionnaire(a,back);
+  return back;
+}
+
+function viewQuestionnaire(a,back){
+  const ans=S.priv?.answers||{}; const order=seededOrder(ITEMS.length,S.uid);
+  const answered=Object.keys(ans).length;
+  if(S.qIndex>=ITEMS.length){
+    return `${back}<section class="stack" style="margin-top:8px"><h1>Questionnaire terminé</h1><p>Vos ${ITEMS.length} réponses sont enregistrées. Votre profil est prêt.</p><div class="row"><button class="btn" data-goresults>Voir mon profil</button><button class="btn ghost" data-restart>Modifier mes réponses</button></div></section>`;
+  }
+  const idx=order[S.qIndex]; const cur=ans[idx];
+  return `${back}<section style="margin-top:8px">
+    <div class="row" style="justify-content:space-between"><span class="qnum">Affirmation ${S.qIndex+1} sur ${ITEMS.length}</span><span class="qnum">${answered} réponse${answered>1?"s":""}</span></div>
+    <div class="bar" aria-hidden="true"><i style="width:${Math.round(S.qIndex/ITEMS.length*100)}%"></i></div>
+    <p class="qtext">${esc(ITEMS[idx])}</p>
+    <div class="scale" role="group" aria-label="Fréquence">${SCALE.map((l,i)=>`<button class="opt" data-ans="${i+1}" data-idx="${idx}" aria-pressed="${cur===i+1}"><b>${i+1}</b><span>${l}</span></button>`).join("")}</div>
+    <p class="muted small" style="margin-top:14px">Répondez selon ce que vous faites réellement, pas selon ce que vous aimeriez faire.</p>
+    <div class="row" style="margin-top:18px;justify-content:space-between"><button class="btn ghost" data-prev ${S.qIndex===0?"disabled":""}>Précédente</button><button class="btn ghost" data-next ${cur?"":"disabled"}>Suivante</button></div>
+  </section>`;
+}
+
+function viewQuiz(a,back){
+  const st=S.priv?.quiz?.[a.id]||{}; const i=S.qIndex;
+  if(i>=a.qs.length){const score=a.qs.filter((q,k)=>st[k]===q.a).length;
+    return `${back}<section class="stack" style="margin-top:8px"><h1>${score} bonne${score>1?"s":""} réponse${score>1?"s":""} sur ${a.qs.length}</h1><p>${score>=5?"Très bon diagnostic : vous lisez bien le niveau d'autonomie des personnes.":score>=3?"Bon début. Relisez les cas où vous vous êtes trompé : la clé est souvent de juger la tâche, pas la personne.":"Relisez la lecture « Les 4 niveaux, les 4 styles », puis refaites l'exercice."}</p>
+    <div class="row"><button class="btn" data-level="${S.levelId}">Revenir au niveau</button><button class="btn ghost" data-restartquiz="${a.id}">Refaire l'exercice</button></div></section>`}
+  const q=a.qs[i]; const chosen=(st[i]==null)?undefined:st[i];
+  return `${back}<section style="margin-top:8px"><span class="qnum">Situation ${i+1} sur ${a.qs.length}</span>
+    <div class="bar" aria-hidden="true"><i style="width:${Math.round(i/a.qs.length*100)}%"></i></div>
+    <p class="qtext">${esc(q.q)}</p>
+    <div class="stack">${a.opts.map((o,k)=>{let cls="";if(chosen!==undefined){if(k===q.a)cls="good";else if(k===chosen)cls="bad"}return `<button class="choice ${cls}" data-pick="${k}" ${chosen!==undefined?"disabled":""}>${esc(o)}</button>`}).join("")}</div>
+    ${chosen!==undefined?`<div class="card" style="margin-top:14px"><b>${chosen===q.a?"Exact.":"Pas tout à fait."}</b> ${esc(q.e)}</div><div style="margin-top:14px"><button class="btn" data-qnext>${i+1<a.qs.length?"Situation suivante":"Voir mon score"}</button></div>`:""}
+  </section>`;
+}
+
+function chartSVG(scores){
+  const W=640,rowH=34,left=150,maxW=W-left-50,H=STYLES.length*rowH+30;
+  const x=v=>left+v/15*maxW;
+  const col={dominant:"var(--forest)",reserve:"var(--gold)",develop:"var(--mist)"};
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Scores sur 15 pour les 9 styles">`;
+  [9,12,15].forEach(v=>{s+=`<line x1="${x(v)}" x2="${x(v)}" y1="0" y2="${H-24}" stroke="var(--line)" stroke-width="1.5" ${v<15?'stroke-dasharray="4 4"':""}/><text x="${x(v)}" y="${H-6}" font-size="13" text-anchor="middle" fill="var(--muted)" font-family="Source Sans 3, sans-serif">${v}</text>`});
+  STYLES.forEach((st,i)=>{const v=scores[st.k]||0;const y=i*rowH+6;
+    s+=`<text x="${left-10}" y="${y+18}" font-size="15" text-anchor="end" fill="var(--ink)" font-family="Source Sans 3, sans-serif" font-weight="600">${esc(st.n)}</text>`;
+    s+=`<rect x="${left}" y="${y+4}" width="${Math.max(2,x(v)-left)}" height="20" rx="5" fill="${col[band(v)]}"/>`;
+    s+=`<text x="${x(v)+8}" y="${y+19}" font-size="14" fill="var(--ink)" font-family="Source Sans 3, sans-serif" font-weight="700">${v}</text>`});
+  return s+`</svg>`;
+}
+
+function viewResults(me, forTrainer=false){
+  const scores=me?.scores;
+  if(!scores){return `<section class="stack" style="padding-top:8px"><h1>${forTrainer?"Pas encore de profil":"Votre profil vous attend"}</h1><p class="muted">${forTrainer?"Ce participant n'a pas encore terminé le questionnaire.":"Répondez au questionnaire « Découvrez votre style de leadership » du niveau 1 : votre profil s'affichera ici dès la dernière réponse."}</p>${forTrainer?"":`<div><button class="btn" data-act="l1q" data-levelfor="L1">Commencer le questionnaire</button></div>`}</section>`}
+  const dom=dominantOf(scores); const sorted=[...STYLES].sort((a,b)=>(scores[b.k]||0)-(scores[a.k]||0));
+  return `<section class="stack" style="padding-top:8px">
+    <div><h1>${forTrainer?esc(me.displayName):"Votre profil de leader"}</h1>
+    <p class="muted" style="margin-top:6px">${dom.length?`Style${dom.length>1?"s":""} dominant${dom.length>1?"s":""} : <b style="color:var(--ink)">${dom.map(styleName).join(", ")}</b>.`:"Aucun style ne dépasse 12 : votre profil est équilibré, sans style dominant marqué."} Aucun profil n'est meilleur qu'un autre : l'objectif est d'élargir votre répertoire.</p></div>
+    <div class="card"><div class="legend"><span><i style="background:var(--forest)"></i>Dominant (12 à 15)</span><span><i style="background:var(--gold)"></i>Réserve (9 à 11)</span><span><i style="background:var(--mist)"></i>À développer (3 à 8)</span></div>
+    <div class="chart" style="margin-top:10px">${chartSVG(scores)}</div></div>
+    <div class="card">${sorted.map(st=>{const v=scores[st.k]||0;const b=band(v);const fi=ficheOf(st.k);return `<div class="style-row"><div class="row" style="justify-content:space-between"><h3>${esc(st.n)}</h3><span class="small muted">${v} sur 15 · ${b==="dominant"?"dominant":b==="reserve"?"réserve":"à développer"}</span></div>${ficheBody(fi)}</div>`}).join("")}</div>
+    <p class="muted small">Découvrez les 33 styles enseignés dans l'onglet « Les styles ».</p>
+  </section>`;
+}
+
+
+function ficheBody(fi){if(!fi)return "";return `<dl class="fiche"><dt>Description</dt><dd>${esc(fi.d)}</dd><dt>Avantages</dt><dd>${esc(fi.a)}</dd><dt>Inconvénients</dt><dd>${esc(fi.i)}</dd><dt>Suggestions d'amélioration</dt><dd>${esc(fi.s)}</dd></dl>`}
+function viewStyles(){
+  let n=0;
+  return `<section class="stack" style="padding-top:8px"><div><h1>Les styles de leadership</h1><p class="muted" style="margin-top:6px">33 styles en 4 familles. Touchez un style pour voir sa description, ses avantages, ses inconvénients et des suggestions d'amélioration.</p></div>
+  ${FAMILIES.map(fam=>`<div class="card stack"><div><span class="kind">Famille ${fam.id} · ${esc(fam.m)}</span><h2>${esc(fam.t)}</h2></div>
+    <div class="stack" style="gap:8px">${FICHES.filter(x=>x.f===fam.id).map(fi=>{n++;return `<details class="fold"><summary><span class="fnum">${n}</span><span><b>${esc(fi.n)}</b><br><span class="small muted">${esc(fi.au)}</span></span></summary>${ficheBody(fi)}</details>`}).join("")}</div></div>`).join("")}
+  <p class="muted small">Les 5 pratiques de Kouzes et Posner, vues au niveau 3, ne sont pas un style mais un ensemble de comportements communs à tous les bons leaders.</p>
+  </section>`;
+}
+
+function viewBadges(){
+  const me=S.me; const all=LEVELS.every(l=>me.levels?.[l.id]?.status==="approved");
+  const last=LEVELS.map(l=>me.levels?.[l.id]?.at).filter(Boolean).sort().pop();
+  return `<section class="stack" style="padding-top:8px"><h1>Badges et attestation</h1>
+    <div class="card"><div class="badges">${LEVELS.map(l=>{const ok=me.levels?.[l.id]?.status==="approved";return `<div class="badge ${ok?"":"off"}"><div class="medal">${ok?"★":l.n}</div>${esc(l.t)}<br><span class="muted">${ok?"Validé":"À obtenir"}</span></div>`}).join("")}</div></div>
+    ${all?`<div class="cert"><span class="kind">Attestation de compétences</span><h2>${esc(me.displayName)}</h2><p>a validé les 4 niveaux du parcours<br><b>Leadership : se connaître, s'adapter, inspirer, s'ancrer</b></p><p class="muted small" style="margin-top:12px">Délivrée le ${fmtDate(last)} · Code de vérification ${esc((S.uid||"").slice(-8).toUpperCase())}</p></div>`
+      :`<p class="muted">Votre attestation apparaîtra ici quand les 4 niveaux seront validés par votre formateur.</p>`}
+  </section>`;
+}
+
+/* ---------------- Espace formateur ---------------- */
+function viewTrainer(){
+  const list=S.all.filter(p=>p.displayName);
+  const groups=[...new Set(list.map(p=>p.group).filter(Boolean))].sort();
+  const g=S.groupFilter&&groups.includes(S.groupFilter)?S.groupFilter:"";
+  const rows=list.filter(p=>!g||p.group===g).sort((a,b)=>String(a.displayName).localeCompare(String(b.displayName),"fr"));
+  if(S.focusId){const p=list.find(x=>x.id===S.focusId);if(p)return `<button class="link" data-unfocus>Retour à l'espace formateur</button>${viewResults(p,true)}`}
+  const reqs=[];rows.forEach(p=>LEVELS.forEach(l=>{if(p.levels?.[l.id]?.status==="pending")reqs.push({p,l})}));
+  const withProfile=rows.filter(p=>p.scores);
+  const domCount={};STYLES.forEach(s=>domCount[s.k]=0);withProfile.forEach(p=>dominantOf(p.scores).forEach(k=>domCount[k]++));
+  const maxC=Math.max(1,...Object.values(domCount));
+  const approvedLv=rows.reduce((n,p)=>n+LEVELS.filter(l=>p.levels?.[l.id]?.status==="approved").length,0);
+  return `<section class="stack" style="padding-top:8px">
+    <div class="row" style="justify-content:space-between;align-items:end"><div><h1>Espace formateur</h1><p class="muted" style="margin-top:6px">Suivez vos participants et validez leurs niveaux.</p></div>
+    <div style="min-width:220px"><label for="gf" class="small">Groupe</label><select id="gf"><option value="">Tous les groupes</option>${groups.map(x=>`<option ${x===g?"selected":""}>${esc(x)}</option>`).join("")}</select></div></div>
+    <div class="kpis"><div class="card kpi"><b>${rows.length}</b><span class="muted small">participants</span></div><div class="card kpi"><b>${withProfile.length}</b><span class="muted small">profils complétés</span></div><div class="card kpi"><b>${reqs.length}</b><span class="muted small">demandes en attente</span></div><div class="card kpi"><b>${approvedLv}</b><span class="muted small">niveaux validés</span></div></div>
+
+    <div class="card stack"><h2>Demandes de validation</h2>
+      ${reqs.length?reqs.map(({p,l})=>{const prog=levelProgress(l,p);return `<div class="card req stack"><div><b>${esc(p.displayName)}</b> · ${esc(p.group)}<br><span class="muted small">Niveau ${l.n} · ${esc(l.t)} · ${prog.done} sur ${prog.total} activités faites</span></div>
+        <div><label for="c-${p.id}-${l.id}" class="small">Commentaire (facultatif, obligatoire en cas de refus)</label><input type="text" id="c-${p.id}-${l.id}" maxlength="300"></div>
+        <div class="row"><button class="btn" data-approve="${esc(p.id)}" data-lv="${l.id}">Valider le niveau</button><button class="btn danger" data-refuse="${esc(p.id)}" data-lv="${l.id}">Demander de reprendre</button></div></div>`}).join(""):`<p class="muted">Aucune demande en attente. Les participants soumettent un niveau quand toutes ses activités sont faites.</p>`}
+    </div>
+
+    <div class="card stack"><h2>Profil du groupe</h2>
+      ${withProfile.length?`<p class="muted small">Nombre de participants pour qui chaque style est dominant. Un participant peut avoir plusieurs styles dominants.</p>
+      <div class="stack" style="gap:8px">${STYLES.map(s=>`<div class="row" style="flex-wrap:nowrap"><span style="width:140px;flex:none;font-weight:600">${esc(s.n)}</span><div class="bar" style="flex:1;margin:0;height:14px"><i style="width:${domCount[s.k]/maxC*100}%"></i></div><b style="width:28px;text-align:right">${domCount[s.k]}</b></div>`).join("")}</div>`
+      :`<p class="muted">Le profil du groupe apparaîtra dès qu'un participant aura terminé le questionnaire.</p>`}
+    </div>
+
+    <div class="card stack"><h2>Participants</h2>
+      ${rows.length?`<div class="tablewrap"><table><thead><tr><th>Participant</th><th>Groupe</th><th>Activités</th><th>Styles dominants</th><th>Niveaux</th><th></th></tr></thead><tbody>
+      ${rows.map(p=>{const d=ALL_ACTS.filter(a=>p.done?.[a.id]).length;const dom=dominantOf(p.scores);return `<tr><td><b>${esc(p.displayName)}</b></td><td>${esc(p.group)}</td><td>${d} / ${ALL_ACTS.length}</td><td>${p.scores?(dom.length?esc(dom.map(styleName).join(", ")):"Profil équilibré"):'<span class="muted">Pas encore</span>'}</td>
+        <td>${LEVELS.map(l=>{const s=p.levels?.[l.id]?.status;return `<span title="Niveau ${l.n}" class="status ${s==="approved"?"st-approved":s==="pending"?"st-pending":s==="refused"?"st-refused":"st-none"}" style="margin:0 4px 4px 0">${l.n}</span>`}).join("")}</td>
+        <td>${p.scores?`<button class="link" data-focus="${esc(p.id)}">Voir le profil</button>`:""}</td></tr>`}).join("")}</tbody></table></div>`
+      :`<p class="muted">Aucun participant pour l'instant. Partagez le lien de cette page avec vos participants, en accès « Contributeur », et donnez-leur le code de groupe à saisir.</p>`}
+    </div>
+  </section>`;
+}
+
+/* ---------------- Interactions ---------------- */
+function bindView(){
+  const gf=document.getElementById("gf"); if(gf)gf.addEventListener("change",()=>{S.groupFilter=gf.value;render()});
+  const refl=document.getElementById("refl");
+  if(refl)refl.addEventListener("submit",e=>{e.preventDefault();const {a,l}=findAct(S.actId);const vals={};a.fields.forEach((f,i)=>vals["f"+i]=refl.querySelector("#f"+i).value.trim());
+    if(!Object.values(vals).some(Boolean)){toast("Écrivez au moins une réponse avant d'enregistrer.");return}
+    savePriv({reflex:{[a.id]:vals}});saveMe({done:{[a.id]:true}});toast("Réflexion enregistrée");go("level",{levelId:l.id})});
+}
+
+$app.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t||t.disabled)return;
+  const d=t.dataset;
+  if("home" in d){S.tab="parcours";go("home");return}
+  if(d.level){go("level",{levelId:d.level,tab:"parcours"});return}
+  if(d.act){const {a,l}=findAct(d.act);let qi=0;
+    if(a.type==="questionnaire"){const ans=S.priv?.answers||{};const order=seededOrder(ITEMS.length,S.uid);qi=order.findIndex(i=>!ans[i]);if(qi<0)qi=S.me?.done?.[a.id]?ITEMS.length:0}
+    if(a.type==="quiz"){const st=S.priv?.quiz?.[a.id]||{};qi=a.qs.findIndex((q,k)=>st[k]==null);if(qi<0)qi=a.qs.length}
+    go("act",{actId:d.act,levelId:l.id,qIndex:qi,tab:"parcours"});return}
+  if(d.done){saveMe({done:{[d.done]:true}});go("level",{levelId:S.levelId});return}
+  if(d.ans){const idx=+d.idx,v=+d.ans;savePriv({answers:{[idx]:v}});
+    S.qIndex++; if(S.qIndex>=ITEMS.length)finishQuestionnaire(); render();return}
+  if("prev" in d){S.qIndex=Math.max(0,S.qIndex-1);render();return}
+  if("next" in d){S.qIndex=Math.min(ITEMS.length,S.qIndex+1);if(S.qIndex>=ITEMS.length)finishQuestionnaire();render();return}
+  if("restart" in d){S.qIndex=0;render();return}
+  if("goresults" in d){setTab("resultats");return}
+  if(d.pick!==undefined){const {a}=findAct(S.actId);savePriv({quiz:{[a.id]:{[S.qIndex]:+d.pick}}});render();return}
+  if("qnext" in d){const {a}=findAct(S.actId);S.qIndex++;if(S.qIndex>=a.qs.length){const st=S.priv?.quiz?.[a.id]||{};const score=a.qs.filter((q,k)=>st[k]===q.a).length;saveMe({done:{[a.id]:true},quizScores:{[a.id]:score}})}render();return}
+  if(d.restartquiz){const a=findAct(d.restartquiz).a;const blank={};a.qs.forEach((q,k)=>blank[k]=null);savePriv({quiz:{[a.id]:blank}});S.qIndex=0;render();return}
+  if(d.submit){if(S.readOnly){toast("Votre accès ne permet pas d'enregistrer.");return}
+    saveMe({levels:{[d.submit]:{status:"pending",comment:"",submittedAt:new Date().toISOString()}}});toast("Niveau soumis au formateur");return}
+  if(d.approve||d.refuse){const id=d.approve||d.refuse,lv=d.lv;const input=document.getElementById(`c-${id}-${lv}`);const comment=(input?.value||"").trim();
+    if(d.refuse&&!comment){toast("Indiquez ce qu'il faut reprendre dans le commentaire.");input?.focus();return}
+    saveOther(id,{levels:{[lv]:{status:d.approve?"approved":"refused",comment,at:new Date().toISOString()}}});toast(d.approve?"Niveau validé":"Demande renvoyée au participant");return}
+  if(d.focus){S.focusId=d.focus;render();window.scrollTo({top:0});return}
+  if("unfocus" in d){S.focusId=null;render();return}
+});
+
+function finishQuestionnaire(){
+  const ans=S.priv?.answers||{}; if(Object.keys(ans).length<ITEMS.length){S.qIndex=seededOrder(ITEMS.length,S.uid).findIndex(i=>!ans[i]);toast("Il reste des affirmations sans réponse.");return}
+  const scores=scoresFrom(ans);
+  saveMe({scores,dominant:dominantOf(scores),done:{l1q:true},profileAt:new Date().toISOString()});
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,1539 @@
+{
+  "meta": {
+    "version": 1,
+    "langue": "fr",
+    "source": "Programme de formation Leadership et prototype Parcours Leadership",
+    "note": "Contenus originaux. Les modèles cités (Lewin, Goleman, Blake et Mouton, Hersey et Blanchard, etc.) sont présentés avec leurs auteurs ; aucun questionnaire propriétaire n'est reproduit."
+  },
+  "familles_styles": [
+    {
+      "id": 1,
+      "titre": "Les styles de base",
+      "module": "Module 1"
+    },
+    {
+      "id": 2,
+      "titre": "Les styles d'adaptation",
+      "module": "Module 2"
+    },
+    {
+      "id": 3,
+      "titre": "Les styles d'inspiration",
+      "module": "Module 3"
+    },
+    {
+      "id": 4,
+      "titre": "Les styles ancrés dans le contexte",
+      "module": "Module 4"
+    }
+  ],
+  "fiches_styles": [
+    {
+      "id": "style-01-autocratique",
+      "numero": 1,
+      "famille_id": 1,
+      "nom": "Autocratique",
+      "auteurs": "Lewin",
+      "description": "Le leader décide seul, fixe les tâches et attend qu'elles soient exécutées sans discussion.",
+      "avantages": "Décisions rapides, consignes claires, efficacité en situation d'urgence ou de danger.",
+      "inconvenients": "Démotivation, peu d'initiative, dépendance de l'équipe envers le chef, idées des autres perdues.",
+      "suggestions": "Réserver ce style aux urgences, expliquer ses décisions après coup, consulter l'équipe dès que le temps le permet.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-02-democratique",
+      "numero": 2,
+      "famille_id": 1,
+      "nom": "Démocratique",
+      "auteurs": "Lewin",
+      "description": "Le leader associe le groupe aux décisions et l'invite à proposer des solutions.",
+      "avantages": "Forte adhésion, meilleure créativité, bon climat de groupe, responsabilisation de chacun.",
+      "inconvenients": "Lenteur, risque de débats sans fin, décisions diluées pour contenter tout le monde.",
+      "suggestions": "Fixer un délai pour chaque consultation, annoncer clairement qui tranche en dernier ressort, garder les sujets urgents hors du débat.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-03-laissez-faire",
+      "numero": 3,
+      "famille_id": 1,
+      "nom": "Laissez-faire",
+      "auteurs": "Lewin",
+      "description": "Le leader délègue presque tout et intervient très peu.",
+      "avantages": "Grande autonomie, liberté appréciée par des experts, place laissée à l'innovation.",
+      "inconvenients": "Absence de cap, désorganisation, sentiment d'abandon chez les moins expérimentés, conflits non réglés.",
+      "suggestions": "Fixer au minimum les objectifs et les échéances, organiser des points réguliers, rester disponible en cas de difficulté.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-04-coercitif-directif",
+      "numero": 4,
+      "famille_id": 1,
+      "nom": "Coercitif (directif)",
+      "auteurs": "Goleman",
+      "description": "« Faites ce que je dis. » Le leader impose et contrôle, souvent sous pression.",
+      "avantages": "Redresse une situation de crise, met fin rapidement à un comportement inacceptable.",
+      "inconvenients": "Climat dégradé s'il dure, peur, perte de confiance, départ des meilleurs éléments.",
+      "suggestions": "Limiter ce style dans le temps, expliquer le pourquoi des consignes, revenir à un style plus participatif dès la crise passée.",
+      "cle_questionnaire": "coercitif"
+    },
+    {
+      "id": "style-05-autoritaire-visionnaire",
+      "numero": 5,
+      "famille_id": 1,
+      "nom": "Autoritaire (visionnaire)",
+      "auteurs": "Goleman, Toastmasters",
+      "description": "Le leader mobilise autour d'une vision claire et laisse chacun libre de choisir le chemin pour y arriver.",
+      "avantages": "Donne du sens, aligne l'équipe, très efficace en période de changement ou quand l'équipe manque de direction.",
+      "inconvenients": "Perd sa crédibilité face à des experts plus pointus que lui, risque de vision déconnectée du terrain.",
+      "suggestions": "Construire la vision avec les personnes concernées, vérifier qu'elle est comprise en demandant de la reformuler, la relier à des objectifs concrets.",
+      "cle_questionnaire": "visionnaire"
+    },
+    {
+      "id": "style-06-affiliatif",
+      "numero": 6,
+      "famille_id": 1,
+      "nom": "Affiliatif",
+      "auteurs": "Goleman, Toastmasters",
+      "description": "« Les personnes d'abord. » Le leader cherche l'harmonie et crée des liens forts dans l'équipe.",
+      "avantages": "Confiance, solidarité, apaisement des tensions, fidélité de l'équipe.",
+      "inconvenients": "Évite les conflits nécessaires, tolère la médiocrité, retours insuffisants sur la performance.",
+      "suggestions": "Oser des retours exigeants, associer bienveillance et objectifs précis, ne pas confondre harmonie et absence de désaccord.",
+      "cle_questionnaire": "affiliatif"
+    },
+    {
+      "id": "style-07-participatif",
+      "numero": 7,
+      "famille_id": 1,
+      "nom": "Participatif",
+      "auteurs": "Goleman, Toastmasters",
+      "description": "« Qu'en pensez-vous ? » Le leader construit les décisions avec l'équipe, par la consultation et le consensus.",
+      "avantages": "Idées nouvelles, engagement, sentiment d'être écouté et utile.",
+      "inconvenients": "Réunions nombreuses, lenteur, inadapté aux urgences ou à des équipes peu expérimentées.",
+      "suggestions": "Préparer les réunions avec des options claires, limiter la durée des échanges, conclure chaque consultation par une décision annoncée.",
+      "cle_questionnaire": "democratique"
+    },
+    {
+      "id": "style-08-coach",
+      "numero": 8,
+      "famille_id": 1,
+      "nom": "Coach",
+      "auteurs": "Goleman, Toastmasters",
+      "description": "Le leader fait grandir chaque personne sur le long terme, en guidant plutôt qu'en donnant les réponses.",
+      "avantages": "Compétences qui progressent, motivation durable, relève préparée.",
+      "inconvenients": "Demande beaucoup de temps, inefficace avec une personne qui ne veut pas évoluer, résultats lents à court terme.",
+      "suggestions": "Cibler les personnes motivées, fixer des objectifs de progrès mesurables, équilibrer développement et résultats immédiats.",
+      "cle_questionnaire": "coach"
+    },
+    {
+      "id": "style-09-meneur-d-allure-pacesetting",
+      "numero": 9,
+      "famille_id": 1,
+      "nom": "Meneur d'allure (pacesetting)",
+      "auteurs": "Goleman, Toastmasters",
+      "description": "« Faites comme moi, maintenant. » Le leader fixe des standards très élevés et montre lui-même l'exemple.",
+      "avantages": "Résultats rapides avec une équipe compétente et motivée, exemplarité visible.",
+      "inconvenients": "Épuisement, pression permanente, découragement des moins rapides, leader qui refait le travail lui-même.",
+      "suggestions": "Adapter les exigences au niveau de chacun, déléguer au lieu de reprendre, surveiller la fatigue et reconnaître les efforts.",
+      "cle_questionnaire": "pacesetting"
+    },
+    {
+      "id": "style-10-bureaucratique",
+      "numero": 10,
+      "famille_id": 1,
+      "nom": "Bureaucratique",
+      "auteurs": "Toastmasters",
+      "description": "Le leader s'appuie sur les règles, les procédures et la hiérarchie.",
+      "avantages": "Sécurité, conformité, équité de traitement, traçabilité des décisions.",
+      "inconvenients": "Rigidité, lenteur, peu d'innovation, démotivation des personnes créatives.",
+      "suggestions": "Revoir régulièrement les procédures inutiles, expliquer le sens des règles, laisser des marges d'initiative là où le risque est faible.",
+      "cle_questionnaire": "bureaucratique"
+    },
+    {
+      "id": "style-11-altruiste",
+      "numero": 11,
+      "famille_id": 1,
+      "nom": "Altruiste",
+      "auteurs": "Toastmasters",
+      "description": "Le leader se met au service de l'équipe et de la mission, et fait passer les besoins des autres avant les siens.",
+      "avantages": "Confiance, loyauté, climat de générosité, exemple inspirant dans les associations et l'éducation.",
+      "inconvenients": "Épuisement personnel, risque d'être exploité, difficulté à dire non ou à exiger.",
+      "suggestions": "Préserver son énergie, apprendre à refuser, associer le service à des attentes claires envers l'équipe.",
+      "cle_questionnaire": "altruiste"
+    },
+    {
+      "id": "style-12-innovant",
+      "numero": 12,
+      "famille_id": 1,
+      "nom": "Innovant",
+      "auteurs": "Toastmasters",
+      "description": "Le leader encourage la créativité, l'expérimentation et les nouvelles idées.",
+      "avantages": "Solutions originales, adaptation au changement, équipe stimulée.",
+      "inconvenients": "Dispersion, instabilité, projets lancés mais non terminés, fatigue face aux changements constants.",
+      "suggestions": "Choisir les idées à mener jusqu'au bout, tester à petite échelle avant de généraliser, garder des repères stables pour l'équipe.",
+      "cle_questionnaire": "innovant"
+    },
+    {
+      "id": "style-13-appauvri-1-1",
+      "numero": 13,
+      "famille_id": 1,
+      "nom": "Appauvri (1,1)",
+      "auteurs": "Blake et Mouton",
+      "description": "Le leader s'intéresse peu à la tâche comme aux personnes ; il fait le minimum.",
+      "avantages": "Aucun sur la durée. Il peut seulement signaler un épuisement ou un poste mal défini.",
+      "inconvenients": "Équipe livrée à elle-même, résultats faibles, climat dégradé.",
+      "suggestions": "Identifier la cause (fatigue, démotivation, poste inadapté), se fixer un premier objectif simple, demander un accompagnement.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-14-centre-sur-la-tache-9-1",
+      "numero": 14,
+      "famille_id": 1,
+      "nom": "Centré sur la tâche (9,1)",
+      "auteurs": "Blake et Mouton",
+      "description": "Les résultats passent avant tout ; les personnes sont vues comme des moyens.",
+      "avantages": "Objectifs atteints à court terme, organisation rigoureuse.",
+      "inconvenients": "Usure des équipes, absentéisme, départs, faible créativité.",
+      "suggestions": "Prendre le temps d'écouter, reconnaître les efforts, impliquer l'équipe dans l'organisation du travail.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-15-club-social-1-9",
+      "numero": 15,
+      "famille_id": 1,
+      "nom": "Club social (1,9)",
+      "auteurs": "Blake et Mouton",
+      "description": "La bonne ambiance passe avant tout ; les objectifs sont secondaires.",
+      "avantages": "Climat agréable, faible conflit, équipe soudée.",
+      "inconvenients": "Résultats faibles, performances non suivies, frustration des plus engagés.",
+      "suggestions": "Fixer des objectifs clairs, suivre les résultats ensemble, montrer que l'exigence peut rester bienveillante.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-16-compromis-5-5",
+      "numero": 16,
+      "famille_id": 1,
+      "nom": "Compromis (5,5)",
+      "auteurs": "Blake et Mouton",
+      "description": "Un peu d'intérêt pour la tâche, un peu pour les personnes, sans excès.",
+      "avantages": "Stabilité, équilibre apparent, peu de crises.",
+      "inconvenients": "Médiocrité tranquille, peu d'ambition, potentiel inexploité.",
+      "suggestions": "Viser plus haut sur les deux axes, se fixer un défi collectif ambitieux, associer l'équipe à sa réussite.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-17-leader-d-equipe-9-9",
+      "numero": 17,
+      "famille_id": 1,
+      "nom": "Leader d'équipe (9,9)",
+      "auteurs": "Blake et Mouton",
+      "description": "Fort engagement à la fois sur les résultats et sur les personnes.",
+      "avantages": "Performance durable, engagement élevé, confiance mutuelle. C'est le style visé à long terme.",
+      "inconvenients": "Exige beaucoup d'énergie et de temps, difficile à tenir en période de crise.",
+      "suggestions": "Partager le leadership pour ne pas tout porter seul, garder des moments de recul, adapter le style aux situations exceptionnelles.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-18-diriger",
+      "numero": 18,
+      "famille_id": 2,
+      "nom": "Diriger",
+      "auteurs": "Hersey et Blanchard",
+      "description": "Le leader donne des consignes précises et contrôle de près ; il s'adresse au débutant enthousiaste (compétence faible, motivation forte).",
+      "avantages": "Apprentissage rapide, erreurs évitées, débutant rassuré par un cadre clair.",
+      "inconvenients": "Étouffe un collaborateur déjà compétent, crée de la dépendance s'il dure trop.",
+      "suggestions": "Donner des modèles et des exemples, réduire le contrôle à mesure que la compétence augmente, annoncer dès le départ l'étape suivante vers plus d'autonomie.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-19-entrainer",
+      "numero": 19,
+      "famille_id": 2,
+      "nom": "Entraîner",
+      "auteurs": "Hersey et Blanchard",
+      "description": "Le leader explique, encourage et décide encore ; il s'adresse à l'apprenant découragé (compétence moyenne, motivation fragile).",
+      "avantages": "Restaure la confiance, consolide les compétences, maintient l'engagement dans les moments difficiles.",
+      "inconvenients": "Demande beaucoup de temps et de présence, risque de rester trop longtemps à ce stade.",
+      "suggestions": "Célébrer les petits progrès, transformer les erreurs en apprentissages, associer progressivement le collaborateur aux décisions.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-20-soutenir",
+      "numero": 20,
+      "famille_id": 2,
+      "nom": "Soutenir",
+      "auteurs": "Hersey et Blanchard",
+      "description": "Le leader écoute, rassure et partage la décision ; il s'adresse au compétent hésitant (compétence bonne, motivation variable).",
+      "avantages": "Relance la motivation, valorise l'expertise, renforce la confiance mutuelle.",
+      "inconvenients": "Manque de fermeté si les problèmes persistent, risque d'écouter sans jamais agir.",
+      "suggestions": "Chercher la cause de l'hésitation, confier une responsabilité valorisante, conclure chaque échange par un engagement concret.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-21-deleguer",
+      "numero": 21,
+      "famille_id": 2,
+      "nom": "Déléguer",
+      "auteurs": "Hersey et Blanchard",
+      "description": "Le leader confie la tâche et la responsabilité ; il s'adresse à l'expert autonome (compétence et motivation fortes).",
+      "avantages": "Autonomie, valorisation, temps libéré pour le leader, préparation de la relève.",
+      "inconvenients": "Sentiment d'abandon sans suivi, dérives non repérées à temps.",
+      "suggestions": "Fixer clairement le résultat attendu et l'échéance, convenir d'un point de suivi léger, rester disponible sans contrôler.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-22-leader-oriente-tache-ou-relation",
+      "numero": 22,
+      "famille_id": 2,
+      "nom": "Leader orienté tâche ou relation",
+      "auteurs": "Fiedler",
+      "description": "Chaque leader a un style naturel, centré soit sur la tâche, soit sur la relation, et ce style change difficilement. On adapte donc la situation au leader, ou on choisit le bon leader pour la situation.",
+      "avantages": "Réaliste sur les limites de chacun, aide à bien répartir les rôles et les responsabilités.",
+      "inconvenients": "Peut décourager l'effort de progression personnelle, suppose de pouvoir modifier la situation ou de changer de responsable.",
+      "suggestions": "Bien connaître son style naturel, s'entourer de profils complémentaires, confier les situations difficiles à la personne la mieux adaptée.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-23-transactionnel",
+      "numero": 23,
+      "famille_id": 3,
+      "nom": "Transactionnel",
+      "auteurs": "Burns, Bass",
+      "description": "Le leader fonctionne par échange : objectifs, récompenses en cas de réussite, sanctions en cas d'échec.",
+      "avantages": "Attentes claires, performance mesurable, efficace pour les tâches routinières.",
+      "inconvenients": "Engagement limité au contrat, peu d'initiative, motivation qui disparaît avec la récompense.",
+      "suggestions": "Expliquer le sens des objectifs, reconnaître aussi les efforts et pas seulement les résultats, compléter par des leviers transformationnels.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-24-transformationnel",
+      "numero": 24,
+      "famille_id": 3,
+      "nom": "Transformationnel",
+      "auteurs": "Burns, Bass",
+      "description": "Le leader élève les personnes au-delà de leur intérêt personnel par les « 4 I » : influence idéalisée, motivation inspirante, stimulation intellectuelle, considération individualisée.",
+      "avantages": "Engagement profond, dépassement de soi, accompagnement réussi du changement.",
+      "inconvenients": "Dépendance au charisme du leader, risque de promesses non tenues, fatigue si l'enthousiasme est permanent.",
+      "suggestions": "Appuyer la vision sur des résultats concrets, préparer d'autres leaders pour ne pas tout centrer sur soi, garder une base transactionnelle solide.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-25-serviteur",
+      "numero": 25,
+      "famille_id": 3,
+      "nom": "Serviteur",
+      "auteurs": "Greenleaf",
+      "description": "Le leader sert d'abord ; il se demande de quoi son équipe a besoin pour réussir et grandir.",
+      "avantages": "Confiance, fidélité, épanouissement des personnes, culture de l'entraide.",
+      "inconvenients": "Peut être perçu comme faible, lenteur des décisions, risque de négliger les résultats.",
+      "suggestions": "Garder un cap clair, savoir trancher quand il le faut, rappeler que servir n'est pas tout accepter.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-26-authentique",
+      "numero": 26,
+      "famille_id": 3,
+      "nom": "Authentique",
+      "auteurs": "George, Avolio",
+      "description": "Le leader agit selon des valeurs claires, avec cohérence entre ses paroles et ses actes, et reconnaît ses erreurs.",
+      "avantages": "Crédibilité, confiance durable, exemple éthique pour l'équipe.",
+      "inconvenients": "Peut devenir rigide au nom de ses valeurs, s'exposer en se montrant vulnérable.",
+      "suggestions": "Rester ouvert aux valeurs des autres, demander régulièrement des retours sur son comportement, adapter la forme sans renoncer au fond.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-27-niveau-5",
+      "numero": 27,
+      "famille_id": 3,
+      "nom": "Niveau 5",
+      "auteurs": "Collins",
+      "description": "Le leader combine une grande humilité personnelle et une volonté professionnelle farouche.",
+      "avantages": "Organisations solides et durables, succès attribué à l'équipe, relève préparée.",
+      "inconvenients": "Leader peu visible à l'extérieur, parfois sous-estimé, mérites personnels peu reconnus.",
+      "suggestions": "Porter publiquement la voix de l'organisation quand c'est utile, documenter les réussites, préparer activement son successeur.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-28-adaptatif",
+      "numero": 28,
+      "famille_id": 3,
+      "nom": "Adaptatif",
+      "auteurs": "Heifetz",
+      "description": "Face aux défis sans solution connue, le leader aide le groupe à changer ses habitudes, ses valeurs ou ses croyances, au lieu d'imposer une solution technique.",
+      "avantages": "Changements profonds et durables, groupe qui apprend à résoudre lui-même ses problèmes.",
+      "inconvenients": "Inconfort, résistances fortes, processus long, leader parfois contesté.",
+      "suggestions": "Distinguer d'abord technique et adaptatif, doser le rythme du changement, protéger ceux qui osent poser les vraies questions.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-29-ubuntu",
+      "numero": 29,
+      "famille_id": 4,
+      "nom": "Ubuntu",
+      "auteurs": "Mbigi",
+      "description": "« Je suis parce que nous sommes. » Le leader tire sa force de la communauté et lui doit des comptes ; il agit par la solidarité, le consensus et le respect de la dignité de chacun.",
+      "avantages": "Forte cohésion, légitimité culturelle, sens du collectif, entraide spontanée.",
+      "inconvenients": "Décisions lentes, pression du groupe sur l'individu, difficulté à sanctionner un membre de la communauté.",
+      "suggestions": "Associer solidarité et exigence, laisser une place à l'initiative individuelle, définir clairement les responsabilités de chacun.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-30-palabre",
+      "numero": 30,
+      "famille_id": 4,
+      "nom": "Palabre",
+      "auteurs": "Tradition africaine",
+      "description": "La décision naît de la parole donnée à tous, sans interruption, jusqu'à une solution que chacun peut accepter ; un sage reformule et veille à l'équilibre des échanges.",
+      "avantages": "Chacun se sent entendu, adhésion forte et durable, conflits apaisés en profondeur.",
+      "inconvenients": "Très long, influence des plus puissants ou des plus âgés, inadapté aux urgences.",
+      "suggestions": "Fixer la durée et les règles au départ, désigner un animateur neutre, donner explicitement la parole aux jeunes et aux femmes, consigner les accords par écrit.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-31-partage-distribue",
+      "numero": 31,
+      "famille_id": 4,
+      "nom": "Partagé (distribué)",
+      "auteurs": "Spillane, Pearce",
+      "description": "Le leadership ne repose pas sur une seule personne ; il circule selon les compétences de chacun.",
+      "avantages": "Responsabilisation, meilleure utilisation des talents, organisation moins dépendante d'une seule personne.",
+      "inconvenients": "Flou sur qui décide, risque de conflits de pouvoir, dilution des responsabilités.",
+      "suggestions": "Préciser par écrit qui décide de quoi, garder un coordinateur, faire régulièrement le point sur la répartition des rôles.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-32-pedagogique",
+      "numero": 32,
+      "famille_id": 4,
+      "nom": "Pédagogique",
+      "auteurs": "Hallinger",
+      "description": "Le chef d'établissement place la qualité de l'enseignement et les apprentissages des élèves au centre de son action.",
+      "avantages": "Meilleurs résultats des élèves, enseignants soutenus, projet d'établissement cohérent.",
+      "inconvenients": "Gestion administrative et financière parfois négligée, forte charge de travail.",
+      "suggestions": "Déléguer une partie de l'administratif, organiser des visites de classe régulières et bienveillantes, s'appuyer sur des enseignants référents.",
+      "cle_questionnaire": null
+    },
+    {
+      "id": "style-33-leadership-de-soi",
+      "numero": 33,
+      "famille_id": 4,
+      "nom": "Leadership de soi",
+      "auteurs": "Manz",
+      "description": "La capacité à se fixer un cap, à se motiver et à tenir ses engagements avant de diriger les autres.",
+      "avantages": "Crédibilité, exemplarité, résistance au stress, base de tous les autres styles.",
+      "inconvenients": "Peut tourner au perfectionnisme ou à l'isolement s'il n'est pas relié aux autres.",
+      "suggestions": "Se fixer peu d'objectifs mais les tenir, faire un bilan personnel chaque semaine, chercher un mentor ou un binôme de progression.",
+      "cle_questionnaire": null
+    }
+  ],
+  "questionnaires": [
+    {
+      "id": "qa-styles",
+      "titre": "Découvrez votre style de leadership",
+      "type": "profil",
+      "version": 1,
+      "description": "27 affirmations, 9 styles, score sur 15 par style.",
+      "consigne": "Pour chaque affirmation, indiquez la fréquence à laquelle vous agissez ainsi. Répondez selon ce que vous faites réellement, pas selon ce que vous aimeriez faire.",
+      "echelle": [
+        {
+          "valeur": 1,
+          "libelle": "Jamais"
+        },
+        {
+          "valeur": 2,
+          "libelle": "Rarement"
+        },
+        {
+          "valeur": 3,
+          "libelle": "Parfois"
+        },
+        {
+          "valeur": 4,
+          "libelle": "Souvent"
+        },
+        {
+          "valeur": 5,
+          "libelle": "Toujours"
+        }
+      ],
+      "rendu": "barres",
+      "melanger_questions": true,
+      "seuils": {
+        "bandes": [
+          {
+            "min": 12,
+            "cle": "dominant",
+            "libelle": "Style dominant"
+          },
+          {
+            "min": 9,
+            "cle": "reserve",
+            "libelle": "Style de réserve"
+          },
+          {
+            "min": 0,
+            "cle": "a_developper",
+            "libelle": "Style à développer"
+          }
+        ],
+        "dominant_min": 12,
+        "max": 15
+      },
+      "dimensions": [
+        {
+          "id": "qa-coercitif",
+          "cle": "coercitif",
+          "nom": "Coercitif",
+          "ordre": 1,
+          "fiche_id": "style-04-coercitif-directif"
+        },
+        {
+          "id": "qa-visionnaire",
+          "cle": "visionnaire",
+          "nom": "Visionnaire",
+          "ordre": 2,
+          "fiche_id": "style-05-autoritaire-visionnaire"
+        },
+        {
+          "id": "qa-affiliatif",
+          "cle": "affiliatif",
+          "nom": "Affiliatif",
+          "ordre": 3,
+          "fiche_id": "style-06-affiliatif"
+        },
+        {
+          "id": "qa-democratique",
+          "cle": "democratique",
+          "nom": "Participatif",
+          "ordre": 4,
+          "fiche_id": "style-07-participatif"
+        },
+        {
+          "id": "qa-pacesetting",
+          "cle": "pacesetting",
+          "nom": "Meneur d'allure",
+          "ordre": 5,
+          "fiche_id": "style-09-meneur-d-allure-pacesetting"
+        },
+        {
+          "id": "qa-coach",
+          "cle": "coach",
+          "nom": "Coach",
+          "ordre": 6,
+          "fiche_id": "style-08-coach"
+        },
+        {
+          "id": "qa-bureaucratique",
+          "cle": "bureaucratique",
+          "nom": "Bureaucratique",
+          "ordre": 7,
+          "fiche_id": "style-10-bureaucratique"
+        },
+        {
+          "id": "qa-altruiste",
+          "cle": "altruiste",
+          "nom": "Altruiste",
+          "ordre": 8,
+          "fiche_id": "style-11-altruiste"
+        },
+        {
+          "id": "qa-innovant",
+          "cle": "innovant",
+          "nom": "Innovant",
+          "ordre": 9,
+          "fiche_id": "style-12-innovant"
+        }
+      ],
+      "questions": [
+        {
+          "id": "qa-q01",
+          "ordre": 1,
+          "texte": "En situation difficile, je donne des ordres clairs et j'attends qu'ils soient exécutés sans discussion.",
+          "dimension_id": "qa-coercitif",
+          "inverse": false
+        },
+        {
+          "id": "qa-q02",
+          "ordre": 2,
+          "texte": "J'explique souvent à l'équipe où nous allons et pourquoi.",
+          "dimension_id": "qa-visionnaire",
+          "inverse": false
+        },
+        {
+          "id": "qa-q03",
+          "ordre": 3,
+          "texte": "Je veille d'abord à ce que les membres de l'équipe s'entendent bien.",
+          "dimension_id": "qa-affiliatif",
+          "inverse": false
+        },
+        {
+          "id": "qa-q04",
+          "ordre": 4,
+          "texte": "Avant une décision importante, je demande l'avis de l'équipe.",
+          "dimension_id": "qa-democratique",
+          "inverse": false
+        },
+        {
+          "id": "qa-q05",
+          "ordre": 5,
+          "texte": "Je fixe des objectifs très élevés et je montre moi-même l'exemple.",
+          "dimension_id": "qa-pacesetting",
+          "inverse": false
+        },
+        {
+          "id": "qa-q06",
+          "ordre": 6,
+          "texte": "Je prends du temps pour aider chacun à identifier ses forces et ses faiblesses.",
+          "dimension_id": "qa-coach",
+          "inverse": false
+        },
+        {
+          "id": "qa-q07",
+          "ordre": 7,
+          "texte": "Je m'assure que les règles et les procédures sont respectées.",
+          "dimension_id": "qa-bureaucratique",
+          "inverse": false
+        },
+        {
+          "id": "qa-q08",
+          "ordre": 8,
+          "texte": "Je fais passer les besoins de l'équipe avant les miens.",
+          "dimension_id": "qa-altruiste",
+          "inverse": false
+        },
+        {
+          "id": "qa-q09",
+          "ordre": 9,
+          "texte": "J'encourage l'équipe à proposer de nouvelles idées.",
+          "dimension_id": "qa-innovant",
+          "inverse": false
+        },
+        {
+          "id": "qa-q10",
+          "ordre": 10,
+          "texte": "Je contrôle de près le travail de mes collaborateurs.",
+          "dimension_id": "qa-coercitif",
+          "inverse": false
+        },
+        {
+          "id": "qa-q11",
+          "ordre": 11,
+          "texte": "Je fixe le cap, mais je laisse chacun choisir comment y arriver.",
+          "dimension_id": "qa-visionnaire",
+          "inverse": false
+        },
+        {
+          "id": "qa-q12",
+          "ordre": 12,
+          "texte": "Je félicite souvent et j'évite les critiques en public.",
+          "dimension_id": "qa-affiliatif",
+          "inverse": false
+        },
+        {
+          "id": "qa-q13",
+          "ordre": 13,
+          "texte": "J'organise des réunions pour construire les solutions ensemble.",
+          "dimension_id": "qa-democratique",
+          "inverse": false
+        },
+        {
+          "id": "qa-q14",
+          "ordre": 14,
+          "texte": "Je m'impatiente quand le travail n'avance pas assez vite.",
+          "dimension_id": "qa-pacesetting",
+          "inverse": false
+        },
+        {
+          "id": "qa-q15",
+          "ordre": 15,
+          "texte": "Je confie des tâches difficiles pour faire progresser, même si cela ralentit le travail.",
+          "dimension_id": "qa-coach",
+          "inverse": false
+        },
+        {
+          "id": "qa-q16",
+          "ordre": 16,
+          "texte": "Je préfère que chaque tâche suive un processus écrit.",
+          "dimension_id": "qa-bureaucratique",
+          "inverse": false
+        },
+        {
+          "id": "qa-q17",
+          "ordre": 17,
+          "texte": "Je donne de mon temps personnel pour aider un collaborateur en difficulté.",
+          "dimension_id": "qa-altruiste",
+          "inverse": false
+        },
+        {
+          "id": "qa-q18",
+          "ordre": 18,
+          "texte": "J'accepte qu'on essaie de nouvelles méthodes, quitte à se tromper.",
+          "dimension_id": "qa-innovant",
+          "inverse": false
+        },
+        {
+          "id": "qa-q19",
+          "ordre": 19,
+          "texte": "Quand un collaborateur se trompe, je le recadre immédiatement et fermement.",
+          "dimension_id": "qa-coercitif",
+          "inverse": false
+        },
+        {
+          "id": "qa-q20",
+          "ordre": 20,
+          "texte": "Je relie les tâches quotidiennes à la mission de l'organisation.",
+          "dimension_id": "qa-visionnaire",
+          "inverse": false
+        },
+        {
+          "id": "qa-q21",
+          "ordre": 21,
+          "texte": "En cas de conflit, je cherche d'abord à apaiser les esprits.",
+          "dimension_id": "qa-affiliatif",
+          "inverse": false
+        },
+        {
+          "id": "qa-q22",
+          "ordre": 22,
+          "texte": "J'accepte de changer d'avis quand le groupe propose une meilleure idée.",
+          "dimension_id": "qa-democratique",
+          "inverse": false
+        },
+        {
+          "id": "qa-q23",
+          "ordre": 23,
+          "texte": "Je préfère reprendre une tâche moi-même plutôt que d'attendre qu'elle soit bien faite.",
+          "dimension_id": "qa-pacesetting",
+          "inverse": false
+        },
+        {
+          "id": "qa-q24",
+          "ordre": 24,
+          "texte": "J'ai des entretiens réguliers avec mes collaborateurs sur leur progression.",
+          "dimension_id": "qa-coach",
+          "inverse": false
+        },
+        {
+          "id": "qa-q25",
+          "ordre": 25,
+          "texte": "Je documente les décisions et les responsabilités de chacun.",
+          "dimension_id": "qa-bureaucratique",
+          "inverse": false
+        },
+        {
+          "id": "qa-q26",
+          "ordre": 26,
+          "texte": "Je considère que mon rôle est de servir la mission et les personnes.",
+          "dimension_id": "qa-altruiste",
+          "inverse": false
+        },
+        {
+          "id": "qa-q27",
+          "ordre": 27,
+          "texte": "Je remets en question les façons de faire habituelles.",
+          "dimension_id": "qa-innovant",
+          "inverse": false
+        }
+      ]
+    },
+    {
+      "id": "qb-grille",
+      "titre": "Ma position sur la grille tâche et personnes",
+      "type": "profil",
+      "version": 1,
+      "description": "10 affirmations, 2 axes, position de 1 à 9 sur chaque axe.",
+      "consigne": "Notez chaque affirmation de 1 (jamais) à 5 (toujours).",
+      "echelle": [
+        {
+          "valeur": 1,
+          "libelle": "Jamais"
+        },
+        {
+          "valeur": 2,
+          "libelle": "Rarement"
+        },
+        {
+          "valeur": 3,
+          "libelle": "Parfois"
+        },
+        {
+          "valeur": 4,
+          "libelle": "Souvent"
+        },
+        {
+          "valeur": 5,
+          "libelle": "Toujours"
+        }
+      ],
+      "rendu": "deux_axes",
+      "melanger_questions": true,
+      "seuils": {
+        "conversion_position": [
+          {
+            "min": 5,
+            "max": 7,
+            "position": 1
+          },
+          {
+            "min": 8,
+            "max": 9,
+            "position": 2
+          },
+          {
+            "min": 10,
+            "max": 11,
+            "position": 3
+          },
+          {
+            "min": 12,
+            "max": 13,
+            "position": 4
+          },
+          {
+            "min": 14,
+            "max": 15,
+            "position": 5
+          },
+          {
+            "min": 16,
+            "max": 17,
+            "position": 6
+          },
+          {
+            "min": 18,
+            "max": 19,
+            "position": 7
+          },
+          {
+            "min": 20,
+            "max": 22,
+            "position": 8
+          },
+          {
+            "min": 23,
+            "max": 25,
+            "position": 9
+          }
+        ],
+        "profils": [
+          {
+            "cle": "appauvri",
+            "tache": [
+              1,
+              3
+            ],
+            "personnes": [
+              1,
+              3
+            ],
+            "fiche_id": "style-13-appauvri-1-1"
+          },
+          {
+            "cle": "centre_tache",
+            "tache": [
+              7,
+              9
+            ],
+            "personnes": [
+              1,
+              3
+            ],
+            "fiche_id": "style-14-centre-sur-la-tache-9-1"
+          },
+          {
+            "cle": "club_social",
+            "tache": [
+              1,
+              3
+            ],
+            "personnes": [
+              7,
+              9
+            ],
+            "fiche_id": "style-15-club-social-1-9"
+          },
+          {
+            "cle": "compromis",
+            "tache": [
+              4,
+              6
+            ],
+            "personnes": [
+              4,
+              6
+            ],
+            "fiche_id": "style-16-compromis-5-5"
+          },
+          {
+            "cle": "leader_equipe",
+            "tache": [
+              7,
+              9
+            ],
+            "personnes": [
+              7,
+              9
+            ],
+            "fiche_id": "style-17-leader-d-equipe-9-9"
+          }
+        ],
+        "note": "Une position hors des 5 zones est affichée comme profil intermédiaire, avec la zone la plus proche."
+      },
+      "dimensions": [
+        {
+          "id": "qb-tache",
+          "cle": "tache",
+          "nom": "Intérêt pour la tâche",
+          "ordre": 1,
+          "fiche_id": null
+        },
+        {
+          "id": "qb-personnes",
+          "cle": "personnes",
+          "nom": "Intérêt pour les personnes",
+          "ordre": 2,
+          "fiche_id": null
+        }
+      ],
+      "questions": [
+        {
+          "id": "qb-t1",
+          "ordre": 1,
+          "texte": "Je fixe des objectifs précis et des délais.",
+          "dimension_id": "qb-tache",
+          "inverse": false
+        },
+        {
+          "id": "qb-h1",
+          "ordre": 2,
+          "texte": "Je m'intéresse aux préoccupations personnelles de mes collaborateurs.",
+          "dimension_id": "qb-personnes",
+          "inverse": false
+        },
+        {
+          "id": "qb-t2",
+          "ordre": 3,
+          "texte": "Je vérifie régulièrement l'avancement du travail.",
+          "dimension_id": "qb-tache",
+          "inverse": false
+        },
+        {
+          "id": "qb-h2",
+          "ordre": 4,
+          "texte": "Je favorise un bon climat dans l'équipe.",
+          "dimension_id": "qb-personnes",
+          "inverse": false
+        },
+        {
+          "id": "qb-t3",
+          "ordre": 5,
+          "texte": "Je planifie le travail dans le détail.",
+          "dimension_id": "qb-tache",
+          "inverse": false
+        },
+        {
+          "id": "qb-h3",
+          "ordre": 6,
+          "texte": "J'écoute les difficultés avant de juger.",
+          "dimension_id": "qb-personnes",
+          "inverse": false
+        },
+        {
+          "id": "qb-t4",
+          "ordre": 7,
+          "texte": "J'insiste sur la qualité des résultats.",
+          "dimension_id": "qb-tache",
+          "inverse": false
+        },
+        {
+          "id": "qb-h4",
+          "ordre": 8,
+          "texte": "Je reconnais les efforts, pas seulement les résultats.",
+          "dimension_id": "qb-personnes",
+          "inverse": false
+        },
+        {
+          "id": "qb-t5",
+          "ordre": 9,
+          "texte": "Je mesure la performance avec des indicateurs.",
+          "dimension_id": "qb-tache",
+          "inverse": false
+        },
+        {
+          "id": "qb-h5",
+          "ordre": 10,
+          "texte": "J'implique chacun pour qu'il se sente utile.",
+          "dimension_id": "qb-personnes",
+          "inverse": false
+        }
+      ]
+    },
+    {
+      "id": "qc-pratiques",
+      "titre": "Les 5 pratiques du leader exemplaire",
+      "type": "profil",
+      "version": 1,
+      "description": "15 comportements, 5 pratiques, score sur 15 par pratique. La pratique la plus basse devient un engagement du plan à 90 jours.",
+      "consigne": "Notez chaque comportement de 1 (jamais) à 5 (toujours).",
+      "echelle": [
+        {
+          "valeur": 1,
+          "libelle": "Jamais"
+        },
+        {
+          "valeur": 2,
+          "libelle": "Rarement"
+        },
+        {
+          "valeur": 3,
+          "libelle": "Parfois"
+        },
+        {
+          "valeur": 4,
+          "libelle": "Souvent"
+        },
+        {
+          "valeur": 5,
+          "libelle": "Toujours"
+        }
+      ],
+      "rendu": "radar",
+      "melanger_questions": true,
+      "seuils": {
+        "bandes": [
+          {
+            "min": 12,
+            "cle": "force",
+            "libelle": "Point fort"
+          },
+          {
+            "min": 9,
+            "cle": "a_consolider",
+            "libelle": "À consolider"
+          },
+          {
+            "min": 0,
+            "cle": "priorite",
+            "libelle": "Priorité de progrès"
+          }
+        ],
+        "dominant_min": 12,
+        "max": 15
+      },
+      "dimensions": [
+        {
+          "id": "qc-exemple",
+          "cle": "exemple",
+          "nom": "Montrer l'exemple",
+          "ordre": 1,
+          "fiche_id": null
+        },
+        {
+          "id": "qc-vision",
+          "cle": "vision",
+          "nom": "Inspirer une vision commune",
+          "ordre": 2,
+          "fiche_id": null
+        },
+        {
+          "id": "qc-defi",
+          "cle": "defi",
+          "nom": "Remettre en question les processus",
+          "ordre": 3,
+          "fiche_id": null
+        },
+        {
+          "id": "qc-agir",
+          "cle": "agir",
+          "nom": "Permettre aux autres d'agir",
+          "ordre": 4,
+          "fiche_id": null
+        },
+        {
+          "id": "qc-coeurs",
+          "cle": "coeurs",
+          "nom": "Encourager les cœurs",
+          "ordre": 5,
+          "fiche_id": null
+        }
+      ],
+      "questions": [
+        {
+          "id": "qc-q01",
+          "ordre": 1,
+          "texte": "Je fais ce que je dis que je vais faire.",
+          "dimension_id": "qc-exemple",
+          "inverse": false
+        },
+        {
+          "id": "qc-q02",
+          "ordre": 2,
+          "texte": "Je parle de l'avenir que nous pourrions construire ensemble.",
+          "dimension_id": "qc-vision",
+          "inverse": false
+        },
+        {
+          "id": "qc-q03",
+          "ordre": 3,
+          "texte": "Je cherche des défis qui nous obligent à progresser.",
+          "dimension_id": "qc-defi",
+          "inverse": false
+        },
+        {
+          "id": "qc-q04",
+          "ordre": 4,
+          "texte": "Je développe la coopération entre les membres de l'équipe.",
+          "dimension_id": "qc-agir",
+          "inverse": false
+        },
+        {
+          "id": "qc-q05",
+          "ordre": 5,
+          "texte": "Je félicite publiquement ceux qui font du bon travail.",
+          "dimension_id": "qc-coeurs",
+          "inverse": false
+        },
+        {
+          "id": "qc-q06",
+          "ordre": 6,
+          "texte": "J'exprime clairement les valeurs qui guident mon action.",
+          "dimension_id": "qc-exemple",
+          "inverse": false
+        },
+        {
+          "id": "qc-q07",
+          "ordre": 7,
+          "texte": "Je montre aux autres en quoi leurs intérêts rejoignent la vision commune.",
+          "dimension_id": "qc-vision",
+          "inverse": false
+        },
+        {
+          "id": "qc-q08",
+          "ordre": 8,
+          "texte": "Après un échec, je demande : « Qu'avons-nous appris ? »",
+          "dimension_id": "qc-defi",
+          "inverse": false
+        },
+        {
+          "id": "qc-q09",
+          "ordre": 9,
+          "texte": "Je laisse les autres choisir comment faire leur travail.",
+          "dimension_id": "qc-agir",
+          "inverse": false
+        },
+        {
+          "id": "qc-q10",
+          "ordre": 10,
+          "texte": "Je célèbre les réussites de l'équipe.",
+          "dimension_id": "qc-coeurs",
+          "inverse": false
+        },
+        {
+          "id": "qc-q11",
+          "ordre": 11,
+          "texte": "Je demande des retours sur l'effet de mon comportement.",
+          "dimension_id": "qc-exemple",
+          "inverse": false
+        },
+        {
+          "id": "qc-q12",
+          "ordre": 12,
+          "texte": "Je parle avec enthousiasme du sens de notre travail.",
+          "dimension_id": "qc-vision",
+          "inverse": false
+        },
+        {
+          "id": "qc-q13",
+          "ordre": 13,
+          "texte": "J'expérimente de nouvelles approches, même risquées.",
+          "dimension_id": "qc-defi",
+          "inverse": false
+        },
+        {
+          "id": "qc-q14",
+          "ordre": 14,
+          "texte": "Je traite chacun avec dignité et respect.",
+          "dimension_id": "qc-agir",
+          "inverse": false
+        },
+        {
+          "id": "qc-q15",
+          "ordre": 15,
+          "texte": "J'exprime ma confiance dans les capacités de mes collaborateurs.",
+          "dimension_id": "qc-coeurs",
+          "inverse": false
+        }
+      ]
+    },
+    {
+      "id": "qz-personnages",
+      "titre": "Diagnostiquer 6 personnages",
+      "type": "quiz",
+      "version": 1,
+      "description": "6 situations · choisissez le style adapté",
+      "consigne": "Pour chaque personnage, choisissez le style adapté à la tâche décrite.",
+      "echelle": null,
+      "rendu": "score",
+      "melanger_questions": false,
+      "seuils": {
+        "messages": [
+          {
+            "min": 5,
+            "texte": "Très bon diagnostic : vous lisez bien le niveau d'autonomie des personnes."
+          },
+          {
+            "min": 3,
+            "texte": "Bon début. Relisez les cas où vous vous êtes trompé : la clé est souvent de juger la tâche, pas la personne."
+          },
+          {
+            "min": 0,
+            "texte": "Relisez la lecture « Les 4 niveaux, les 4 styles », puis refaites l'exercice."
+          }
+        ]
+      },
+      "dimensions": [],
+      "questions": [
+        {
+          "id": "qz-q01",
+          "ordre": 1,
+          "texte": "Awa, 23 ans, enseignante stagiaire, pleine d'énergie, n'a jamais préparé de fiche de séquence.",
+          "dimension_id": null,
+          "inverse": false,
+          "options": [
+            "Diriger",
+            "Entraîner",
+            "Soutenir",
+            "Déléguer"
+          ],
+          "bonne_reponse": 0,
+          "explication": "Compétence faible, motivation forte : il faut diriger, avec des modèles et des visites rapprochées."
+        },
+        {
+          "id": "qz-q02",
+          "ordre": 2,
+          "texte": "Konan, comptable depuis 15 ans, maîtrise tout mais se démotive depuis le refus de sa promotion.",
+          "dimension_id": null,
+          "inverse": false,
+          "options": [
+            "Diriger",
+            "Entraîner",
+            "Soutenir",
+            "Déléguer"
+          ],
+          "bonne_reponse": 2,
+          "explication": "La compétence est là, c'est la motivation qui manque : soutenir, écouter, l'associer aux décisions."
+        },
+        {
+          "id": "qz-q03",
+          "ordre": 3,
+          "texte": "Fatou, chargée de communication depuis 6 mois, doute d'elle après deux campagnes peu réussies.",
+          "dimension_id": null,
+          "inverse": false,
+          "options": [
+            "Diriger",
+            "Entraîner",
+            "Soutenir",
+            "Déléguer"
+          ],
+          "bonne_reponse": 1,
+          "explication": "Compétence moyenne, confiance fragile : entraîner, en expliquant et en encourageant."
+        },
+        {
+          "id": "qz-q04",
+          "ordre": 4,
+          "texte": "Yao, coordinateur terrain depuis 8 ans, autonome, rapports toujours remis à temps.",
+          "dimension_id": null,
+          "inverse": false,
+          "options": [
+            "Diriger",
+            "Entraîner",
+            "Soutenir",
+            "Déléguer"
+          ],
+          "bonne_reponse": 3,
+          "explication": "Compétence et motivation fortes : déléguer, en fixant le résultat attendu."
+        },
+        {
+          "id": "qz-q05",
+          "ordre": 5,
+          "texte": "Mariam, formatrice expérimentée, gère pour la première fois un budget de projet, avec enthousiasme.",
+          "dimension_id": null,
+          "inverse": false,
+          "options": [
+            "Diriger",
+            "Entraîner",
+            "Soutenir",
+            "Déléguer"
+          ],
+          "bonne_reponse": 0,
+          "explication": "Sur cette tâche nouvelle, elle est débutante : diriger, même si elle est experte ailleurs."
+        },
+        {
+          "id": "qz-q06",
+          "ordre": 6,
+          "texte": "Serge, technicien compétent, hésite à partir seul depuis un incident chez un client.",
+          "dimension_id": null,
+          "inverse": false,
+          "options": [
+            "Diriger",
+            "Entraîner",
+            "Soutenir",
+            "Déléguer"
+          ],
+          "bonne_reponse": 2,
+          "explication": "Bonne compétence, motivation variable : soutenir, l'accompagner une fois, puis le laisser faire."
+        }
+      ]
+    }
+  ],
+  "parcours": [
+    {
+      "id": "leadership",
+      "titre": "Leadership : se connaître, s'adapter, inspirer, s'ancrer",
+      "description": "Un parcours en 4 niveaux pour connaître son style, l'adapter aux situations, inspirer une équipe et ancrer son leadership dans son contexte.",
+      "statut": "publie",
+      "niveaux": [
+        {
+          "id": "niv-l1",
+          "numero": 1,
+          "titre": "Se connaître pour diriger",
+          "sous_titre": "Votre style naturel et ses effets sur les autres.",
+          "activites": [
+            {
+              "id": "act-l1a",
+              "ordre": 1,
+              "type": "lecture",
+              "titre": "Leader, manager, chef",
+              "info": null,
+              "obligatoire": true,
+              "questionnaire_id": null,
+              "contenu": {
+                "paragraphes": [
+                  "Le chef tient son autorité d'un titre ou d'une position. Le manager organise, planifie et contrôle les ressources. Le leader donne envie de le suivre, avec ou sans titre.",
+                  "Une même personne peut jouer les trois rôles. Ce parcours vous aide à développer le troisième.",
+                  "À méditer : pensez à une personne que vous avez suivie sans qu'elle ait de titre. Qu'est-ce qui vous donnait envie de la suivre ?"
+                ]
+              }
+            },
+            {
+              "id": "act-l1b",
+              "ordre": 2,
+              "type": "lecture",
+              "titre": "Les 3 styles de Kurt Lewin",
+              "info": null,
+              "obligatoire": true,
+              "questionnaire_id": null,
+              "contenu": {
+                "paragraphes": [
+                  "Autocratique : le leader décide seul et donne les ordres. Utile en urgence, démotivant s'il dure.",
+                  "Démocratique : le leader associe le groupe aux décisions. Il favorise l'adhésion et la créativité, au prix d'un peu de lenteur.",
+                  "Laissez-faire : le leader délègue presque tout. Il convient à des experts très autonomes, mais laisse les autres sans cap.",
+                  "Dans ses expériences de 1939, Lewin a observé que le style démocratique produisait le meilleur climat de groupe."
+                ]
+              }
+            },
+            {
+              "id": "act-l1q",
+              "ordre": 3,
+              "type": "questionnaire",
+              "titre": "Découvrez votre style de leadership",
+              "info": "27 affirmations · environ 10 minutes",
+              "obligatoire": true,
+              "questionnaire_id": "qa-styles",
+              "contenu": {}
+            },
+            {
+              "id": "act-l1qb",
+              "ordre": 4,
+              "type": "questionnaire",
+              "titre": "Ma position sur la grille tâche et personnes",
+              "info": "10 affirmations · environ 4 minutes",
+              "obligatoire": true,
+              "questionnaire_id": "qb-grille",
+              "contenu": {}
+            },
+            {
+              "id": "act-l1r",
+              "ordre": 5,
+              "type": "reflexion",
+              "titre": "Ma carte de leader",
+              "info": null,
+              "obligatoire": true,
+              "questionnaire_id": null,
+              "contenu": {
+                "champs": [
+                  "Le style que je veux développer, et pourquoi",
+                  "Une situation récente où mon style a bien fonctionné",
+                  "Une situation où il a été inadapté"
+                ],
+                "prive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "niv-l2",
+          "numero": 2,
+          "titre": "S'adapter aux situations",
+          "sous_titre": "Le bon style pour chaque personne et chaque tâche.",
+          "activites": [
+            {
+              "id": "act-l2a",
+              "ordre": 1,
+              "type": "lecture",
+              "titre": "Les 4 niveaux, les 4 styles",
+              "info": null,
+              "obligatoire": true,
+              "questionnaire_id": null,
+              "contenu": {
+                "paragraphes": [
+                  "Deux questions guident tout diagnostic : la personne sait-elle faire cette tâche ? Veut-elle la faire ?",
+                  "Débutant enthousiaste (compétence faible, motivation forte) : diriger, avec des consignes précises.",
+                  "Apprenant découragé (compétence moyenne, motivation fragile) : entraîner, en expliquant et en encourageant.",
+                  "Compétent hésitant (compétence bonne, motivation variable) : soutenir, en écoutant et en partageant la décision.",
+                  "Expert autonome (compétence et motivation fortes) : déléguer la tâche et la responsabilité.",
+                  "Attention : le niveau dépend de la tâche, pas de la personne. Une experte peut être débutante sur une tâche nouvelle."
+                ]
+              }
+            },
+            {
+              "id": "act-l2q",
+              "ordre": 2,
+              "type": "quiz",
+              "titre": "Diagnostiquer 6 personnages",
+              "info": "6 situations · choisissez le style adapté",
+              "obligatoire": true,
+              "questionnaire_id": "qz-personnages",
+              "contenu": {}
+            },
+            {
+              "id": "act-l2r",
+              "ordre": 3,
+              "type": "reflexion",
+              "titre": "Mon équipe",
+              "info": null,
+              "obligatoire": true,
+              "questionnaire_id": null,
+              "contenu": {
+                "champs": [
+                  "Collaborateur 1 (initiales) : son niveau, le style à adopter, ma première action",
+                  "Collaborateur 2 (initiales) : son niveau, le style à adopter, ma première action"
+                ],
+                "prive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "niv-l3",
+          "numero": 3,
+          "titre": "Inspirer et mobiliser",
+          "sous_titre": "Vision, valeurs et confiance.",
+          "activites": [
+            {
+              "id": "act-l3a",
+              "ordre": 1,
+              "type": "lecture",
+              "titre": "Gérer ou inspirer : les « 4 I »",
+              "info": null,
+              "obligatoire": true,
+              "questionnaire_id": null,
+              "contenu": {
+                "paragraphes": [
+                  "Le leader transactionnel échange : des objectifs contre des récompenses ou des sanctions. Il assure la base.",
+                  "Le leader transformationnel élève les personnes grâce à quatre leviers : l'influence idéalisée (être un modèle), la motivation inspirante (donner du sens), la stimulation intellectuelle (encourager à penser autrement) et la considération individualisée (prendre en compte chaque personne).",
+                  "Les deux sont nécessaires : le second s'ajoute au premier, il ne le remplace pas."
+                ]
+              }
+            },
+            {
+              "id": "act-l3b",
+              "ordre": 2,
+              "type": "lecture",
+              "titre": "Problème technique ou défi adaptatif ?",
+              "info": null,
+              "obligatoire": true,
+              "questionnaire_id": null,
+              "contenu": {
+                "paragraphes": [
+                  "Un problème technique a une solution connue : un expert ou une procédure suffit. Exemple : un générateur en panne.",
+                  "Un défi adaptatif demande que les personnes changent leurs habitudes ou leurs croyances. Exemple : des enseignants qui refusent un nouvel outil numérique.",
+                  "L'erreur la plus fréquente consiste à traiter un défi adaptatif avec une solution technique, comme une note de service."
+                ]
+              }
+            },
+            {
+              "id": "act-l3qc",
+              "ordre": 3,
+              "type": "questionnaire",
+              "titre": "Les 5 pratiques du leader exemplaire",
+              "info": "15 comportements · environ 5 minutes",
+              "obligatoire": true,
+              "questionnaire_id": "qc-pratiques",
+              "contenu": {}
+            },
+            {
+              "id": "act-l3r",
+              "ordre": 4,
+              "type": "reflexion",
+              "titre": "Ma vision en 5 temps",
+              "info": null,
+              "obligatoire": true,
+              "questionnaire_id": null,
+              "contenu": {
+                "champs": [
+                  "D'où nous partons",
+                  "Où nous allons",
+                  "Pourquoi c'est important",
+                  "Ce que j'attends de chacun",
+                  "Notre premier pas"
+                ],
+                "prive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "niv-l4",
+          "numero": 4,
+          "titre": "Ancrer son leadership",
+          "sous_titre": "Ubuntu, palabre et passage à l'action.",
+          "activites": [
+            {
+              "id": "act-l4a",
+              "ordre": 1,
+              "type": "lecture",
+              "titre": "Ubuntu et palabre",
+              "info": null,
+              "obligatoire": true,
+              "questionnaire_id": null,
+              "contenu": {
+                "paragraphes": [
+                  "Ubuntu se résume par « je suis parce que nous sommes » : le leader tire sa force de la communauté et lui doit des comptes. Ses valeurs : solidarité, consensus, dignité de chacun.",
+                  "La palabre donne la parole à tous, sans interruption, et cherche une solution que chacun peut accepter plutôt qu'un vote.",
+                  "Sa limite : l'influence des plus puissants. Le rôle du sage, qui reformule et veille à ce que chacun parle, est donc essentiel."
+                ]
+              }
+            },
+            {
+              "id": "act-l4r",
+              "ordre": 2,
+              "type": "reflexion",
+              "titre": "Mon plan d'action à 90 jours",
+              "info": null,
+              "obligatoire": true,
+              "questionnaire_id": null,
+              "contenu": {
+                "champs": [
+                  "Engagement à 30 jours, et comment je saurai qu'il est tenu",
+                  "Engagement à 60 jours, et son indicateur",
+                  "Engagement à 90 jours, et son indicateur"
+                ],
+                "prive": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
