@@ -4,6 +4,24 @@
 create extension if not exists "pgcrypto";
 
 -- ============================================================
+-- NETTOYAGE (rend ce script rejouable sans risque sur un projet
+-- neuf : si un essai précédent a échoué à mi-chemin, on repart propre).
+-- ============================================================
+drop trigger if exists on_auth_user_created on auth.users;
+drop trigger if exists trg_guard_client_self_update on public.clients;
+drop table if exists public.focus_sessions cascade;
+drop table if exists public.coach_client_notes cascade;
+drop table if exists public.client_notes cascade;
+drop table if exists public.habits cascade;
+drop table if exists public.tasks cascade;
+drop table if exists public.clients cascade;
+drop table if exists public.coaches cascade;
+drop function if exists public.handle_new_auth_user() cascade;
+drop function if exists public.guard_client_self_update() cascade;
+drop function if exists public.is_client_self(uuid) cascade;
+drop function if exists public.is_client_coach(uuid) cascade;
+
+-- ============================================================
 -- TABLES
 -- ============================================================
 
