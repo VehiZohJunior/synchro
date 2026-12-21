@@ -313,13 +313,19 @@ export async function handleParcours({ request, env, auth, url, path, method, h 
 
   async function mesInscriptions() {
     requireAuth(auth);
-    if (auth.role !== "client") return json([]);
+    // Un coach peut lister les inscriptions de SES clients (aperçu en lecture seule).
+    let clientId = auth.id;
+    if (auth.role === "coach") {
+      clientId = url.searchParams.get("client_id") || "";
+      const own = await DB.prepare("select 1 as x from clients where id = ? and coach_id = ?").bind(clientId, auth.id).first();
+      if (!own) throw new HttpError(404, "Client introuvable.");
+    }
     const { results } = await DB.prepare(
       `select i.id, i.nom_affiche, c.nom as cohorte_nom, c.parcours_id, p.titre as parcours_titre
          from pc_inscriptions i join pc_cohortes c on c.id = i.cohorte_id join pc_parcours p on p.id = c.parcours_id
         where i.client_id = ? order by i.created_at`
     )
-      .bind(auth.id)
+      .bind(clientId)
       .all();
     return json(results);
   }

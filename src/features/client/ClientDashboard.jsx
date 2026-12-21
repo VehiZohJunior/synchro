@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { TOKENS, inputStyle, primaryBtn, secondaryBtn, priorityColor } from "../../styles/tokens";
 import { SectionHeader, EmptyState, TaskRow } from "../../components/Shared";
 import { FocusRing } from "../../components/FocusRing";
+import { ParcoursSpace } from "../parcours/ParcoursSpace";
 import { fetchTasks, addTask, toggleTask, fetchHabits, setHabitDone, fetchClientNote, upsertClientNote } from "../../lib/api";
 
 // Utilisé à la fois pour l'espace client réel (connecté avec son
@@ -15,6 +16,7 @@ export function ClientDashboard({ clientId, client, onExit, previewBanner }) {
   const [taskInput, setTaskInput] = useState("");
   const [noteDraft, setNoteDraft] = useState("");
   const [loading, setLoading] = useState(true);
+  const [section, setSection] = useState("suivi");
 
   useEffect(() => {
     let alive = true;
@@ -72,7 +74,35 @@ export function ClientDashboard({ clientId, client, onExit, previewBanner }) {
         </div>
       </div>
 
-      <div className="synchro-grid-2" style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 24, marginTop: 10 }}>
+      <div role="tablist" style={{ display: "flex", gap: 8, margin: "4px 0 22px", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+        {[
+          ["suivi", "Mon suivi"],
+          ["parcours", "Mon parcours"],
+        ].map(([k, label]) => (
+          <button
+            key={k}
+            role="tab"
+            aria-selected={section === k}
+            onClick={() => setSection(k)}
+            style={{
+              padding: "10px 18px",
+              background: "transparent",
+              border: "none",
+              borderBottom: `3px solid ${section === k ? TOKENS.sage : "transparent"}`,
+              color: section === k ? TOKENS.paper : "rgba(246,244,239,0.55)",
+              fontWeight: 700,
+              fontSize: 14,
+              cursor: "pointer",
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {section === "parcours" && <ParcoursSpace clientId={clientId} clientNom={client?.nom} readOnly={!!previewBanner} />}
+
+      <div className="synchro-grid-2" style={{ display: section === "suivi" ? "grid" : "none", gridTemplateColumns: "1.3fr 1fr", gap: 24, marginTop: 10 }}>
         <div>
           <div style={{ fontFamily: "'Inter'", fontWeight: 700, fontSize: 13, color: "rgba(246,244,239,0.55)", marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.6 }}>
             Mes tâches
