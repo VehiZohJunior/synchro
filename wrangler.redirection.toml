@@ -1,0 +1,6 @@
+# Ancienne adresse synchro.classos-api.workers.dev → redirection vers https://synchro-coaching.pages.dev
+# Déployer (une seule fois suffit) : npx wrangler deploy -c wrangler.redirection.toml
+name = "synchro"
+main = "worker/redirection.js"
+workers_dev = true
+compatibility_date = "2026-12-01"

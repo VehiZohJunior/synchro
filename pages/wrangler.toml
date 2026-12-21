@@ -1,0 +1,11 @@
+# SYNCHRO — adresse publique : https://synchro-coaching.pages.dev (Cloudflare Pages, gratuit).
+# Même serveur (worker/index.js) et même base D1 que le Worker « synchro ».
+# Mettre en ligne : npm run deploy (depuis le dossier synchro).
+name = "synchro-coaching"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "synchro"
+database_id = "1445f77c-21d0-4873-9b1d-1308244a8604"

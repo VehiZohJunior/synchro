@@ -27,3 +27,6 @@ dev-server.bat
 # Cloudflare
 .wrangler
 .dev.vars
+
+# Construction Cloudflare Pages
+pages/dist

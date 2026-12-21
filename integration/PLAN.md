@@ -93,4 +93,5 @@ Décision de l'utilisateur : tout ce qui était Supabase est remplacé par Cloud
 - Tests sur le site en ligne : sécurité 55/55, Parcours 80/80, attaques 47/47.
 - Base en ligne : sauvegardée avant modification, Parcours ajouté (33 fiches, 58 questions, 4 niveaux), données de test supprimées (0 compte).
 - Sauvegarde : `outils/sauvegarde-base.ps1` → Bureau\DOSSIER CODAGE\SYNCHRO-SECRET\sauvegardes-base.
-- Reste : adresse pages.dev à choisir (synchro.pages.dev est pris), envoi sur GitHub, sauvegarde automatique, validation de la page Confidentialité par le fondateur.
+- Adresse officielle : https://synchro-coaching.pages.dev (Pages, même base) ; l'ancienne adresse workers.dev redirige. Tests repassés : 182/182.
+- Reste : sauvegarde automatique, validation de la page Confidentialité par le fondateur.

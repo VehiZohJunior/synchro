@@ -1,6 +1,8 @@
 # Rapport de sécurité — SYNCHRO
 
-Date : 21 décembre 2026 · Version : branche `cloudflare` (Worker + D1).
+Date : 21 décembre 2026 · Adresse : https://synchro-coaching.pages.dev (Cloudflare Pages + D1). L'ancienne adresse workers.dev redirige vers celle-ci.
+
+Tests repassés sur cette adresse : 55/55, 80/80, 47/47.
 
 ## Résumé
 

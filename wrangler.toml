@@ -1,4 +1,6 @@
-# SYNCHRO — Cloudflare Workers (gratuit) : site (dist/) + API (/api/*) + base D1.
+# SYNCHRO — configuration pour le DÉVELOPPEMENT LOCAL (npm run dev:api) et les migrations de la base D1.
+# Mise en ligne : « npm run deploy » publie sur Cloudflare Pages (pages/wrangler.toml) → https://synchro-coaching.pages.dev
+# Ne pas lancer « wrangler deploy » avec ce fichier : l'ancienne adresse workers.dev est une redirection (wrangler.redirection.toml).
 name = "synchro"
 main = "worker/index.js"
 workers_dev = true
