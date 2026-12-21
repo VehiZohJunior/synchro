@@ -86,3 +86,11 @@ Décision de l'utilisateur : tout ce qui était Supabase est remplacé par Cloud
 - **Lot 2 (espace coach) : fait.** Onglet « Parcours » : cohortes avec code (copier, WhatsApp, modifier), file « À valider » (refus avec commentaire obligatoire), tableau de cohorte (profil, progression, export Excel), aperçu en lecture seule d'un client.
 - **Lot 3 (attestation) : fait.** Attestation à l'impression/PDF avec code QR et page publique `/verifier/CODE`.
 - **Reste :** appliquer les migrations 0002/0003 à la base en ligne, déployer, puis étape 7 (courriels de notification : pas de service gratuit retenu, accessibilité fine, relecture des textes).
+
+## Publication et sécurisation (21 décembre 2026, « même parcours que Super Lecteur »)
+
+- Sécurisation : inscription coach protégée par un code secret, limites contre les essais répétés, en-têtes de sécurité (CSP, HSTS), export CSV protégé, page Confidentialité, favicon, contrastes (accessibilité 100). Détails : `RAPPORT-SECURITE.md`.
+- Tests sur le site en ligne : sécurité 55/55, Parcours 80/80, attaques 47/47.
+- Base en ligne : sauvegardée avant modification, Parcours ajouté (33 fiches, 58 questions, 4 niveaux), données de test supprimées (0 compte).
+- Sauvegarde : `outils/sauvegarde-base.ps1` → Bureau\DOSSIER CODAGE\SYNCHRO-SECRET\sauvegardes-base.
+- Reste : adresse pages.dev à choisir (synchro.pages.dev est pris), envoi sur GitHub, sauvegarde automatique, validation de la page Confidentialité par le fondateur.
