@@ -2,6 +2,8 @@
 // Règle d'or : aucune route ne lit ni n'écrit une ligne sans avoir vérifié
 // à qui elle appartient (coach propriétaire, ou client concerné).
 
+import { handleParcours } from "./parcours.js";
+
 const COOKIE = "synchro_session";
 const SESSION_DAYS = 30;
 const INVITE_DAYS = 7;
@@ -574,6 +576,17 @@ async function route(request, env) {
 
   if (path === "/api/focus" && method === "POST") return logFocus(request, env, auth);
   if (path === "/api/focus/today" && method === "GET") return focusCountToday(env, auth);
+
+  const parcours = await handleParcours({
+    request,
+    env,
+    auth,
+    url,
+    path,
+    method,
+    h: { HttpError, json, readBody, str, requireAuth, requireCoach, nowIso },
+  });
+  if (parcours) return parcours;
 
   throw new HttpError(404, "Route introuvable.");
 }
