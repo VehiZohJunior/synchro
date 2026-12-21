@@ -49,4 +49,6 @@ questionnaires, tests.
   - Formulaire → table `demandes` (migration 0004) → onglet « Demandes » de la console (statut, note interne, WhatsApp, appel, email).
   - Écrans de connexion passés au vocabulaire « consultant ». Page Confidentialité mise à jour.
   - Tests : demandes 28/28, sécurité 55/55, Parcours 80/80, attaques 47/47.
-  - À valider par le fondateur : textes, coordonnées (WhatsApp, email), logo (mention « Coaching privé »).
+  - **EN LIGNE le 21 décembre 2026** sur https://synchro-coaching.pages.dev (sauvegarde de la base faite avant, table `demandes` ajoutée, 210/210 contrôles en ligne, données de test supprimées).
+  - Logo : mention « Coaching privé » retirée, cadre refermé (accord du fondateur).
+  - À valider par le fondateur : textes, coordonnées (WhatsApp, email).
