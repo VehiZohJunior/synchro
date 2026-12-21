@@ -46,22 +46,19 @@ SYNCHRO n'a pas de routeur (`react-router`) — la navigation se fait par onglet
 
 | Risque | Parade |
 | --- | --- |
-| Tester les règles d'accès (RLS) avec de vrais comptes risque de polluer la base de production si on le fait directement sur le projet Supabase "Synchro" actuel. | **Voir question ouverte ci-dessous** — j'ai besoin de ta décision avant l'étape 3. |
+| Tester les règles d'accès (RLS) avec de vrais comptes directement sur "Synchro" (décision du porteur du projet : c'est l'appli réelle, pas une démo). | La migration est écrite pour être **rejouable sans danger** (comme `0001_init.sql`) et les comptes de test créés pour vérifier la sécurité (coach A, coach B, client) seront **supprimés juste après validation** — aucune donnée de test ne reste dans la base réelle. |
 | `/verifier/:code` doit marcher pour un visiteur non connecté, alors que le reste de l'app suppose une session. | La fonction `pc_verifier_attestation` est déjà prévue pour le rôle `anon` dans le script fourni — je la branche sur une page qui ne passe pas par `useSession`, comme `/activer`. |
 | Le module ajoute 17 tables et pas mal d'écrans — risque de complexifier le code existant. | Tout le code du module vit dans un nouveau dossier `src/features/parcours/` et un nouveau fichier `src/lib/parcoursApi.js`. Les seuls fichiers existants touchés sont `CoachWorkspace.jsx` (une ligne de nav en plus), `App.jsx` (une route en plus) et le shell client (l'onglet en plus) — rien d'autre ne change. |
 | La consigne mentionne des SMS Twilio pour les notifications (étape 7). | SYNCHRO n'a pas encore Twilio branché (seulement des liens `wa.me`/`sms:`/`tel:` manuels, prévu pour une itération future). Je ferai donc les notifications par **email uniquement** pour ce module, et je noterai le SMS comme futur ajout quand Twilio sera réellement intégré. |
 | La colonne `bonne_reponse` du quiz est lisible par tout utilisateur connecté (note du script original). | Accepté tel quel pour un quiz formatif, comme le script le précise déjà — je ne change rien ici. |
 
-## Question ouverte — à trancher avant l'étape 3
+## Décision sur l'environnement
 
-La consigne demande d'appliquer les migrations sur un **projet Supabase de test**, pas sur la production. Je n'ai accès qu'au projet "Synchro" (production) pour l'instant.
-
-**Comment veux-tu procéder ?**
-- **(a)** Tu crées un deuxième projet Supabase gratuit dédié aux tests, et tu me donnes son URL + clé — je fais toutes les migrations et tous les tests de sécurité dessus, et je ne touche au projet de production qu'une fois tout validé.
-- **(b)** On teste directement sur "Synchro" avec des comptes jetables (coach A, coach B, client de test) que je supprime ensuite — c'est plus rapide mais moins prudent si jamais quelque chose d'inattendu se passe.
-
-Je recommande **(a)**, c'est exactement pour ça que la consigne le demande.
+**Tranché par le porteur du projet : on travaille directement sur "Synchro", pas sur un projet de test.** SYNCHRO n'est pas une démo, un vrai client attend. La prudence se fait autrement :
+- la migration est rejouable sans danger (même principe que `0001_init.sql` : elle nettoie avant de recréer, donc un deuxième essai ne casse rien) ;
+- je développe sur la branche `module-parcours` (déjà créée, `main` n'est pas touché) et je ne fusionne que du code vérifié ;
+- les comptes utilisés pour vérifier les règles de sécurité (étape 3) sont des comptes jetables, supprimés dès que les tests sont passés — aucune trace de test ne reste dans la vraie base.
 
 ---
 
-**Je m'arrête ici.** Dis-moi si ce plan te convient (ou ce qu'il faut changer), et donne-moi ta décision sur le projet de test — ensuite j'enchaîne sur l'étape 3 (base de données).
+**Plan validé.** Je passe à l'étape 3 (base de données).
