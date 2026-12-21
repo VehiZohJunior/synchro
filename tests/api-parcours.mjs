@@ -68,6 +68,13 @@ check("D rejoint la cohorte de B", r.status === 201);
 r = await C.call("GET", "/api/pc/inscriptions/mine");
 check("C voit sa propre inscription", r.data?.length === 1 && r.data[0].id === insC);
 
+r = await A.call("GET", `/api/pc/inscriptions/mine?client_id=${cId}`);
+check("coach A liste les inscriptions de SON client (aperçu)", r.status === 200 && r.data.length === 1 && r.data[0].id === insC);
+r = await B.call("GET", `/api/pc/inscriptions/mine?client_id=${cId}`);
+check("coach B ne liste PAS les inscriptions du client de A", r.status === 404);
+r = await D.call("GET", `/api/pc/inscriptions/mine?client_id=${cId}`);
+check("client D ignore ?client_id et ne voit que les siennes", r.status === 200 && r.data.length === 1 && r.data[0].id === insD);
+
 console.log("\n3. Règle : un client voit ses résultats, pas ceux d'un autre");
 r = await C.call("GET", `/api/pc/inscriptions/${insC}/etat`);
 check("C lit son état : 4 niveaux, 14 activités", r.status === 200 && r.data.niveaux.length === 4 && r.data.niveaux.flatMap((n) => n.activites).length === 14);

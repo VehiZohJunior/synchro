@@ -9,6 +9,7 @@ import { ClientAuth } from "./features/auth/ClientAuth";
 import { ActivateAccount } from "./features/auth/ActivateAccount";
 import { CoachWorkspace } from "./features/coach/CoachWorkspace";
 import { ClientDashboard } from "./features/client/ClientDashboard";
+import { VerifyAttestation } from "./features/parcours/VerifyAttestation";
 
 function Shell({ children }) {
   return (
@@ -59,10 +60,13 @@ export default function App() {
   useResponsiveStyles();
 
   const isActivationRoute = window.location.pathname.startsWith("/activer");
+  const verifyMatch = window.location.pathname.match(/^\/verifier\/([\w-]{4,40})\/?$/);
   const { status, profile } = useSession();
 
   let content;
-  if (isActivationRoute) {
+  if (verifyMatch) {
+    content = <VerifyAttestation code={verifyMatch[1]} />;
+  } else if (isActivationRoute) {
     content = <ActivateAccount />;
   } else if (status === "loading") {
     content = <div style={{ padding: 60, textAlign: "center", color: "rgba(246,244,239,0.5)" }}>Chargement…</div>;

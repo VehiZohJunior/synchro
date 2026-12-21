@@ -78,3 +78,11 @@ Décision de l'utilisateur : tout ce qui était Supabase est remplacé par Cloud
   À faire : tables en SQLite (migration `0002`), seed (`0003`), et les 4 fonctions réécrites en JavaScript dans le Worker,
   avec les mêmes règles (journal visible du seul client, coach limité à ses cohortes, pas d'auto-validation, refus sans commentaire bloqué).
 - Les étapes 4 à 7 (écrans client, écrans coach, attestations/QR, finitions) restent inchangées dans leur contenu.
+
+## Avancement Parcours sur Cloudflare (2026-12-21)
+
+- **Étape 3 (base + règles d'accès) : faite.** Migrations `0002` (17 tables `pc_*`) et `0003` (contenus : 33 fiches, 4 questionnaires, 58 questions, 1 parcours de 4 niveaux). API dans `worker/parcours.js`. `tests/api-parcours.mjs` : **80 contrôles OK**, dont les 5 conditions de la consigne (client voit ses seuls résultats, coach B ne voit pas le client du coach A, journal visible du seul client, un client ne se valide pas lui-même, refus sans commentaire bloqué).
+- **Lot 1 (espace client) : fait.** Onglet « Mon parcours » dans l'Espace Client unique : rejoindre une cohorte, parcours en 4 niveaux, activités, questionnaires (une question par écran, reprise possible), quiz corrigé, résultats (barres, grille tâche/personnes, radar), bibliothèque des 33 styles, badges.
+- **Lot 2 (espace coach) : fait.** Onglet « Parcours » : cohortes avec code (copier, WhatsApp, modifier), file « À valider » (refus avec commentaire obligatoire), tableau de cohorte (profil, progression, export Excel), aperçu en lecture seule d'un client.
+- **Lot 3 (attestation) : fait.** Attestation à l'impression/PDF avec code QR et page publique `/verifier/CODE`.
+- **Reste :** appliquer les migrations 0002/0003 à la base en ligne, déployer, puis étape 7 (courriels de notification : pas de service gratuit retenu, accessibilité fine, relecture des textes).

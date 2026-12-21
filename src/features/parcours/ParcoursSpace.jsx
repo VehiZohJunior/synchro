@@ -266,6 +266,14 @@ function Badges({ etat }) {
             <p style={{ color: "rgba(246,244,239,0.5)", fontSize: 12.5 }}>
               Délivrée le {fmtDate(etat.attestation.delivree_le)} · Code de vérification {etat.attestation.code_verification}
             </p>
+            <a
+              href={`/verifier/${etat.attestation.code_verification}`}
+              target="_blank"
+              rel="noreferrer"
+              style={{ ...primaryBtn(TOKENS.sage), display: "inline-block", textDecoration: "none", marginTop: 8 }}
+            >
+              Voir et télécharger mon attestation (PDF)
+            </a>
           </Card>
         ) : (
           <p style={{ color: "rgba(246,244,239,0.55)" }}>Votre attestation apparaîtra ici quand les {etat.niveaux.length} niveaux seront validés par votre coach.</p>
