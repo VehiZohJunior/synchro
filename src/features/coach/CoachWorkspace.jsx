@@ -10,12 +10,14 @@ import { CoachFocus } from "./CoachFocus";
 import { CoachClients } from "./CoachClients";
 import { CoachReminders } from "./CoachReminders";
 import { ClientDashboard } from "../client/ClientDashboard";
+import { CoachParcours } from "../parcours/CoachParcours";
 
 const navItems = [
   { key: "tasks", icon: "✓", label: "Mes tâches" },
   { key: "habits", icon: "◎", label: "Mes habitudes" },
   { key: "focus", icon: "◷", label: "Focus" },
   { key: "clients", icon: "◆", label: "Clients" },
+  { key: "parcours", icon: "◈", label: "Parcours" },
   { key: "reminders", icon: "☏", label: "Relances" },
 ];
 
@@ -156,6 +158,7 @@ export function CoachWorkspace({ coachId }) {
             {tab === "habits" && <CoachHabits coachId={coachId} />}
             {tab === "focus" && <CoachFocus coachId={coachId} />}
             {tab === "clients" && <CoachClients coachId={coachId} roster={roster} setRoster={setRoster} loading={loading} />}
+            {tab === "parcours" && <CoachParcours />}
             {tab === "reminders" && <CoachReminders roster={roster} />}
           </>
         )}
