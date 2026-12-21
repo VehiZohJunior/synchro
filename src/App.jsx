@@ -44,6 +44,11 @@ function Shell({ children }) {
         />
       </div>
       {children}
+      <footer style={{ padding: "14px 20px", textAlign: "center", fontSize: 12, color: "rgba(246,244,239,0.62)", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+        <a href="/confidentialite" style={{ color: "rgba(246,244,239,0.62)" }}>
+          Confidentialité et données personnelles
+        </a>
+      </footer>
     </div>
   );
 }
@@ -69,7 +74,7 @@ export default function App() {
   } else if (isActivationRoute) {
     content = <ActivateAccount />;
   } else if (status === "loading") {
-    content = <div style={{ padding: 60, textAlign: "center", color: "rgba(246,244,239,0.5)" }}>Chargement…</div>;
+    content = <div style={{ padding: 60, textAlign: "center", color: "rgba(246,244,239,0.62)" }}>Chargement…</div>;
   } else if (status === "coach") {
     content = <CoachWorkspace coachId={profile.id} />;
   } else if (status === "client") {

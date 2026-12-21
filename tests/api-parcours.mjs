@@ -35,8 +35,8 @@ async function newClient(coach, label) {
 }
 
 console.log("\n1. Préparation : coachs A et B, client C (de A), client D (de B)");
-await A.call("POST", "/api/auth/signup-coach", { email: `pa-${run}@test.invalid`, password: pw, nom: "Coach A" });
-await B.call("POST", "/api/auth/signup-coach", { email: `pb-${run}@test.invalid`, password: pw, nom: "Coach B" });
+await A.call("POST", "/api/auth/signup-coach", { code: process.env.CODE_COACH, email: `pa-${run}@test.invalid`, password: pw, nom: "Coach A" });
+await B.call("POST", "/api/auth/signup-coach", { code: process.env.CODE_COACH, email: `pb-${run}@test.invalid`, password: pw, nom: "Coach B" });
 const cId = await newClient(A, "c");
 const dId = await newClient(B, "d");
 let r = await A.call("GET", "/api/pc/parcours");

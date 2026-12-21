@@ -34,14 +34,14 @@ export function SectionHeader({ eyebrow, title, subtitle, accent = TOKENS.ember 
         {eyebrow}
       </div>
       <h1 style={{ fontFamily: "'Fraunces', serif", fontWeight: 600, fontSize: 28, color: TOKENS.paper, margin: 0 }}>{title}</h1>
-      {subtitle && <p style={{ marginTop: 8, color: "rgba(246,244,239,0.55)", fontSize: 14, maxWidth: 540, lineHeight: 1.5 }}>{subtitle}</p>}
+      {subtitle && <p style={{ marginTop: 8, color: "rgba(246,244,239,0.62)", fontSize: 14, maxWidth: 540, lineHeight: 1.5 }}>{subtitle}</p>}
     </div>
   );
 }
 
 export function EmptyState({ text }) {
   return (
-    <div style={{ padding: "24px 18px", borderRadius: 12, border: "1px dashed rgba(255,255,255,0.15)", color: "rgba(246,244,239,0.45)", fontSize: 13.5, textAlign: "center" }}>
+    <div style={{ padding: "24px 18px", borderRadius: 12, border: "1px dashed rgba(255,255,255,0.15)", color: "rgba(246,244,239,0.62)", fontSize: 13.5, textAlign: "center" }}>
       {text}
     </div>
   );
@@ -50,7 +50,7 @@ export function EmptyState({ text }) {
 export function ErrorNote({ text }) {
   if (!text) return null;
   return (
-    <div style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(180,101,74,0.15)", border: "1px solid rgba(180,101,74,0.4)", color: TOKENS.clay, fontSize: 13, marginBottom: 14 }}>
+    <div style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(180,101,74,0.15)", border: "1px solid rgba(180,101,74,0.4)", color: TOKENS.clayText, fontSize: 13, marginBottom: 14 }}>
       {text}
     </div>
   );

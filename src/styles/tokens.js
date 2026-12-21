@@ -7,6 +7,9 @@ export const TOKENS = {
   clay: "#B4654A",
   sand: "#E4DCCB",
   cardDark: "#242B29",
+  // Variantes plus claires pour les PETITS TEXTES sur fond sombre (contraste ≥ 4,5:1).
+  sageText: "#86AD8C",
+  clayText: "#D9856A",
 };
 
 export const inputStyle = {
@@ -49,7 +52,7 @@ export const secondaryBtn = {
 export const ghostIconBtn = {
   background: "transparent",
   border: "none",
-  color: "rgba(246,244,239,0.35)",
+  color: "rgba(246,244,239,0.62)",
   cursor: "pointer",
   fontSize: 13,
   flexShrink: 0,

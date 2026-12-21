@@ -8,6 +8,7 @@ export function CoachAuth({ onBack }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [nom, setNom] = useState("");
+  const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -19,7 +20,7 @@ export function CoachAuth({ onBack }) {
     setBusy(true);
     try {
       if (mode === "signup") {
-        await signupCoach({ email, password, nom });
+        await signupCoach({ email, password, nom, code });
       } else {
         await login(email, password);
       }
@@ -32,7 +33,7 @@ export function CoachAuth({ onBack }) {
 
   return (
     <div style={{ minHeight: 620, background: TOKENS.ink, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, position: "relative" }}>
-      <button onClick={onBack} style={{ ...ghostIconBtn, position: "absolute", top: 20, left: 24, fontSize: 12.5, color: "rgba(246,244,239,0.4)" }}>
+      <button onClick={onBack} style={{ ...ghostIconBtn, position: "absolute", top: 20, left: 24, fontSize: 12.5, color: "rgba(246,244,239,0.62)" }}>
         ← Changer d'espace
       </button>
       <div style={{ maxWidth: 400, width: "100%" }}>
@@ -43,13 +44,16 @@ export function CoachAuth({ onBack }) {
         />
         <ErrorNote text={error} />
         {info && (
-          <div style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(107,143,113,0.15)", border: "1px solid rgba(107,143,113,0.4)", color: TOKENS.sage, fontSize: 13, marginBottom: 14 }}>
+          <div style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(107,143,113,0.15)", border: "1px solid rgba(107,143,113,0.4)", color: TOKENS.sageText, fontSize: 13, marginBottom: 14 }}>
             {info}
           </div>
         )}
         <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {mode === "signup" && (
-            <input value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Votre nom" style={inputStyle} required />
+            <input value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Votre nom" style={inputStyle} required autoComplete="name" />
+          )}
+          {mode === "signup" && (
+            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Code d'inscription (donné par l'administrateur)" style={inputStyle} required autoComplete="off" />
           )}
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" style={inputStyle} required />
           <input
@@ -65,7 +69,7 @@ export function CoachAuth({ onBack }) {
             {busy ? "…" : mode === "login" ? "Se connecter" : "Créer mon compte"}
           </button>
         </form>
-        <div style={{ marginTop: 16, fontSize: 12.5, color: "rgba(246,244,239,0.5)", textAlign: "center" }}>
+        <div style={{ marginTop: 16, fontSize: 12.5, color: "rgba(246,244,239,0.62)", textAlign: "center" }}>
           {mode === "login" ? (
             <>
               Pas encore de compte ?{" "}

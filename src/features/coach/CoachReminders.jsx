@@ -20,14 +20,14 @@ export function CoachReminders({ roster }) {
     >
       <div style={{ flex: 1 }}>
         <div style={{ fontFamily: "'Inter'", fontWeight: 700, fontSize: 14.5, color: TOKENS.paper }}>{c.nom}</div>
-        <div style={{ fontSize: 12, color: "rgba(246,244,239,0.5)", marginTop: 2 }}>
+        <div style={{ fontSize: 12, color: "rgba(246,244,239,0.62)", marginTop: 2 }}>
           {c.focus} · dernière séance : {c.derniere_seance || "inconnue"}
-          {!c.consent_auto_contact && <span style={{ color: TOKENS.clay }}> · consentement RGPD non donné</span>}
+          {!c.consent_auto_contact && <span style={{ color: TOKENS.clayText }}> · consentement RGPD non donné</span>}
         </div>
       </div>
       {c.telephone ? (
         <div style={{ display: "flex", gap: 8 }}>
-          <a href={waLink(c.telephone, buildReminderMessage(c))} target="_blank" rel="noreferrer" style={{ ...secondaryBtn, textDecoration: "none", fontSize: 12, padding: "8px 14px", color: TOKENS.sage }}>
+          <a href={waLink(c.telephone, buildReminderMessage(c))} target="_blank" rel="noreferrer" style={{ ...secondaryBtn, textDecoration: "none", fontSize: 12, padding: "8px 14px", color: TOKENS.sageText }}>
             WhatsApp
           </a>
           <a href={smsLink(c.telephone, buildReminderMessage(c))} style={{ ...secondaryBtn, textDecoration: "none", fontSize: 12, padding: "8px 14px" }}>
@@ -38,7 +38,7 @@ export function CoachReminders({ roster }) {
           </a>
         </div>
       ) : (
-        <span style={{ fontSize: 12, color: "rgba(246,244,239,0.35)" }}>Pas de numéro renseigné</span>
+        <span style={{ fontSize: 12, color: "rgba(246,244,239,0.62)" }}>Pas de numéro renseigné</span>
       )}
     </div>
   );
@@ -69,7 +69,7 @@ export function CoachReminders({ roster }) {
 
       {toRelaunch.length > 0 && (
         <>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: TOKENS.clay, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: TOKENS.clayText, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>
             À relancer en priorité
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 26 }}>
@@ -80,7 +80,7 @@ export function CoachReminders({ roster }) {
         </>
       )}
 
-      <div style={{ fontSize: 12.5, fontWeight: 700, color: "rgba(246,244,239,0.5)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>
+      <div style={{ fontSize: 12.5, fontWeight: 700, color: "rgba(246,244,239,0.62)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>
         Autres clients
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>

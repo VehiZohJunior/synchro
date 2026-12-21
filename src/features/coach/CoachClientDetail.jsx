@@ -75,7 +75,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack }) {
     await upsertCoachPrivateNote(clientId, privateDraft);
   };
 
-  if (loading || !client) return <div style={{ color: "rgba(246,244,239,0.5)" }}>Chargement…</div>;
+  if (loading || !client) return <div style={{ color: "rgba(246,244,239,0.62)" }}>Chargement…</div>;
 
   const doneTasks = tasks.filter((t) => t.fait).length;
   const doneHabits = habits.filter((h) => h.fait_aujourd_hui).length;
@@ -83,7 +83,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack }) {
 
   return (
     <div>
-      <button onClick={onBack} style={{ ...ghostIconBtn, fontSize: 12.5, marginBottom: 14, color: "rgba(246,244,239,0.5)" }}>
+      <button onClick={onBack} style={{ ...ghostIconBtn, fontSize: 12.5, marginBottom: 14, color: "rgba(246,244,239,0.62)" }}>
         ← Retour à la liste
       </button>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -96,13 +96,13 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack }) {
           {client.activated_at ? "Nouveau lien de mot de passe" : "Générer le lien d'activation"}
         </button>
         {!client.activated_at && <span style={{ marginLeft: 10, fontSize: 12, color: TOKENS.ember }}>En attente d'activation</span>}
-        {linkError && <div style={{ color: TOKENS.clay, fontSize: 12.5, marginTop: 8 }}>{linkError}</div>}
+        {linkError && <div style={{ color: TOKENS.clayText, fontSize: 12.5, marginTop: 8 }}>{linkError}</div>}
       </div>
       {link && <InviteLinkBox client={client} link={link} onClose={() => setLink(null)} />}
 
       <div className="synchro-grid-2" style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 24 }}>
         <div>
-          <div style={{ fontSize: 12, color: "rgba(246,244,239,0.5)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>Tâches assignées</div>
+          <div style={{ fontSize: 12, color: "rgba(246,244,239,0.62)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>Tâches assignées</div>
           <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
             <input value={taskInput} onChange={(e) => setTaskInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addAssignedTask()} placeholder="Assigner une tâche…" style={inputStyle} />
             <button onClick={addAssignedTask} style={primaryBtn()}>
@@ -126,7 +126,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack }) {
 
         <div>
           <div style={{ padding: 16, borderRadius: 14, background: TOKENS.cardDark, border: "1px solid rgba(255,255,255,0.06)", marginBottom: 16 }}>
-            <div style={{ fontSize: 12, color: "rgba(246,244,239,0.5)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>Prochaine séance</div>
+            <div style={{ fontSize: 12, color: "rgba(246,244,239,0.62)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>Prochaine séance</div>
             <input value={nextSession} onChange={(e) => setNextSession(e.target.value)} onBlur={saveNextSession} placeholder="Ex : Jeudi 14h" style={{ ...inputStyle, width: "100%" }} />
             <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
               <button onClick={() => setStatus("actif")} style={{ ...secondaryBtn, flex: 1, fontSize: 12, padding: "8px 0", color: client.statut === "actif" ? TOKENS.sage : TOKENS.paper }}>
@@ -140,13 +140,13 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack }) {
 
           {client.telephone && (
             <div style={{ padding: 16, borderRadius: 14, background: TOKENS.cardDark, border: "1px solid rgba(255,255,255,0.06)", marginBottom: 16 }}>
-              <div style={{ fontSize: 12, color: "rgba(246,244,239,0.5)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>Contact rapide</div>
+              <div style={{ fontSize: 12, color: "rgba(246,244,239,0.62)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>Contact rapide</div>
               <div style={{ fontSize: 13, color: TOKENS.paper, marginBottom: 10, fontFamily: "'JetBrains Mono', monospace" }}>{client.telephone}</div>
               {!client.consent_auto_contact && (
-                <div style={{ fontSize: 11.5, color: TOKENS.clay, marginBottom: 10 }}>⚠ Consentement RGPD non encore donné par ce client.</div>
+                <div style={{ fontSize: 11.5, color: TOKENS.clayText, marginBottom: 10 }}>⚠ Consentement RGPD non encore donné par ce client.</div>
               )}
               <div style={{ display: "flex", gap: 8 }}>
-                <a href={waLink(client.telephone, buildReminderMessage(client))} target="_blank" rel="noreferrer" style={{ ...secondaryBtn, flex: 1, textAlign: "center", textDecoration: "none", display: "block", fontSize: 12, padding: "8px 0", color: TOKENS.sage }}>
+                <a href={waLink(client.telephone, buildReminderMessage(client))} target="_blank" rel="noreferrer" style={{ ...secondaryBtn, flex: 1, textAlign: "center", textDecoration: "none", display: "block", fontSize: 12, padding: "8px 0", color: TOKENS.sageText }}>
                   WhatsApp
                 </a>
                 <a href={smsLink(client.telephone, buildReminderMessage(client))} style={{ ...secondaryBtn, flex: 1, textAlign: "center", textDecoration: "none", display: "block", fontSize: 12, padding: "8px 0" }}>
@@ -160,7 +160,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack }) {
           )}
 
           <div style={{ padding: 16, borderRadius: 14, background: "rgba(180,101,74,0.08)", border: "1px solid rgba(180,101,74,0.25)" }}>
-            <div style={{ fontSize: 12, color: TOKENS.clay, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8, fontWeight: 700 }}>
+            <div style={{ fontSize: 12, color: TOKENS.clayText, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8, fontWeight: 700 }}>
               Notes privées (invisibles du client)
             </div>
             <textarea

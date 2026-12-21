@@ -27,7 +27,7 @@ function generateCode() {
 }
 
 export async function handleParcours({ request, env, auth, url, path, method, h }) {
-  const { HttpError, json, readBody, str, requireAuth, requireCoach, nowIso } = h;
+  const { HttpError, json, readBody, str, requireAuth, requireCoach, nowIso, clientIp, throttleCheck, throttleFail } = h;
   const DB = env.DB;
 
   /* ------------------------------ accès ------------------------------ */
@@ -600,6 +600,9 @@ export async function handleParcours({ request, env, auth, url, path, method, h 
   /* ------------------------------ vérification publique ------------------------------ */
 
   async function verifier(code) {
+    // Limite les essais de codes au hasard : 30 codes inconnus par quart d'heure et par adresse.
+    const key = `verif:${clientIp(request)}`;
+    await throttleCheck(env, key, 30);
     const row = await DB.prepare(
       `select i.nom_affiche as nom, p.titre as parcours, a.delivree_le
          from pc_attestations a
@@ -610,7 +613,10 @@ export async function handleParcours({ request, env, auth, url, path, method, h 
     )
       .bind(String(code).trim().toUpperCase())
       .first();
-    if (!row) throw new HttpError(404, "Attestation introuvable.");
+    if (!row) {
+      await throttleFail(env, key);
+      throw new HttpError(404, "Attestation introuvable.");
+    }
     return json(row);
   }
 

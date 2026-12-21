@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "db:local": "wrangler d1 migrations apply synchro --local",
     "db:remote": "wrangler d1 migrations apply synchro --remote",
-    "deploy": "vite build && wrangler deploy"
+    "deploy": "vite build && wrangler deploy",
+    "test:api": "node tests/api-securite.mjs http://127.0.0.1:8787 && node tests/api-parcours.mjs http://127.0.0.1:8787 && node tests/api-attaques.mjs http://127.0.0.1:8787"
   },
   "dependencies": {
     "qrcode-generator": "^2.0.4",

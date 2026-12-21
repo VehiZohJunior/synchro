@@ -1,0 +1,3 @@
+# SYNCHRO est une application privée : rien à référencer.
+User-agent: *
+Disallow: /

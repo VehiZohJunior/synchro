@@ -30,10 +30,10 @@ const emailA = `coach-a-${run}@test.invalid`, emailB = `coach-b-${run}@test.inva
 const pw = "motdepasse-test-123";
 
 console.log("\n1. Création des comptes");
-let r = await A.call("POST", "/api/auth/signup-coach", { email: emailA, password: pw, nom: "Coach A" });
+let r = await A.call("POST", "/api/auth/signup-coach", { code: process.env.CODE_COACH, email: emailA, password: pw, nom: "Coach A" });
 check("coach A créé", r.status === 201);
 const coachAId = r.data?.profile?.id;
-r = await B.call("POST", "/api/auth/signup-coach", { email: emailB, password: pw, nom: "Coach B" });
+r = await B.call("POST", "/api/auth/signup-coach", { code: process.env.CODE_COACH, email: emailB, password: pw, nom: "Coach B" });
 check("coach B créé", r.status === 201);
 r = await A.call("POST", "/api/clients", { nom: "Client C", email: emailC, telephone: "+33600000000", focus: "Test" });
 check("coach A crée le client C", r.status === 201);

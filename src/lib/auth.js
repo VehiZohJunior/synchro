@@ -17,8 +17,8 @@ export async function login(email, password) {
   return data;
 }
 
-export async function signupCoach({ email, password, nom }) {
-  const data = await http("POST", "/api/auth/signup-coach", { email, password, nom });
+export async function signupCoach({ email, password, nom, code }) {
+  const data = await http("POST", "/api/auth/signup-coach", { email, password, nom, code });
   notify();
   return data;
 }

@@ -74,7 +74,7 @@ export function QuestionnaireRunner({ inscriptionId, meta, titre, onBack, onChan
       <div>
         <LinkBtn onClick={onBack}>Retour</LinkBtn>
         <ErrorNote text={error} />
-        {!error && <div style={{ color: "rgba(246,244,239,0.5)" }}>Chargement…</div>}
+        {!error && <div style={{ color: "rgba(246,244,239,0.62)" }}>Chargement…</div>}
       </div>
     );
   }
@@ -165,7 +165,7 @@ export function QuestionnaireRunner({ inscriptionId, meta, titre, onBack, onChan
     <div>
       <LinkBtn onClick={onBack}>Retour au niveau</LinkBtn>
       <ErrorNote text={error} />
-      <div style={{ fontSize: 12, color: "rgba(246,244,239,0.5)", marginBottom: 6 }}>{titre}</div>
+      <div style={{ fontSize: 12, color: "rgba(246,244,239,0.62)", marginBottom: 6 }}>{titre}</div>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "rgba(246,244,239,0.6)", marginBottom: 8 }}>
         <span>
           {isQuiz ? "Situation" : "Affirmation"} {pos + 1} sur {total}
@@ -240,7 +240,7 @@ export function QuestionnaireRunner({ inscriptionId, meta, titre, onBack, onChan
 
       {!isQuiz && (
         <>
-          <p style={{ color: "rgba(246,244,239,0.5)", fontSize: 12.5, marginTop: 16 }}>{meta.consigne}</p>
+          <p style={{ color: "rgba(246,244,239,0.62)", fontSize: 12.5, marginTop: 16 }}>{meta.consigne}</p>
           <div style={{ marginTop: 14 }}>
             <button onClick={() => setPos(pos - 1)} disabled={pos === 0} style={{ ...secondaryBtn, opacity: pos === 0 ? 0.4 : 1 }}>
               Précédente

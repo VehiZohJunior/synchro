@@ -31,7 +31,12 @@ function exportCsv(apercu) {
       c.attestation || "",
     ];
   });
-  const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  // Un texte saisi par un client ne doit jamais être exécuté comme formule par Excel (= + - @).
+  const esc = (v) => {
+    let t = String(v ?? "");
+    if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+    return `"${t.replace(/"/g, '""')}"`;
+  };
   const csv = [header, ...rows].map((r) => r.map(esc).join(";")).join("\r\n");
   const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
@@ -79,7 +84,7 @@ function CohorteCard({ c, onOpen, onRenamed }) {
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}>
         <div>
           <h3 style={{ margin: 0, fontFamily: "'Fraunces', serif", color: TOKENS.paper, fontSize: 19 }}>{c.nom}</h3>
-          <div style={{ fontSize: 12.5, color: "rgba(246,244,239,0.5)", marginTop: 3 }}>
+          <div style={{ fontSize: 12.5, color: "rgba(246,244,239,0.62)", marginTop: 3 }}>
             {c.parcours_titre} · {c.nb_inscrits} inscrit{c.nb_inscrits > 1 ? "s" : ""}
           </div>
         </div>
@@ -89,7 +94,7 @@ function CohorteCard({ c, onOpen, onRenamed }) {
       </div>
       <ErrorNote text={error} />
       <div style={{ marginTop: 14, padding: 12, borderRadius: 10, background: "rgba(255,255,255,0.04)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <span style={{ fontSize: 12, color: "rgba(246,244,239,0.5)" }}>Code à donner aux clients :</span>
+        <span style={{ fontSize: 12, color: "rgba(246,244,239,0.62)" }}>Code à donner aux clients :</span>
         {editing ? (
           <>
             <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={20} style={{ ...inputStyle, flex: "0 1 180px", fontFamily: "'JetBrains Mono', monospace" }} />
@@ -192,7 +197,7 @@ function CohorteBoard({ cohorte, onBack }) {
   }, [cohorte.id]);
 
   if (error) return <ErrorNote text={error} />;
-  if (!apercu) return <div style={{ color: "rgba(246,244,239,0.5)" }}>Chargement…</div>;
+  if (!apercu) return <div style={{ color: "rgba(246,244,239,0.62)" }}>Chargement…</div>;
 
   const styles = apercu.questionnaires["qa-styles"];
   const repartition = styles
@@ -214,10 +219,10 @@ function CohorteBoard({ cohorte, onBack }) {
         <Card style={{ marginBottom: 18 }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
             <b style={{ color: TOKENS.paper, fontFamily: "'Fraunces', serif" }}>Profil de la cohorte : styles dominants</b>
-            <span style={{ fontSize: 12.5, color: "rgba(246,244,239,0.5)" }}>{nbQ} questionnaire{nbQ > 1 ? "s" : ""} terminé{nbQ > 1 ? "s" : ""}</span>
+            <span style={{ fontSize: 12.5, color: "rgba(246,244,239,0.62)" }}>{nbQ} questionnaire{nbQ > 1 ? "s" : ""} terminé{nbQ > 1 ? "s" : ""}</span>
           </div>
           {nbQ === 0 ? (
-            <div style={{ color: "rgba(246,244,239,0.5)", fontSize: 13.5 }}>Aucun client n'a encore terminé le questionnaire des styles.</div>
+            <div style={{ color: "rgba(246,244,239,0.62)", fontSize: 13.5 }}>Aucun client n'a encore terminé le questionnaire des styles.</div>
           ) : (
             repartition.map((r) => (
               <div key={r.cle} style={{ display: "grid", gridTemplateColumns: "150px 1fr 30px", gap: 10, alignItems: "center", padding: "4px 0", fontSize: 13.5, color: TOKENS.paper }}>
@@ -243,7 +248,7 @@ function CohorteBoard({ cohorte, onBack }) {
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5, color: TOKENS.paper }}>
               <thead>
-                <tr style={{ textAlign: "left", color: "rgba(246,244,239,0.5)", fontSize: 11.5, textTransform: "uppercase", letterSpacing: 0.6 }}>
+                <tr style={{ textAlign: "left", color: "rgba(246,244,239,0.62)", fontSize: 11.5, textTransform: "uppercase", letterSpacing: 0.6 }}>
                   <th style={{ padding: "8px 10px" }}>Client</th>
                   <th style={{ padding: "8px 10px", minWidth: 120 }}>Progression</th>
                   {apercu.niveaux.map((n) => (
@@ -263,17 +268,17 @@ function CohorteBoard({ cohorte, onBack }) {
                     <tr key={c.inscription_id} style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}>
                       <td style={{ padding: "10px" }}>
                         <b>{c.nom_affiche}</b>
-                        <div style={{ fontSize: 12, color: "rgba(246,244,239,0.45)" }}>{c.client_email}</div>
+                        <div style={{ fontSize: 12, color: "rgba(246,244,239,0.62)" }}>{c.client_email}</div>
                       </td>
                       <td style={{ padding: "10px" }}>
                         <Bar value={c.activites_faites} total={c.activites_total} />
-                        <div style={{ fontSize: 11.5, color: "rgba(246,244,239,0.5)", marginTop: 3 }}>
+                        <div style={{ fontSize: 11.5, color: "rgba(246,244,239,0.62)", marginTop: 3 }}>
                           {c.activites_faites} / {c.activites_total}
                         </div>
                       </td>
                       {c.validations.map((v) => (
                         <td key={v.niveau_id} style={{ padding: "10px" }}>
-                          {v.statut ? <StatusPill statut={v.statut} /> : <span style={{ color: "rgba(246,244,239,0.3)" }}>—</span>}
+                          {v.statut ? <StatusPill statut={v.statut} /> : <span style={{ color: "rgba(246,244,239,0.62)" }}>—</span>}
                         </td>
                       ))}
                       <td style={{ padding: "10px" }}>{dom || "Équilibré"}</td>
@@ -322,7 +327,7 @@ function ValidationRow({ v, onDone }) {
           <div style={{ fontSize: 13, color: "rgba(246,244,239,0.6)", marginTop: 3 }}>
             Niveau {v.niveau_numero} · {v.niveau_titre}
           </div>
-          <div style={{ fontSize: 12, color: "rgba(246,244,239,0.4)", marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: "rgba(246,244,239,0.62)", marginTop: 2 }}>
             {v.cohorte_nom} · soumis le {fmtDate(v.soumise_le)}
           </div>
         </div>
@@ -377,7 +382,7 @@ function Validations({ onChanged }) {
   }, [load]);
 
   if (error) return <ErrorNote text={error} />;
-  if (!list) return <div style={{ color: "rgba(246,244,239,0.5)" }}>Chargement…</div>;
+  if (!list) return <div style={{ color: "rgba(246,244,239,0.62)" }}>Chargement…</div>;
   if (!list.length) return <EmptyState text="Aucune demande en attente. Les niveaux soumis par vos clients apparaîtront ici." />;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -455,7 +460,7 @@ export function CoachParcours() {
         <>
           <NewCohorte onCreated={load} />
           {!cohortes ? (
-            <div style={{ color: "rgba(246,244,239,0.5)" }}>Chargement…</div>
+            <div style={{ color: "rgba(246,244,239,0.62)" }}>Chargement…</div>
           ) : cohortes.length === 0 ? (
             <EmptyState text="Aucune cohorte pour l'instant. Créez-en une ci-dessus pour obtenir un code." />
           ) : (

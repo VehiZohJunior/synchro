@@ -42,19 +42,19 @@ export function VerifyAttestation({ code }) {
       <style>{PRINT_CSS}</style>
       {error && (
         <div role="alert" style={{ maxWidth: 560, margin: "40px auto", padding: 24, borderRadius: 14, border: `1px solid ${TOKENS.clay}`, color: TOKENS.paper, textAlign: "center" }}>
-          <h1 style={{ fontFamily: "'Fraunces', serif", fontSize: 24, margin: "0 0 8px", color: TOKENS.clay }}>Attestation introuvable</h1>
+          <h1 style={{ fontFamily: "'Fraunces', serif", fontSize: 24, margin: "0 0 8px", color: TOKENS.clayText }}>Attestation introuvable</h1>
           <p style={{ margin: 0, lineHeight: 1.6 }}>{error}</p>
         </div>
       )}
-      {!error && !data && <div style={{ textAlign: "center", color: "rgba(246,244,239,0.5)", padding: 40 }}>Vérification en cours…</div>}
+      {!error && !data && <div style={{ textAlign: "center", color: "rgba(246,244,239,0.62)", padding: 40 }}>Vérification en cours…</div>}
       {data && (
         <>
-          <div style={{ maxWidth: 820, margin: "0 auto 18px", textAlign: "center", color: TOKENS.sage, fontWeight: 700, fontSize: 14 }}>✓ Attestation authentique : elle a bien été délivrée par SYNCHRO.</div>
+          <div style={{ maxWidth: 820, margin: "0 auto 18px", textAlign: "center", color: TOKENS.sageText, fontWeight: 700, fontSize: 14 }}>✓ Attestation authentique : elle a bien été délivrée par SYNCHRO.</div>
           <div
             id="attestation"
             style={{ maxWidth: 820, margin: "0 auto", padding: "46px 52px", background: TOKENS.paper, color: TOKENS.ink, borderRadius: 6, border: `10px double ${TOKENS.ember}`, boxShadow: "0 12px 40px rgba(0,0,0,0.35)", textAlign: "center", boxSizing: "border-box" }}
           >
-            <div style={{ fontSize: 12.5, letterSpacing: 3, textTransform: "uppercase", fontWeight: 700, color: TOKENS.ember }}>Attestation de compétences</div>
+            <div style={{ fontSize: 12.5, letterSpacing: 3, textTransform: "uppercase", fontWeight: 700, color: "#A34A0B" }}>Attestation de compétences</div>
             <p style={{ margin: "26px 0 6px", fontSize: 15 }}>Il est certifié que</p>
             <h1 style={{ fontFamily: "'Fraunces', serif", fontSize: 40, margin: "0 0 10px", fontWeight: 600 }}>{data.nom}</h1>
             <p style={{ margin: "0 0 6px", fontSize: 15 }}>a validé les 4 niveaux du parcours</p>
@@ -74,7 +74,7 @@ export function VerifyAttestation({ code }) {
             <button onClick={() => window.print()} style={primaryBtn(TOKENS.ember)}>
               Imprimer / Enregistrer en PDF
             </button>
-            <div style={{ marginTop: 10, fontSize: 12.5, color: "rgba(246,244,239,0.5)" }}>Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » comme imprimante.</div>
+            <div style={{ marginTop: 10, fontSize: 12.5, color: "rgba(246,244,239,0.62)" }}>Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » comme imprimante.</div>
           </div>
         </>
       )}

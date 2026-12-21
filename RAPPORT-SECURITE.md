@@ -1,0 +1,35 @@
+# Rapport de sécurité — SYNCHRO
+
+Date : 21 décembre 2026 · Version : branche `cloudflare` (Worker + D1).
+
+## Résumé
+
+Aucune faille grave connue. Trois séries de tests automatiques passent :
+
+| Test | Contrôles | Ce qui est vérifié |
+|---|---|---|
+| `tests/api-securite.mjs` | 55 | comptes, liens d'activation, séparation coach/client, coach A ≠ coach B, sessions, blocage après 8 échecs de connexion |
+| `tests/api-parcours.mjs` | 80 | les 5 règles de la consigne Parcours, parcours complet jusqu'à l'attestation, quiz sans fuite des bonnes réponses |
+| `tests/api-attaques.mjs --limites` | 50 | CSRF (autre site), injections SQL/HTML, données hostiles, gros envois, identifiants devinés, fuites, sessions, blocages |
+
+Lancer : `node tests/<fichier> <adresse>` (ajouter `CODE_COACH=...` quand le code d'inscription coach est exigé).
+
+## Protections en place
+
+- **Mots de passe** : PBKDF2-SHA256, 100 000 itérations, sel aléatoire ; jamais renvoyés par l'API.
+- **Sessions** : jeton aléatoire stocké haché, cookie `HttpOnly`, `SameSite=Lax`, `Secure` en https ; supprimé à la déconnexion.
+- **Force brute** : 8 échecs de connexion / 15 min par email ; 5 mauvais codes d'inscription coach / 15 min par adresse IP ; 30 codes d'attestation inconnus / 15 min par adresse IP.
+- **Inscription coach fermée** : un code secret (`CODE_INSCRIPTION_COACH`, secret Cloudflare) est exigé en ligne.
+- **CSRF** : toute écriture venant d'un autre site (en-tête `Origin` différent) est refusée.
+- **Droits** : chaque route vérifie à qui appartient la donnée (coach propriétaire ou client concerné). Le journal du Parcours n'est servi qu'au client. Un client ne peut pas valider un niveau. Un refus sans commentaire est bloqué.
+- **Données** : requêtes SQL toujours paramétrées ; tailles limitées (corps 100 ko, journal 30 ko, textes) ; types vérifiés.
+- **Export Excel** : un texte commençant par `= + - @` est neutralisé (pas de formule exécutée chez le coach).
+- **En-têtes** : CSP stricte (scripts du site uniquement), HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy ; API jamais mise en cache.
+- **Vie privée** : un seul cookie technique, aucun traceur ; page `/confidentialite` ; application non indexée (`robots.txt`, `noindex`).
+- **Secrets** : aucun dans le code ni dans git (`.dev.vars` ignoré). Le code d'inscription est rangé hors du projet, dans le dossier SECRET du fondateur.
+
+## Points connus, acceptés
+
+- La page publique `/verifier/CODE` montre le nom, le parcours et la date : c'est son rôle (code de 10 caractères aléatoires).
+- Pas de pare-feu applicatif payant : limites de débit faites dans le Worker.
+- Mot de passe coach oublié : réinitialisation manuelle par l'administrateur (pas de service d'email gratuit retenu).

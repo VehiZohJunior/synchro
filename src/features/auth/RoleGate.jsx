@@ -4,7 +4,7 @@ export function RoleGate({ onChooseCoach, onChooseClient }) {
   return (
     <div style={{ minHeight: 620, display: "flex", alignItems: "center", justifyContent: "center", background: TOKENS.ink, borderRadius: 20, padding: 24 }}>
       <div style={{ textAlign: "center", maxWidth: 520 }}>
-        <p style={{ color: "rgba(246,244,239,0.55)", fontSize: 14, marginTop: 8, marginBottom: 34 }}>
+        <p style={{ color: "rgba(246,244,239,0.62)", fontSize: 14, marginTop: 8, marginBottom: 34 }}>
           Deux espaces distincts : votre atelier de coach, et le tableau de bord que chaque client consulte.
         </p>
         <div className="synchro-gate-cards" style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
@@ -14,7 +14,7 @@ export function RoleGate({ onChooseCoach, onChooseClient }) {
           >
             <div style={{ fontSize: 22, marginBottom: 10 }}>◆</div>
             <div style={{ fontFamily: "'Fraunces', serif", fontWeight: 600, fontSize: 17, color: TOKENS.paper }}>Espace Coach</div>
-            <div style={{ fontSize: 12.5, color: "rgba(246,244,239,0.5)", marginTop: 6, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 12.5, color: "rgba(246,244,239,0.62)", marginTop: 6, lineHeight: 1.5 }}>
               Votre productivité personnelle + vue sur tous vos clients.
             </div>
           </button>
@@ -24,7 +24,7 @@ export function RoleGate({ onChooseCoach, onChooseClient }) {
           >
             <div style={{ fontSize: 22, marginBottom: 10 }}>◎</div>
             <div style={{ fontFamily: "'Fraunces', serif", fontWeight: 600, fontSize: 17, color: TOKENS.paper }}>Espace Client</div>
-            <div style={{ fontSize: 12.5, color: "rgba(246,244,239,0.5)", marginTop: 6, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 12.5, color: "rgba(246,244,239,0.62)", marginTop: 6, lineHeight: 1.5 }}>
               Connectez-vous avec le compte créé par votre coach.
             </div>
           </button>

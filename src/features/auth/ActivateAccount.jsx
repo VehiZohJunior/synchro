@@ -65,7 +65,7 @@ export function ActivateAccount() {
   };
 
   if (checking) {
-    return <div style={{ padding: 40, color: "rgba(246,244,239,0.5)" }}>Vérification du lien…</div>;
+    return <div style={{ padding: 40, color: "rgba(246,244,239,0.62)" }}>Vérification du lien…</div>;
   }
 
   return (
@@ -79,7 +79,7 @@ export function ActivateAccount() {
         />
         <ErrorNote text={error} />
         {!client ? null : done ? (
-          <div style={{ color: TOKENS.sage, fontSize: 14 }}>Compte activé ! Redirection…</div>
+          <div style={{ color: TOKENS.sageText, fontSize: 14 }}>Compte activé ! Redirection…</div>
         ) : (
           <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Nouveau mot de passe (8 caractères min.)" style={inputStyle} required minLength={8} />

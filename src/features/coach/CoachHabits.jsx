@@ -55,7 +55,7 @@ export function CoachHabits({ coachId }) {
               <FocusRing size={48} stroke={5} progress={Math.min(h.serie / h.objectif_hebdo, 1)} color={h.couleur} label={h.serie} />
               <div>
                 <div style={{ fontFamily: "'Inter'", fontWeight: 700, fontSize: 14, color: TOKENS.paper }}>{h.nom}</div>
-                <div style={{ fontSize: 11.5, color: "rgba(246,244,239,0.5)" }}>{h.objectif_hebdo}/sem</div>
+                <div style={{ fontSize: 11.5, color: "rgba(246,244,239,0.62)" }}>{h.objectif_hebdo}/sem</div>
               </div>
             </div>
             <button

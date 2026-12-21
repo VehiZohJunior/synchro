@@ -69,7 +69,7 @@ export function CoachWorkspace({ coachId }) {
         <div style={{ padding: "0 6px", marginBottom: 6 }}>
           <div style={{ fontSize: 11, color: TOKENS.ember, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>Espace Coach</div>
         </div>
-        <button onClick={() => logout()} style={{ ...ghostIconBtn, textAlign: "left", fontSize: 11.5, marginBottom: 24, color: "rgba(246,244,239,0.4)" }}>
+        <button onClick={() => logout()} style={{ ...ghostIconBtn, textAlign: "left", fontSize: 11.5, marginBottom: 24, color: "rgba(246,244,239,0.62)" }}>
           ← Se déconnecter
         </button>
         <div className="synchro-nav-row" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 20 }}>
@@ -88,7 +88,7 @@ export function CoachWorkspace({ coachId }) {
         </div>
 
         <div style={{ padding: "14px 12px", borderRadius: 12, background: "rgba(107,143,113,0.08)", border: "1px solid rgba(107,143,113,0.25)", marginBottom: 20 }}>
-          <div style={{ fontSize: 11, color: TOKENS.sage, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>
+          <div style={{ fontSize: 11, color: TOKENS.sageText, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>
             Prévisualiser un client
           </div>
           <select
@@ -113,7 +113,7 @@ export function CoachWorkspace({ coachId }) {
         </div>
         <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: "18px 10px", borderRadius: 14, background: "rgba(255,255,255,0.04)" }}>
           <FocusRing size={70} stroke={7} progress={dayProgress} color={TOKENS.ember} label={`${Math.round(dayProgress * 100)}%`} />
-          <div style={{ fontSize: 11.5, color: "rgba(246,244,239,0.5)", textAlign: "center", lineHeight: 1.4 }}>
+          <div style={{ fontSize: 11.5, color: "rgba(246,244,239,0.62)", textAlign: "center", lineHeight: 1.4 }}>
             Anneau du jour
             <br />
             privé — non visible des clients
@@ -134,7 +134,7 @@ export function CoachWorkspace({ coachId }) {
                 border: "1px solid rgba(107,143,113,0.3)",
                 marginBottom: 22,
                 fontSize: 12.5,
-                color: TOKENS.sage,
+                color: TOKENS.sageText,
               }}
             >
               <span>

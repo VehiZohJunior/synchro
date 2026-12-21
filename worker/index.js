@@ -165,6 +165,26 @@ async function checkThrottle(env, email) {
   if (r.n >= MAX_FAILURES) throw new HttpError(429, `Trop de tentatives. Réessayez dans ${FAILURE_WINDOW_MIN} minutes.`);
 }
 
+// Limite générale par « clé » (ex. verif:IP) en réutilisant la table des échecs.
+function clientIp(request) {
+  return request.headers.get("CF-Connecting-IP") || "local";
+}
+async function throttleCheck(env, key, max, windowMin = FAILURE_WINDOW_MIN) {
+  const since = new Date(Date.now() - windowMin * 60000).toISOString();
+  const r = await env.DB.prepare("select count(*) as n from login_failures where email = ? and at > ?").bind(key, since).first();
+  if (r.n >= max) throw new HttpError(429, `Trop de tentatives. Réessayez dans ${windowMin} minutes.`);
+}
+async function throttleFail(env, key) {
+  await env.DB.prepare("insert into login_failures (email, at) values (?, ?)").bind(key, nowIso()).run();
+}
+function safeEqual(a, b) {
+  const x = enc.encode(String(a));
+  const y = enc.encode(String(b));
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] || 0) ^ (y[i] || 0);
+  return diff === 0;
+}
+
 async function purgeExpired(env) {
   const now = nowIso();
   const old = new Date(Date.now() - FAILURE_WINDOW_MIN * 60000).toISOString();
@@ -177,6 +197,15 @@ async function purgeExpired(env) {
 
 async function handleSignupCoach(request, env) {
   const body = await readBody(request);
+  // En ligne, la création d'un compte coach exige le code d'inscription (secret CODE_INSCRIPTION_COACH).
+  if (env.CODE_INSCRIPTION_COACH) {
+    const key = `signup:${clientIp(request)}`;
+    await throttleCheck(env, key, 5);
+    if (typeof body.code !== "string" || !safeEqual(body.code.trim(), env.CODE_INSCRIPTION_COACH)) {
+      await throttleFail(env, key);
+      throw new HttpError(403, "Code d'inscription incorrect. Demandez-le à l'administrateur de SYNCHRO.");
+    }
+  }
   const email = validEmail(body.email);
   const password = validPassword(body.password);
   const nom = str(body.nom, "Le nom", { max: 100 });
@@ -584,21 +613,30 @@ async function route(request, env) {
     url,
     path,
     method,
-    h: { HttpError, json, readBody, str, requireAuth, requireCoach, nowIso },
+    h: { HttpError, json, readBody, str, requireAuth, requireCoach, nowIso, clientIp, throttleCheck, throttleFail },
   });
   if (parcours) return parcours;
 
   throw new HttpError(404, "Route introuvable.");
 }
 
+function secured(response) {
+  const r = new Response(response.body, response);
+  r.headers.set("X-Content-Type-Options", "nosniff");
+  r.headers.set("X-Frame-Options", "DENY");
+  r.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  r.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  return r;
+}
+
 export default {
   async fetch(request, env) {
     try {
-      return await route(request, env);
+      return secured(await route(request, env));
     } catch (err) {
-      if (err instanceof HttpError) return json({ error: err.message }, err.status);
+      if (err instanceof HttpError) return secured(json({ error: err.message }, err.status));
       console.error(err);
-      return json({ error: "Erreur serveur." }, 500);
+      return secured(json({ error: "Erreur serveur." }, 500));
     }
   },
 };

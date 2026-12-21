@@ -25,13 +25,13 @@ export function StylesLibrary({ familles }) {
                 return (
                   <details key={fi.id} style={{ borderRadius: 10, border: "1px solid rgba(255,255,255,0.08)", padding: "10px 14px", background: "rgba(255,255,255,0.02)" }}>
                     <summary style={{ cursor: "pointer", color: TOKENS.paper, display: "flex", alignItems: "center", gap: 12, listStyle: "none" }}>
-                      <span style={{ width: 26, height: 26, borderRadius: "50%", background: "rgba(107,143,113,0.25)", color: TOKENS.sage, fontWeight: 700, fontSize: 12, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                      <span style={{ width: 26, height: 26, borderRadius: "50%", background: "rgba(107,143,113,0.25)", color: TOKENS.sageText, fontWeight: 700, fontSize: 12, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                         {n}
                       </span>
                       <span>
                         <b>{fi.nom}</b>
                         <br />
-                        <span style={{ fontSize: 12, color: "rgba(246,244,239,0.5)" }}>{fi.auteurs}</span>
+                        <span style={{ fontSize: 12, color: "rgba(246,244,239,0.62)" }}>{fi.auteurs}</span>
                       </span>
                     </summary>
                     <FicheBody fiche={fi} />

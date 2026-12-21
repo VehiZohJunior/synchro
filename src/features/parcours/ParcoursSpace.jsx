@@ -75,10 +75,10 @@ function Home({ etat, onOpenLevel }) {
               >
                 <Kind>Niveau {n.numero}</Kind>
                 <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: 19, margin: "3px 0 4px" }}>{n.titre}</h3>
-                <p style={{ margin: "0 0 10px", color: "rgba(246,244,239,0.55)", fontSize: 13 }}>{n.sous_titre}</p>
+                <p style={{ margin: "0 0 10px", color: "rgba(246,244,239,0.62)", fontSize: 13 }}>{n.sous_titre}</p>
                 <Bar value={p.done} total={p.total} />
                 <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 8, flexWrap: "wrap" }}>
-                  <span style={{ fontSize: 12.5, color: "rgba(246,244,239,0.55)" }}>
+                  <span style={{ fontSize: 12.5, color: "rgba(246,244,239,0.62)" }}>
                     {p.done} sur {p.total} activités
                   </span>
                   <StatusPill statut={st} />
@@ -126,7 +126,7 @@ function Level({ niveau, readOnly, onBack, onOpenActivity, onSubmit, busy }) {
               {a.fait ? "✓" : ""}
             </span>
             <span style={{ flex: 1 }}>
-              <span style={{ fontSize: 11.5, color: TOKENS.sage, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.8 }}>
+              <span style={{ fontSize: 11.5, color: TOKENS.sageText, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.8 }}>
                 {KIND_LABEL[a.type]}
                 {a.info ? ` · ${a.info}` : ""}
               </span>
@@ -222,7 +222,7 @@ function Activity({ activite, niveau, readOnly, journal, onBack, onDone, busy })
             <button type="submit" disabled={busy} style={primaryBtn(TOKENS.sage)}>
               Enregistrer ma réflexion
             </button>
-            {saved && <span style={{ color: TOKENS.sage, fontSize: 13 }}>Enregistré ✓</span>}
+            {saved && <span style={{ color: TOKENS.sageText, fontSize: 13 }}>Enregistré ✓</span>}
           </div>
         </form>
       )}
@@ -247,7 +247,7 @@ function Badges({ etat }) {
                   {ok ? "★" : n.numero}
                 </div>
                 <div style={{ fontSize: 13, color: TOKENS.paper, fontWeight: 600 }}>{n.titre}</div>
-                <div style={{ fontSize: 12, color: "rgba(246,244,239,0.5)" }}>{ok ? "Validé" : "À obtenir"}</div>
+                <div style={{ fontSize: 12, color: "rgba(246,244,239,0.62)" }}>{ok ? "Validé" : "À obtenir"}</div>
               </div>
             );
           })}
@@ -263,7 +263,7 @@ function Badges({ etat }) {
               <br />
               <b>{etat.parcours.titre}</b>
             </p>
-            <p style={{ color: "rgba(246,244,239,0.5)", fontSize: 12.5 }}>
+            <p style={{ color: "rgba(246,244,239,0.62)", fontSize: 12.5 }}>
               Délivrée le {fmtDate(etat.attestation.delivree_le)} · Code de vérification {etat.attestation.code_verification}
             </p>
             <a
@@ -276,7 +276,7 @@ function Badges({ etat }) {
             </a>
           </Card>
         ) : (
-          <p style={{ color: "rgba(246,244,239,0.55)" }}>Votre attestation apparaîtra ici quand les {etat.niveaux.length} niveaux seront validés par votre coach.</p>
+          <p style={{ color: "rgba(246,244,239,0.62)" }}>Votre attestation apparaîtra ici quand les {etat.niveaux.length} niveaux seront validés par votre coach.</p>
         )}
       </div>
     </div>
@@ -324,7 +324,7 @@ export function ParcoursSpace({ clientId, clientNom, readOnly, startTab = "parco
     if (inscriptions?.length) setEtat(await fetchEtat(inscriptions[0].id));
   }, [inscriptions]);
 
-  if (!inscriptions) return <div style={{ color: "rgba(246,244,239,0.5)" }}>Chargement du parcours…</div>;
+  if (!inscriptions) return <div style={{ color: "rgba(246,244,239,0.62)" }}>Chargement du parcours…</div>;
 
   if (!inscriptions.length) {
     if (readOnly) {
@@ -342,7 +342,7 @@ export function ParcoursSpace({ clientId, clientNom, readOnly, startTab = "parco
       </>
     );
   }
-  if (!etat || !fiches) return <div style={{ color: "rgba(246,244,239,0.5)" }}>Chargement du parcours…</div>;
+  if (!etat || !fiches) return <div style={{ color: "rgba(246,244,239,0.62)" }}>Chargement du parcours…</div>;
 
   const insId = inscriptions[0].id;
   const fichesIndex = indexFiches(fiches);

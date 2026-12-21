@@ -20,7 +20,7 @@ function StyleDetails({ meta, scores, fiches }) {
           <div key={d.cle} style={{ padding: "14px 0", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
               <h3 style={{ margin: 0, fontFamily: "'Fraunces', serif", color: TOKENS.paper, fontSize: 18 }}>{d.nom}</h3>
-              <span style={{ fontSize: 12.5, color: band.color, fontWeight: 700 }}>
+              <span style={{ fontSize: 12.5, color: band.textColor, fontWeight: 700 }}>
                 {v} sur {meta.seuils?.max || 15} · {band.libelle}
               </span>
             </div>
@@ -110,7 +110,7 @@ function OneResult({ meta, resultat, fiches }) {
               return (
                 <div key={d.cle} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderTop: "1px solid rgba(255,255,255,0.07)", fontSize: 13.5 }}>
                   <span style={{ color: TOKENS.paper }}>{d.nom}</span>
-                  <span style={{ color: band.color, fontWeight: 700, whiteSpace: "nowrap" }}>
+                  <span style={{ color: band.textColor, fontWeight: 700, whiteSpace: "nowrap" }}>
                     {scores[d.cle]} · {band.libelle}
                   </span>
                 </div>

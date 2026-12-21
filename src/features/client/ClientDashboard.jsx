@@ -54,7 +54,7 @@ export function ClientDashboard({ clientId, client, onExit, previewBanner }) {
     setNote(updated);
   };
 
-  if (loading) return <div style={{ padding: 40, color: "rgba(246,244,239,0.5)" }}>Chargement de votre espace…</div>;
+  if (loading) return <div style={{ padding: 40, color: "rgba(246,244,239,0.62)" }}>Chargement de votre espace…</div>;
 
   const doneTasks = tasks.filter((t) => t.fait).length;
   const doneHabits = habits.filter((h) => h.fait_aujourd_hui).length;
@@ -89,7 +89,7 @@ export function ClientDashboard({ clientId, client, onExit, previewBanner }) {
               background: "transparent",
               border: "none",
               borderBottom: `3px solid ${section === k ? TOKENS.sage : "transparent"}`,
-              color: section === k ? TOKENS.paper : "rgba(246,244,239,0.55)",
+              color: section === k ? TOKENS.paper : "rgba(246,244,239,0.62)",
               fontWeight: 700,
               fontSize: 14,
               cursor: "pointer",
@@ -104,7 +104,7 @@ export function ClientDashboard({ clientId, client, onExit, previewBanner }) {
 
       <div className="synchro-grid-2" style={{ display: section === "suivi" ? "grid" : "none", gridTemplateColumns: "1.3fr 1fr", gap: 24, marginTop: 10 }}>
         <div>
-          <div style={{ fontFamily: "'Inter'", fontWeight: 700, fontSize: 13, color: "rgba(246,244,239,0.55)", marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.6 }}>
+          <div style={{ fontFamily: "'Inter'", fontWeight: 700, fontSize: 13, color: "rgba(246,244,239,0.62)", marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.6 }}>
             Mes tâches
           </div>
           <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
@@ -120,7 +120,7 @@ export function ClientDashboard({ clientId, client, onExit, previewBanner }) {
             ))}
           </div>
 
-          <div style={{ fontFamily: "'Inter'", fontWeight: 700, fontSize: 13, color: "rgba(246,244,239,0.55)", margin: "26px 0 10px", textTransform: "uppercase", letterSpacing: 0.6 }}>
+          <div style={{ fontFamily: "'Inter'", fontWeight: 700, fontSize: 13, color: "rgba(246,244,239,0.62)", margin: "26px 0 10px", textTransform: "uppercase", letterSpacing: 0.6 }}>
             Mes habitudes
           </div>
           <div className="synchro-grid-auto" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px,1fr))", gap: 12 }}>
@@ -154,13 +154,13 @@ export function ClientDashboard({ clientId, client, onExit, previewBanner }) {
 
         <div>
           <div style={{ padding: 16, borderRadius: 14, background: TOKENS.cardDark, border: "1px solid rgba(255,255,255,0.06)", marginBottom: 16 }}>
-            <div style={{ fontSize: 12, color: "rgba(246,244,239,0.5)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>Prochaine séance</div>
+            <div style={{ fontSize: 12, color: "rgba(246,244,239,0.62)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>Prochaine séance</div>
             <div style={{ fontFamily: "'Fraunces', serif", fontSize: 18, color: TOKENS.paper }}>{client?.prochaine_seance || "Non planifiée"}</div>
-            <div style={{ fontSize: 12, color: "rgba(246,244,239,0.4)", marginTop: 10 }}>Dernière séance : {client?.derniere_seance || "Jamais"}</div>
+            <div style={{ fontSize: 12, color: "rgba(246,244,239,0.62)", marginTop: 10 }}>Dernière séance : {client?.derniere_seance || "Jamais"}</div>
           </div>
 
           <div style={{ padding: 16, borderRadius: 14, background: TOKENS.cardDark, border: "1px solid rgba(255,255,255,0.06)" }}>
-            <div style={{ fontSize: 12, color: "rgba(246,244,239,0.5)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>
+            <div style={{ fontSize: 12, color: "rgba(246,244,239,0.62)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>
               Message pour mon coach
             </div>
             <textarea

@@ -24,13 +24,16 @@ export function fmtDate(iso) {
 }
 
 export const BAND_COLORS = [TOKENS.sage, TOKENS.ember, "rgba(246,244,239,0.28)"];
+// Mêmes bandes, en version lisible pour du texte.
+const BAND_TEXT = [TOKENS.sageText, TOKENS.ember, "rgba(246,244,239,0.62)"];
 
 // Bande (dominant / réserve / à développer…) correspondant à un score.
 export function bandFor(value, bandes = []) {
   const sorted = [...bandes].sort((a, b) => b.min - a.min);
   const idx = sorted.findIndex((b) => value >= b.min);
   const i = idx === -1 ? sorted.length - 1 : idx;
-  return { ...sorted[i], color: BAND_COLORS[Math.min(i, BAND_COLORS.length - 1)] };
+  const k = Math.min(i, BAND_COLORS.length - 1);
+  return { ...sorted[i], color: BAND_COLORS[k], textColor: BAND_TEXT[k] };
 }
 
 export function positionFromScore(score, conversion = []) {
@@ -44,14 +47,14 @@ export function profilGrille(tache, personnes, profils = []) {
 
 export const STATUT_LABELS = {
   en_attente: ["En attente de validation", TOKENS.ember],
-  validee: ["Niveau validé", TOKENS.sage],
-  a_reprendre: ["À reprendre", TOKENS.clay],
+  validee: ["Niveau validé", TOKENS.sageText],
+  a_reprendre: ["À reprendre", TOKENS.clayText],
 };
 
 /* ---------- Éléments d'interface ---------- */
 
 export function StatusPill({ statut }) {
-  const [label, color] = STATUT_LABELS[statut] || ["En cours", "rgba(246,244,239,0.5)"];
+  const [label, color] = STATUT_LABELS[statut] || ["En cours", "rgba(246,244,239,0.62)"];
   return (
     <span style={{ display: "inline-block", padding: "3px 10px", borderRadius: 20, fontSize: 11.5, fontWeight: 700, color, border: `1px solid ${color}`, whiteSpace: "nowrap" }}>
       {label}
@@ -60,7 +63,7 @@ export function StatusPill({ statut }) {
 }
 
 export function Kind({ children }) {
-  return <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: TOKENS.sage }}>{children}</div>;
+  return <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: TOKENS.sageText }}>{children}</div>;
 }
 
 export function Card({ children, style }) {
@@ -120,7 +123,7 @@ export function BarsChart({ dimensions, scores, seuils }) {
       {[...marks, max].map((v) => (
         <g key={v}>
           <line x1={x(v)} x2={x(v)} y1="0" y2={H - 24} stroke="rgba(255,255,255,0.18)" strokeWidth="1.5" strokeDasharray={v < max ? "4 4" : undefined} />
-          <text x={x(v)} y={H - 6} fontSize="12" textAnchor="middle" fill="rgba(246,244,239,0.5)">
+          <text x={x(v)} y={H - 6} fontSize="12" textAnchor="middle" fill="rgba(246,244,239,0.62)">
             {v}
           </text>
         </g>
@@ -213,10 +216,10 @@ export function GridChart({ tache, personnes }) {
       ))}
       {[1, 5, 9].map((v) => (
         <g key={v}>
-          <text x={cx(v)} y={size - pad + 16} fontSize="11" textAnchor="middle" fill="rgba(246,244,239,0.5)">
+          <text x={cx(v)} y={size - pad + 16} fontSize="11" textAnchor="middle" fill="rgba(246,244,239,0.62)">
             {v}
           </text>
-          <text x={pad - 8} y={cy(v) + 4} fontSize="11" textAnchor="end" fill="rgba(246,244,239,0.5)">
+          <text x={pad - 8} y={cy(v) + 4} fontSize="11" textAnchor="end" fill="rgba(246,244,239,0.62)">
             {v}
           </text>
         </g>

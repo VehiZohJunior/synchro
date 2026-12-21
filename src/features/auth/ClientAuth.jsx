@@ -30,14 +30,14 @@ export function ClientAuth({ onBack }) {
 
   return (
     <div style={{ minHeight: 620, background: TOKENS.ink, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, position: "relative" }}>
-      <button onClick={onBack} style={{ ...ghostIconBtn, position: "absolute", top: 20, left: 24, fontSize: 12.5, color: "rgba(246,244,239,0.4)" }}>
+      <button onClick={onBack} style={{ ...ghostIconBtn, position: "absolute", top: 20, left: 24, fontSize: 12.5, color: "rgba(246,244,239,0.62)" }}>
         ← Changer d'espace
       </button>
       <div style={{ maxWidth: 400, width: "100%" }}>
         <SectionHeader eyebrow="Espace client" title="Connexion" subtitle="Première visite ? Utilisez le lien d'activation que votre coach vous a envoyé." accent={TOKENS.sage} />
         <ErrorNote text={error} />
         {info && (
-          <div style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(107,143,113,0.15)", border: "1px solid rgba(107,143,113,0.4)", color: TOKENS.sage, fontSize: 13, marginBottom: 14 }}>
+          <div style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(107,143,113,0.15)", border: "1px solid rgba(107,143,113,0.4)", color: TOKENS.sageText, fontSize: 13, marginBottom: 14 }}>
             {info}
           </div>
         )}
@@ -49,7 +49,7 @@ export function ClientAuth({ onBack }) {
           </button>
         </form>
         <div style={{ marginTop: 16, textAlign: "center" }}>
-          <button onClick={forgotPassword} style={{ background: "none", border: "none", color: "rgba(246,244,239,0.45)", cursor: "pointer", fontSize: 12.5, textDecoration: "underline" }}>
+          <button onClick={forgotPassword} style={{ background: "none", border: "none", color: "rgba(246,244,239,0.62)", cursor: "pointer", fontSize: 12.5, textDecoration: "underline" }}>
             Mot de passe oublié ?
           </button>
         </div>

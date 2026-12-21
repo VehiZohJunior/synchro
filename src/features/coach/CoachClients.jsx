@@ -5,7 +5,7 @@ import { addClient, inviteClient } from "../../lib/api";
 import { CoachClientDetail } from "./CoachClientDetail";
 import { InviteLinkBox } from "./InviteLinkBox";
 
-const statusColor = { actif: TOKENS.sage, attention: TOKENS.clay, pause: "rgba(246,244,239,0.35)" };
+const statusColor = { actif: TOKENS.sage, attention: TOKENS.clay, pause: "rgba(246,244,239,0.62)" };
 
 export function CoachClients({ coachId, roster, setRoster, loading }) {
   const [selectedId, setSelectedId] = useState(null);
@@ -61,7 +61,7 @@ export function CoachClients({ coachId, roster, setRoster, loading }) {
         </button>
       </div>
       {loading ? (
-        <div style={{ color: "rgba(246,244,239,0.5)", fontSize: 13.5 }}>Chargement…</div>
+        <div style={{ color: "rgba(246,244,239,0.62)", fontSize: 13.5 }}>Chargement…</div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {roster.length === 0 && <EmptyState text="Aucun client pour le moment." />}
@@ -84,11 +84,11 @@ export function CoachClients({ coachId, roster, setRoster, loading }) {
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: statusColor[c.statut], flexShrink: 0 }} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontFamily: "'Inter'", fontWeight: 700, fontSize: 14.5, color: TOKENS.paper }}>{c.nom}</div>
-                <div style={{ fontSize: 12, color: "rgba(246,244,239,0.5)", marginTop: 2 }}>
+                <div style={{ fontSize: 12, color: "rgba(246,244,239,0.62)", marginTop: 2 }}>
                   {c.focus} {!c.activated_at && <span style={{ color: TOKENS.ember }}>· en attente d'activation</span>}
                 </div>
               </div>
-              <span style={{ fontSize: 16, color: "rgba(246,244,239,0.3)" }}>→</span>
+              <span style={{ fontSize: 16, color: "rgba(246,244,239,0.62)" }}>→</span>
             </button>
           ))}
         </div>
