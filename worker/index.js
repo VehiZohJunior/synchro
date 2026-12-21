@@ -3,6 +3,7 @@
 // à qui elle appartient (coach propriétaire, ou client concerné).
 
 import { handleParcours } from "./parcours.js";
+import { handleDemandes } from "./demandes.js";
 
 const COOKIE = "synchro_session";
 const SESSION_DAYS = 30;
@@ -606,6 +607,10 @@ async function route(request, env) {
   if (path === "/api/focus" && method === "POST") return logFocus(request, env, auth);
   if (path === "/api/focus/today" && method === "GET") return focusCountToday(env, auth);
 
+  const h = { HttpError, json, readBody, str, requireAuth, requireCoach, nowIso, clientIp, throttleCheck, throttleFail };
+  const demandes = await handleDemandes({ request, env, auth, path, method, h });
+  if (demandes) return demandes;
+
   const parcours = await handleParcours({
     request,
     env,
@@ -613,7 +618,7 @@ async function route(request, env) {
     url,
     path,
     method,
-    h: { HttpError, json, readBody, str, requireAuth, requireCoach, nowIso, clientIp, throttleCheck, throttleFail },
+    h,
   });
   if (parcours) return parcours;
 

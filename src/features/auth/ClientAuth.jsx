@@ -25,7 +25,7 @@ export function ClientAuth({ onBack }) {
 
   const forgotPassword = () => {
     setError("");
-    setInfo("Contactez votre coach : il vous enverra un nouveau lien pour choisir un nouveau mot de passe.");
+    setInfo("Contactez votre consultant SYNCHRO : il vous enverra un nouveau lien pour choisir un nouveau mot de passe.");
   };
 
   return (
@@ -34,7 +34,7 @@ export function ClientAuth({ onBack }) {
         ← Changer d'espace
       </button>
       <div style={{ maxWidth: 400, width: "100%" }}>
-        <SectionHeader eyebrow="Espace client" title="Connexion" subtitle="Première visite ? Utilisez le lien d'activation que votre coach vous a envoyé." accent={TOKENS.sage} />
+        <SectionHeader eyebrow="Espace client" title="Connexion" subtitle="Première visite ? Utilisez le lien d'activation que votre consultant SYNCHRO vous a envoyé." accent={TOKENS.sage} />
         <ErrorNote text={error} />
         {info && (
           <div style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(107,143,113,0.15)", border: "1px solid rgba(107,143,113,0.4)", color: TOKENS.sageText, fontSize: 13, marginBottom: 14 }}>

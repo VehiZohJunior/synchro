@@ -4,7 +4,7 @@ import { TOKENS, inputStyle, primaryBtn } from "../../styles/tokens";
 import { SectionHeader, ErrorNote } from "../../components/Shared";
 
 // Page d'atterrissage du lien d'invitation (ou de réinitialisation du mot
-// de passe) envoyé par le coach : /activer?token=…
+// de passe) envoyé par le consultant : /activer?token=…
 export function ActivateAccount() {
   const [checking, setChecking] = useState(true);
   const [client, setClient] = useState(null);
@@ -22,7 +22,7 @@ export function ActivateAccount() {
     let alive = true;
     (async () => {
       try {
-        if (!token) throw new Error("Lien invalide ou expiré. Demandez à votre coach de vous envoyer un nouveau lien.");
+        if (!token) throw new Error("Lien invalide ou expiré. Demandez à votre consultant SYNCHRO de vous envoyer un nouveau lien.");
         const info = await getInvitation(token);
         if (alive) setClient(info);
       } catch (err) {
@@ -55,7 +55,7 @@ export function ActivateAccount() {
     try {
       await activateAccount({ token, password, consent: isReset ? undefined : consent });
       setDone(true);
-      window.history.replaceState({}, "", "/");
+      window.history.replaceState({}, "", "/espace");
       window.setTimeout(() => window.location.reload(), 1200);
     } catch (err) {
       setError(err.message || "Une erreur est survenue.");
@@ -87,7 +87,7 @@ export function ActivateAccount() {
             {!isReset && (
             <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 12.5, color: "rgba(246,244,239,0.6)", lineHeight: 1.5, marginTop: 6 }}>
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 2 }} />
-              J'accepte d'être contacté(e) par mon coach par SMS, appel ou WhatsApp pour des relances liées à mon
+              J'accepte d'être contacté(e) par mon consultant SYNCHRO par SMS, appel ou WhatsApp pour des relances liées à mon
               accompagnement (conformément au RGPD, vous pouvez retirer ce consentement à tout moment).
             </label>
             )}

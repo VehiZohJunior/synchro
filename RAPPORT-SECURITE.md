@@ -12,6 +12,7 @@ Aucune faille grave connue. Trois séries de tests automatiques passent :
 |---|---|---|
 | `tests/api-securite.mjs` | 55 | comptes, liens d'activation, séparation coach/client, coach A ≠ coach B, sessions, blocage après 8 échecs de connexion |
 | `tests/api-parcours.mjs` | 80 | les 5 règles de la consigne Parcours, parcours complet jusqu'à l'attestation, quiz sans fuite des bonnes réponses |
+| `tests/api-demandes.mjs` | 28 | formulaire « Demander un diagnostic » : champs vérifiés, piège à robots, 3 envois / 15 min par adresse IP, lecture et suivi réservés au cabinet |
 | `tests/api-attaques.mjs --limites` | 50 | CSRF (autre site), injections SQL/HTML, données hostiles, gros envois, identifiants devinés, fuites, sessions, blocages |
 
 Lancer : `node tests/<fichier> <adresse>` (ajouter `CODE_COACH=...` quand le code d'inscription coach est exigé).
@@ -27,6 +28,7 @@ Lancer : `node tests/<fichier> <adresse>` (ajouter `CODE_COACH=...` quand le cod
 - **Données** : requêtes SQL toujours paramétrées ; tailles limitées (corps 100 ko, journal 30 ko, textes) ; types vérifiés.
 - **Export Excel** : un texte commençant par `= + - @` est neutralisé (pas de formule exécutée chez le coach).
 - **En-têtes** : CSP stricte (scripts du site uniquement), HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy ; API jamais mise en cache.
+- **Formulaire public** : champ piège invisible (les robots qui le remplissent ne sont pas enregistrés), 3 demandes / 15 min par adresse IP, consentement obligatoire, envoi refusé depuis un autre site.
 - **Vie privée** : un seul cookie technique, aucun traceur ; page `/confidentialite` ; application non indexée (`robots.txt`, `noindex`).
 - **Secrets** : aucun dans le code ni dans git (`.dev.vars` ignoré). Le code d'inscription est rangé hors du projet, dans le dossier SECRET du fondateur.
 

@@ -11,8 +11,11 @@ import { CoachClients } from "./CoachClients";
 import { CoachReminders } from "./CoachReminders";
 import { ClientDashboard } from "../client/ClientDashboard";
 import { CoachParcours } from "../parcours/CoachParcours";
+import { CoachDemandes } from "./CoachDemandes";
+import { fetchDemandes } from "../../lib/demandesApi";
 
 const navItems = [
+  { key: "demandes", icon: "✉", label: "Demandes" },
   { key: "tasks", icon: "✓", label: "Mes tâches" },
   { key: "habits", icon: "◎", label: "Mes habitudes" },
   { key: "focus", icon: "◷", label: "Focus" },
@@ -22,12 +25,19 @@ const navItems = [
 ];
 
 export function CoachWorkspace({ coachId }) {
-  const [tab, setTab] = useState("tasks");
+  const [tab, setTab] = useState("demandes");
+  const [nouvelles, setNouvelles] = useState(0);
   const [roster, setRoster] = useState([]);
   const [loading, setLoading] = useState(true);
   const [previewClientId, setPreviewClientId] = useState(null);
   const [pickerValue, setPickerValue] = useState("");
   const [dayStats, setDayStats] = useState({ taskScore: 0, habitScore: 0, focusScore: 0 });
+
+  useEffect(() => {
+    fetchDemandes()
+      .then((rows) => setNouvelles(rows.filter((d) => d.statut === "nouvelle").length))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetchClients(coachId).then((rows) => {
@@ -67,7 +77,7 @@ export function CoachWorkspace({ coachId }) {
     <div className="synchro-coach-shell" style={{ display: "flex", minHeight: 640, borderRadius: 20, overflow: "hidden" }}>
       <div className="synchro-sidebar" style={{ width: 230, flexShrink: 0, background: TOKENS.ink, padding: "26px 16px", display: "flex", flexDirection: "column" }}>
         <div style={{ padding: "0 6px", marginBottom: 6 }}>
-          <div style={{ fontSize: 11, color: TOKENS.ember, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>Espace Coach</div>
+          <div style={{ fontSize: 11, color: TOKENS.ember, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>Espace consultant</div>
         </div>
         <button onClick={() => logout()} style={{ ...ghostIconBtn, textAlign: "left", fontSize: 11.5, marginBottom: 24, color: "rgba(246,244,239,0.62)" }}>
           ← Se déconnecter
@@ -82,7 +92,7 @@ export function CoachWorkspace({ coachId }) {
                 setTab(n.key);
               }}
               icon={n.icon}
-              label={n.label}
+              label={n.key === "demandes" && nouvelles > 0 ? `${n.label} (${nouvelles})` : n.label}
             />
           ))}
         </div>
@@ -138,7 +148,7 @@ export function CoachWorkspace({ coachId }) {
               }}
             >
               <span>
-                Vous consultez l'espace de <strong>{previewClient?.nom}</strong> en tant que coach.
+                Vous consultez l'espace de <strong>{previewClient?.nom}</strong> en tant que consultant.
               </span>
               <button
                 onClick={() => {
@@ -147,13 +157,14 @@ export function CoachWorkspace({ coachId }) {
                 }}
                 style={{ ...secondaryBtn, padding: "6px 14px", fontSize: 12 }}
               >
-                ← Retour à l'espace coach
+                ← Retour à la console
               </button>
             </div>
             <ClientDashboard clientId={previewClientId} client={previewClient} previewBanner />
           </div>
         ) : (
           <>
+            {tab === "demandes" && <CoachDemandes onCount={setNouvelles} />}
             {tab === "tasks" && <CoachTasks coachId={coachId} />}
             {tab === "habits" && <CoachHabits coachId={coachId} />}
             {tab === "focus" && <CoachFocus coachId={coachId} />}

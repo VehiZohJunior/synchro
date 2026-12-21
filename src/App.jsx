@@ -10,6 +10,7 @@ import { ActivateAccount } from "./features/auth/ActivateAccount";
 import { CoachWorkspace } from "./features/coach/CoachWorkspace";
 import { ClientDashboard } from "./features/client/ClientDashboard";
 import { VerifyAttestation } from "./features/parcours/VerifyAttestation";
+import { SiteVitrine } from "./features/site/SiteVitrine";
 
 function Shell({ children }) {
   return (
@@ -64,9 +65,16 @@ export default function App() {
   useFonts();
   useResponsiveStyles();
 
-  const isActivationRoute = window.location.pathname.startsWith("/activer");
-  const verifyMatch = window.location.pathname.match(/^\/verifier\/([\w-]{4,40})\/?$/);
+  const path = window.location.pathname;
+  const isActivationRoute = path.startsWith("/activer");
+  const verifyMatch = path.match(/^\/verifier\/([\w-]{4,40})\/?$/);
+  const isAppRoute = path === "/espace" || path.startsWith("/espace/");
   const { status, profile } = useSession();
+
+  // Le site public du cabinet : toute adresse qui n'est pas l'application.
+  if (!isAppRoute && !isActivationRoute && !verifyMatch) {
+    return <SiteVitrine connecte={status === "coach" || status === "client"} />;
+  }
 
   let content;
   if (verifyMatch) {

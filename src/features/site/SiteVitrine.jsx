@@ -1,0 +1,189 @@
+import { LOGO_SRC } from "../../assets/logo";
+import { DemandeForm } from "./DemandeForm";
+import { CONTACT, DOMAINES, OFFRE_LEADERSHIP, SIGNES, ETAPES } from "./contenu";
+import { CSS_VITRINE } from "./vitrineStyles";
+
+// Le niveau à bulle : l'image du cabinet (remettre une activité d'aplomb).
+function NiveauABulle() {
+  return (
+    <svg className="sv-niveau" viewBox="0 0 420 120" role="img" aria-label="Un niveau à bulle dont la bulle revient au centre">
+      <rect x="6" y="30" width="408" height="60" rx="12" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="2" />
+      <rect x="150" y="42" width="120" height="36" rx="18" fill="rgba(107,143,113,0.18)" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" />
+      <line x1="196" y1="40" x2="196" y2="80" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" />
+      <line x1="224" y1="40" x2="224" y2="80" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" />
+      <ellipse className="sv-bulle" cx="210" cy="60" rx="13" ry="11" fill="#E2711D" />
+      {[40, 80, 340, 380].map((x) => (
+        <line key={x} x1={x} y1="30" x2={x} y2="40" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.5" />
+      ))}
+    </svg>
+  );
+}
+
+function lienWhatsApp(numero) {
+  return "https://wa.me/" + numero.replace(/[^\d]/g, "");
+}
+
+export function SiteVitrine({ connecte }) {
+  const contactVisible = CONTACT.whatsapp || CONTACT.email;
+  return (
+    <div className="sv">
+      <style>{CSS_VITRINE}</style>
+      <a className="sv-saut" href="#contenu">Aller au contenu</a>
+
+      <header className="sv-entete">
+        <a href="/" className="sv-marque" aria-label="SYNCHRO, accueil">
+          <img src={LOGO_SRC} alt="SYNCHRO" />
+        </a>
+        <nav aria-label="Navigation du site">
+          <a href="#domaines">Domaines</a>
+          <a href="#pour-qui">Pour qui</a>
+          <a href="#methode">Méthode</a>
+          <a href="#diagnostic">Diagnostic</a>
+        </nav>
+        <a href="/espace" className="sv-btn sv-btn-clair">{connecte ? "Mon espace" : "Espace client"}</a>
+      </header>
+
+      <main id="contenu">
+        <section className="sv-heros">
+          <div className="sv-heros-texte">
+            <p className="sv-surtitre">Cabinet de structuration, d'organisation, de planification et de productivité</p>
+            <h1>Remettre votre activité d'aplomb.</h1>
+            <p className="sv-chapeau">
+              Pour les entreprises qui peinent à s'organiser, et pour les entrepreneurs qui veulent retomber sur leurs deux pieds.
+              Nous trouvons les solutions avec vous, puis nous vous accompagnons jusqu'aux résultats.
+            </p>
+            <div className="sv-actions">
+              <a href="#diagnostic" className="sv-btn">Demander un diagnostic</a>
+              <a href="#pour-qui" className="sv-lien">Entreprise ou entrepreneur solo ? →</a>
+            </div>
+          </div>
+          <NiveauABulle />
+        </section>
+
+        <section className="sv-bande sv-signes" aria-labelledby="t-signes">
+          <div className="sv-cadre">
+            <h2 id="t-signes">Vous vous reconnaissez ?</h2>
+            <ul>
+              {SIGNES.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+            <p className="sv-relance">Ce n'est pas une fatalité. C'est un problème de structure, et une structure se répare.</p>
+          </div>
+        </section>
+
+        <section id="domaines" className="sv-bande" aria-labelledby="t-domaines">
+          <div className="sv-cadre">
+            <p className="sv-repere">Plan d'intervention</p>
+            <h2 id="t-domaines">Là où nous intervenons</h2>
+            <div className="sv-plan">
+              {DOMAINES.map((d, i) => (
+                <article key={d.key}>
+                  <span className="sv-cote">{String(i + 1).padStart(2, "0")}</span>
+                  <h3>{d.titre}</h3>
+                  <p>{d.texte}</p>
+                </article>
+              ))}
+            </div>
+            <aside className="sv-offre">
+              <div>
+                <p className="sv-repere">Offre complémentaire</p>
+                <h3>{OFFRE_LEADERSHIP.titre}</h3>
+                <p>{OFFRE_LEADERSHIP.texte}</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="pour-qui" className="sv-bande sv-sombre" aria-labelledby="t-pourqui">
+          <div className="sv-cadre">
+            <p className="sv-repere">Deux façons d'être accompagné</p>
+            <h2 id="t-pourqui">Pour qui ?</h2>
+            <div className="sv-publics">
+              <article>
+                <h3>Entreprise</h3>
+                <p>
+                  Votre entreprise a du mal avec son organisation, son fonctionnement, ses chiffres ou traverse une période difficile.
+                  Nous travaillons avec le dirigeant : diagnostic de l'entreprise, plan d'action, suivi régulier jusqu'aux résultats.
+                </p>
+                <p className="sv-precision">Interlocuteur : le dirigeant.</p>
+              </article>
+              <article className="sv-solo">
+                <h3>Entrepreneur solo</h3>
+                <p>
+                  Vous voulez vous remettre sur pied, retrouver une méthode et un cap, sans faire entrer votre entreprise dans la démarche.
+                  Le suivi est personnel : il se passe entre vous et votre consultant.
+                </p>
+                <p className="sv-precision">Confidentiel : aucun nom d'entreprise demandé.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="methode" className="sv-bande" aria-labelledby="t-methode">
+          <div className="sv-cadre">
+            <p className="sv-repere">Méthode</p>
+            <h2 id="t-methode">Quatre étapes, du constat aux résultats</h2>
+            <ol className="sv-etapes">
+              {ETAPES.map((e) => (
+                <li key={e.n}>
+                  <span className="sv-cote">{e.n}</span>
+                  <h3>{e.titre}</h3>
+                  <p>{e.texte}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="sv-espace-note">
+              Entre les séances, chaque client dispose d'un <strong>espace SYNCHRO personnel</strong> pour suivre ses actions et ses progrès.
+            </p>
+          </div>
+        </section>
+
+        <section className="sv-bande sv-confiance" aria-labelledby="t-confiance">
+          <div className="sv-cadre sv-confiance-grille">
+            <h2 id="t-confiance">Ce que vous nous confiez reste entre nous.</h2>
+            <p>
+              Chaque client ne voit que son propre espace. Vos informations servent uniquement à votre accompagnement :
+              elles ne sont ni vendues, ni utilisées pour de la publicité.
+            </p>
+          </div>
+        </section>
+
+        <section id="diagnostic" className="sv-bande sv-sombre" aria-labelledby="t-diagnostic">
+          <div className="sv-cadre sv-diag">
+            <div>
+              <p className="sv-repere">Premier pas</p>
+              <h2 id="t-diagnostic">Demander un diagnostic</h2>
+              <p>
+                Décrivez votre situation en quelques lignes. Un consultant SYNCHRO vous recontacte pour un premier échange,
+                afin de comprendre ce qui bloque et de voir comment nous pouvons vous aider.
+              </p>
+              {contactVisible && (
+                <div className="sv-contact">
+                  {CONTACT.whatsapp && (
+                    <a className="sv-btn sv-btn-clair" href={lienWhatsApp(CONTACT.whatsapp)} target="_blank" rel="noopener noreferrer">
+                      Écrire sur WhatsApp
+                    </a>
+                  )}
+                  {CONTACT.email && <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>}
+                </div>
+              )}
+            </div>
+            <DemandeForm />
+          </div>
+        </section>
+      </main>
+
+      <footer className="sv-pied">
+        <img src={LOGO_SRC} alt="" />
+        <p>Cabinet de structuration, d'organisation, de planification et de productivité.</p>
+        <nav aria-label="Liens utiles">
+          <a href="/espace">Espace client</a>
+          <a href="/espace">Espace consultant</a>
+          <a href="/confidentialite">Confidentialité</a>
+        </nav>
+        <p className="sv-copyright">© {new Date().getFullYear()} SYNCHRO</p>
+      </footer>
+    </div>
+  );
+}

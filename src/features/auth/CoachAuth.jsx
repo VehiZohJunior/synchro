@@ -38,9 +38,9 @@ export function CoachAuth({ onBack }) {
       </button>
       <div style={{ maxWidth: 400, width: "100%" }}>
         <SectionHeader
-          eyebrow="Espace coach"
+          eyebrow="Espace consultant"
           title={mode === "login" ? "Connexion" : "Créer votre compte"}
-          subtitle="Vos tâches, vos habitudes, et la vue sur tous vos clients."
+          subtitle="La console du cabinet : demandes reçues, dossiers clients et suivi."
         />
         <ErrorNote text={error} />
         {info && (
