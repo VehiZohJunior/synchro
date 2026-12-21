@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "../../lib/supabaseClient";
+import { logout } from "../../lib/auth";
 import { TOKENS, inputStyle, primaryBtn, secondaryBtn, ghostIconBtn } from "../../styles/tokens";
 import { NavItem } from "../../components/Shared";
 import { FocusRing } from "../../components/FocusRing";
@@ -67,7 +67,7 @@ export function CoachWorkspace({ coachId }) {
         <div style={{ padding: "0 6px", marginBottom: 6 }}>
           <div style={{ fontSize: 11, color: TOKENS.ember, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>Espace Coach</div>
         </div>
-        <button onClick={() => supabase.auth.signOut()} style={{ ...ghostIconBtn, textAlign: "left", fontSize: 11.5, marginBottom: 24, color: "rgba(246,244,239,0.4)" }}>
+        <button onClick={() => logout()} style={{ ...ghostIconBtn, textAlign: "left", fontSize: 11.5, marginBottom: 24, color: "rgba(246,244,239,0.4)" }}>
           ← Se déconnecter
         </button>
         <div className="synchro-nav-row" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 20 }}>

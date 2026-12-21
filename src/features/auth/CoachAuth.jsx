@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { supabase } from "../../lib/supabaseClient";
+import { login, signupCoach } from "../../lib/auth";
 import { TOKENS, inputStyle, primaryBtn, ghostIconBtn } from "../../styles/tokens";
 import { SectionHeader, ErrorNote } from "../../components/Shared";
 
@@ -19,18 +19,9 @@ export function CoachAuth({ onBack }) {
     setBusy(true);
     try {
       if (mode === "signup") {
-        const { data, error: err } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { data: { role: "coach", nom } },
-        });
-        if (err) throw err;
-        if (!data.session) {
-          setInfo("Compte créé. Vérifiez votre boîte mail pour confirmer votre adresse avant de vous connecter.");
-        }
+        await signupCoach({ email, password, nom });
       } else {
-        const { error: err } = await supabase.auth.signInWithPassword({ email, password });
-        if (err) throw err;
+        await login(email, password);
       }
     } catch (err) {
       setError(err.message || "Une erreur est survenue.");

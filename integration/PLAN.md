@@ -62,3 +62,19 @@ SYNCHRO n'a pas de routeur (`react-router`) — la navigation se fait par onglet
 ---
 
 **Plan validé.** Je passe à l'étape 3 (base de données).
+
+
+---
+
+## Changement de plateforme (2026-12-21) : Supabase → Cloudflare
+
+Décision de l'utilisateur : tout ce qui était Supabase est remplacé par Cloudflare (gratuit).
+
+- Base : Cloudflare **D1** (SQLite) `synchro`. Auth, sessions, invitations et droits d'accès sont dans `worker/index.js`.
+- Invitations : plus d'email automatique. Le coach reçoit un **lien** à copier ou envoyer par WhatsApp.
+- Socle porté et testé (55 vérifications dans `tests/api-securite.mjs`) : comptes coach/client, clients, tâches, habitudes, notes, focus.
+- **Module Parcours : à porter.** Les fichiers Postgres (tables `pc_*`, fonctions `pc_rejoindre_cohorte`, `pc_calculer_resultat`,
+  `pc_soumettre_niveau`, `pc_decider_validation`, RLS) sont conservés dans `integration/postgres-supabase-ABANDONNE/`.
+  À faire : tables en SQLite (migration `0002`), seed (`0003`), et les 4 fonctions réécrites en JavaScript dans le Worker,
+  avec les mêmes règles (journal visible du seul client, coach limité à ses cohortes, pas d'auto-validation, refus sans commentaire bloqué).
+- Les étapes 4 à 7 (écrans client, écrans coach, attestations/QR, finitions) restent inchangées dans leur contenu.

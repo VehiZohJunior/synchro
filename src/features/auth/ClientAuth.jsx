@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { supabase } from "../../lib/supabaseClient";
+import { login } from "../../lib/auth";
 import { TOKENS, inputStyle, primaryBtn, ghostIconBtn } from "../../styles/tokens";
 import { SectionHeader, ErrorNote } from "../../components/Shared";
 
@@ -15,8 +15,7 @@ export function ClientAuth({ onBack }) {
     setError("");
     setBusy(true);
     try {
-      const { error: err } = await supabase.auth.signInWithPassword({ email, password });
-      if (err) throw err;
+      await login(email, password);
     } catch (err) {
       setError(err.message || "Identifiants invalides.");
     } finally {
@@ -24,18 +23,9 @@ export function ClientAuth({ onBack }) {
     }
   };
 
-  const forgotPassword = async () => {
-    if (!email) {
-      setError("Renseignez votre email d'abord.");
-      return;
-    }
+  const forgotPassword = () => {
     setError("");
-    setInfo("");
-    const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/activer`,
-    });
-    if (err) setError(err.message);
-    else setInfo("Un email de réinitialisation vient de vous être envoyé.");
+    setInfo("Contactez votre coach : il vous enverra un nouveau lien pour choisir un nouveau mot de passe.");
   };
 
   return (
@@ -44,7 +34,7 @@ export function ClientAuth({ onBack }) {
         ← Changer d'espace
       </button>
       <div style={{ maxWidth: 400, width: "100%" }}>
-        <SectionHeader eyebrow="Espace client" title="Connexion" subtitle="Votre coach vous a envoyé un lien d'activation par email lors de votre inscription." accent={TOKENS.sage} />
+        <SectionHeader eyebrow="Espace client" title="Connexion" subtitle="Première visite ? Utilisez le lien d'activation que votre coach vous a envoyé." accent={TOKENS.sage} />
         <ErrorNote text={error} />
         {info && (
           <div style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(107,143,113,0.15)", border: "1px solid rgba(107,143,113,0.4)", color: TOKENS.sage, fontSize: 13, marginBottom: 14 }}>

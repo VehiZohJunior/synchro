@@ -1,160 +1,44 @@
-import { supabase } from "./supabaseClient";
-
-function must(result) {
-  if (result.error) throw result.error;
-  return result.data;
-}
+import { http } from "./http";
 
 /* ---------------- tasks ---------------- */
-export async function fetchTasks(ownerType, ownerId) {
-  return must(
-    await supabase
-      .from("tasks")
-      .select("*")
-      .eq("owner_type", ownerType)
-      .eq("owner_id", ownerId)
-      .order("created_at", { ascending: false })
-  );
-}
-export async function addTask(ownerType, ownerId, titre, priorite = "moyenne") {
-  return must(
-    await supabase
-      .from("tasks")
-      .insert({ owner_type: ownerType, owner_id: ownerId, titre, priorite })
-      .select()
-      .single()
-  );
-}
-export async function toggleTask(id, fait) {
-  return must(await supabase.from("tasks").update({ fait }).eq("id", id).select().single());
-}
-export async function removeTask(id) {
-  must(await supabase.from("tasks").delete().eq("id", id));
-}
+export const fetchTasks = (ownerType, ownerId) =>
+  http("GET", `/api/tasks?owner_type=${ownerType}&owner_id=${encodeURIComponent(ownerId)}`);
+export const addTask = (ownerType, ownerId, titre, priorite = "moyenne") =>
+  http("POST", "/api/tasks", { owner_type: ownerType, owner_id: ownerId, titre, priorite });
+export const toggleTask = (id, fait) => http("PATCH", `/api/tasks/${id}`, { fait });
+export const removeTask = (id) => http("DELETE", `/api/tasks/${id}`);
 
 /* ---------------- habits ---------------- */
-export async function fetchHabits(ownerType, ownerId) {
-  return must(
-    await supabase
-      .from("habits")
-      .select("*")
-      .eq("owner_type", ownerType)
-      .eq("owner_id", ownerId)
-      .order("created_at", { ascending: true })
-  );
-}
-export async function addHabit(ownerType, ownerId, nom, couleur) {
-  return must(
-    await supabase
-      .from("habits")
-      .insert({ owner_type: ownerType, owner_id: ownerId, nom, couleur })
-      .select()
-      .single()
-  );
-}
-export async function setHabitDone(habit, doneToday) {
+export const fetchHabits = (ownerType, ownerId) =>
+  http("GET", `/api/habits?owner_type=${ownerType}&owner_id=${encodeURIComponent(ownerId)}`);
+export const addHabit = (ownerType, ownerId, nom, couleur) =>
+  http("POST", "/api/habits", { owner_type: ownerType, owner_id: ownerId, nom, couleur });
+export function setHabitDone(habit, doneToday) {
   const serie = doneToday ? habit.serie + 1 : Math.max(0, habit.serie - 1);
-  return must(
-    await supabase
-      .from("habits")
-      .update({ fait_aujourd_hui: doneToday, serie })
-      .eq("id", habit.id)
-      .select()
-      .single()
-  );
+  return http("PATCH", `/api/habits/${habit.id}`, { fait_aujourd_hui: doneToday, serie });
 }
-export async function removeHabit(id) {
-  must(await supabase.from("habits").delete().eq("id", id));
-}
+export const removeHabit = (id) => http("DELETE", `/api/habits/${id}`);
 
 /* ---------------- clients (côté coach) ---------------- */
-export async function fetchClients(coachId) {
-  return must(
-    await supabase.from("clients").select("*").eq("coach_id", coachId).order("created_at", { ascending: true })
-  );
-}
-export async function addClient(coachId, { nom, email, telephone, focus }) {
-  return must(
-    await supabase
-      .from("clients")
-      .insert({ coach_id: coachId, nom, email, telephone: telephone || "", focus: focus || "" })
-      .select()
-      .single()
-  );
-}
-export async function updateClient(id, patch) {
-  return must(await supabase.from("clients").update(patch).eq("id", id).select().single());
-}
-export async function inviteClient(clientId) {
-  const { data, error } = await supabase.functions.invoke("invite-client", {
-    body: { client_id: clientId },
-  });
-  if (error) throw error;
-  if (data?.error) throw new Error(data.error);
-  return data;
-}
+// Le coach est identifié par sa session : l'identifiant n'est plus envoyé.
+export const fetchClients = () => http("GET", "/api/clients");
+export const addClient = (_coachId, { nom, email, telephone, focus }) =>
+  http("POST", "/api/clients", { nom, email, telephone: telephone || "", focus: focus || "" });
+export const updateClient = (id, patch) => http("PATCH", `/api/clients/${id}`, patch);
+// Renvoie { kind: "invite" | "reset", url, expires_in_days } : le lien à transmettre au client.
+export const inviteClient = (clientId) => http("POST", `/api/clients/${clientId}/invite`);
 
 /* ---------------- clients (côté client connecté) ---------------- */
-export async function fetchOwnClient(userId) {
-  const { data, error } = await supabase.from("clients").select("*").eq("user_id", userId).maybeSingle();
-  if (error) throw error;
-  return data;
-}
-export async function updateOwnClient(id, patch) {
-  return must(await supabase.from("clients").update(patch).eq("id", id).select().single());
-}
+export const updateOwnClient = (id, patch) => http("PATCH", `/api/clients/${id}`, patch);
 
 /* ---------------- notes ---------------- */
-export async function fetchClientNote(clientId) {
-  const { data, error } = await supabase.from("client_notes").select("*").eq("client_id", clientId).maybeSingle();
-  if (error) throw error;
-  return data;
-}
-export async function upsertClientNote(clientId, noteClient) {
-  return must(
-    await supabase
-      .from("client_notes")
-      .upsert({ client_id: clientId, note_client: noteClient, updated_at: new Date().toISOString() })
-      .select()
-      .single()
-  );
-}
-export async function fetchCoachPrivateNote(clientId) {
-  const { data, error } = await supabase
-    .from("coach_client_notes")
-    .select("*")
-    .eq("client_id", clientId)
-    .maybeSingle();
-  if (error) throw error;
-  return data;
-}
-export async function upsertCoachPrivateNote(clientId, notePrivee) {
-  return must(
-    await supabase
-      .from("coach_client_notes")
-      .upsert({ client_id: clientId, note_privee: notePrivee, updated_at: new Date().toISOString() })
-      .select()
-      .single()
-  );
-}
+export const fetchClientNote = (clientId) => http("GET", `/api/clients/${clientId}/note`);
+export const upsertClientNote = (clientId, noteClient) =>
+  http("PUT", `/api/clients/${clientId}/note`, { note_client: noteClient });
+export const fetchCoachPrivateNote = (clientId) => http("GET", `/api/clients/${clientId}/private-note`);
+export const upsertCoachPrivateNote = (clientId, notePrivee) =>
+  http("PUT", `/api/clients/${clientId}/private-note`, { note_privee: notePrivee });
 
 /* ---------------- focus sessions ---------------- */
-export async function logFocusSession(coachId, dureeMinutes) {
-  return must(
-    await supabase
-      .from("focus_sessions")
-      .insert({ coach_id: coachId, duree_minutes: dureeMinutes })
-      .select()
-      .single()
-  );
-}
-export async function fetchTodaySessionCount(coachId) {
-  const today = new Date().toISOString().slice(0, 10);
-  const { count, error } = await supabase
-    .from("focus_sessions")
-    .select("id", { count: "exact", head: true })
-    .eq("coach_id", coachId)
-    .eq("date", today);
-  if (error) throw error;
-  return count ?? 0;
-}
+export const logFocusSession = (_coachId, dureeMinutes) => http("POST", "/api/focus", { duree_minutes: dureeMinutes });
+export const fetchTodaySessionCount = async () => (await http("GET", "/api/focus/today")).count;

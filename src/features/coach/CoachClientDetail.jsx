@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { TOKENS, inputStyle, primaryBtn, secondaryBtn, ghostIconBtn, priorityColor } from "../../styles/tokens";
 import { SectionHeader, EmptyState, TaskRow } from "../../components/Shared";
 import { FocusRing } from "../../components/FocusRing";
-import { fetchTasks, addTask, toggleTask, removeTask, fetchHabits, fetchClientNote, fetchCoachPrivateNote, upsertCoachPrivateNote, updateClient } from "../../lib/api";
+import { fetchTasks, addTask, toggleTask, removeTask, fetchHabits, fetchClientNote, fetchCoachPrivateNote, upsertCoachPrivateNote, updateClient, inviteClient } from "../../lib/api";
+import { InviteLinkBox } from "./InviteLinkBox";
 import { waLink, smsLink, telLink, buildReminderMessage } from "../../lib/reminders";
 
 export function CoachClientDetail({ clientId, client, onUpdate, onBack }) {
@@ -13,6 +14,8 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack }) {
   const [privateDraft, setPrivateDraft] = useState("");
   const [nextSession, setNextSession] = useState(client?.prochaine_seance || "");
   const [loading, setLoading] = useState(true);
+  const [link, setLink] = useState(null);
+  const [linkError, setLinkError] = useState("");
 
   useEffect(() => {
     let alive = true;
@@ -60,6 +63,14 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack }) {
     const updated = await updateClient(clientId, { prochaine_seance: nextSession });
     onUpdate(updated);
   };
+  const makeLink = async () => {
+    setLinkError("");
+    try {
+      setLink(await inviteClient(clientId));
+    } catch (err) {
+      setLinkError(err.message || "Impossible de créer le lien.");
+    }
+  };
   const savePrivateNote = async () => {
     await upsertCoachPrivateNote(clientId, privateDraft);
   };
@@ -79,6 +90,15 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack }) {
         <SectionHeader eyebrow={client.focus} title={client.nom} />
         <FocusRing size={56} stroke={5} progress={progress} color={TOKENS.ember} label={`${Math.round(progress * 100)}%`} />
       </div>
+
+      <div style={{ marginBottom: 18 }}>
+        <button onClick={makeLink} style={{ ...secondaryBtn, fontSize: 12.5 }}>
+          {client.activated_at ? "Nouveau lien de mot de passe" : "Générer le lien d'activation"}
+        </button>
+        {!client.activated_at && <span style={{ marginLeft: 10, fontSize: 12, color: TOKENS.ember }}>En attente d'activation</span>}
+        {linkError && <div style={{ color: TOKENS.clay, fontSize: 12.5, marginTop: 8 }}>{linkError}</div>}
+      </div>
+      {link && <InviteLinkBox client={client} link={link} onClose={() => setLink(null)} />}
 
       <div className="synchro-grid-2" style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 24 }}>
         <div>
