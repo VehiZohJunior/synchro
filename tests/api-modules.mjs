@@ -145,7 +145,38 @@ check("ses questionnaires et repères sont retirés", (await A.call("GET", `/api
 r = await A.call("POST", `/api/clients/${cid}/modules`, { module: MOD });
 check("après retrait, le module peut être relancé", r.status === 201);
 
-console.log("\n7. Nettoyage");
+console.log("\n7. Module 2 « La trésorerie à l'aveugle »");
+const MOD2 = "tresorerie-aveugle";
+r = await A.call("POST", `/api/clients/${cid}/modules`, { module: MOD2, lance_le: "2027-01-04" });
+check("module 2 lancé pour une entreprise : 14 actions", r.status === 201 && r.data.actions_creees === 14, JSON.stringify(r.data));
+const mid2 = r.data.id;
+r = await A.call("POST", `/api/clients/${soloId}/modules`, { module: MOD2, lance_le: "2027-01-04" });
+check("module 2 pour un solo : 13 actions (sans « annoncer à l'équipe »)", r.status === 201 && r.data.actions_creees === 13);
+const mid2Solo = r.data.id;
+actions = (await A.call("GET", `/api/clients/${cid}/actions`)).data.filter((a) => a.module === MOD2);
+check("actions du module 2 en Gestion, semaine 1 au 2027-01-10", actions.length === 14 && actions.every((a) => a.domaine === "gestion") && actions.find((a) => a.titre.startsWith("Compter l'argent"))?.echeance === "2027-01-10");
+check("les deux modules coexistent dans le plan", (await A.call("GET", `/api/clients/${cid}/modules`)).data.length === 2);
+const bon2 = { q1: "oui", q2: "oui", q3: "non", q4: "oui", q5: "oui", q6: "oui", q7: "non", q8: "oui", q9: "oui", q10: "non" };
+r = await A.call("POST", `/api/modules-client/${mid2}/questionnaire`, { reponses: { ...bon2, q10: undefined } });
+check("module 2, entreprise : la question 10 est obligatoire", r.status === 400);
+r = await A.call("POST", `/api/modules-client/${mid2}/questionnaire`, { reponses: { ...bon2, q3: "oui", q7: "oui", q9: "parfois" } });
+check("module 2 : 15 points sur 20 (75 %) → note 4 en Gestion", r.status === 201 && r.data.score.points === 15 && r.data.score.max === 20 && r.data.evaluations.gestion.note === 4 && r.data.titre === "La trésorerie à l'aveugle — diagnostic de départ", JSON.stringify(r.data?.score));
+r = await A.call("POST", `/api/modules-client/${mid2Solo}/questionnaire`, { reponses: { ...bon2, q10: undefined } });
+check("module 2, solo : 9 questions, 18 sur 18 → note 5", r.status === 201 && r.data.score.max === 18 && r.data.evaluations.gestion.note === 5);
+r = await A.call("POST", `/api/modules-client/${mid2}/reperes`, { repere: "r3", valeur_depart: 0 });
+check("réserve : sans montant visé → refusé", r.status === 400);
+r = await A.call("POST", `/api/modules-client/${mid2}/reperes`, { repere: "r3", valeur_depart: 0, valeur_cible: "300000" });
+check("réserve : montant visé fixé avec le client", r.status === 201 && r.data.valeur_cible === 300000 && r.data.sens === "hausse");
+r = await A.call("POST", `/api/modules-client/${mid2}/reperes`, { repere: "r1", valeur_depart: 450000, valeur_cible: 999 });
+check("repère à cible fixe : la cible du catalogue l'emporte", r.status === 201 && r.data.valeur_cible === 0);
+r = await A.call("POST", `/api/modules-client/${mid2}/questionnaire`, { reponses: bon2 });
+check("questionnaire du module 2 n'écrase pas celui du module 1", r.status === 201 && (await A.call("GET", `/api/clients/${cid}/diagnostics`)).data.filter((d) => d.module === MOD2).length === 2);
+r = await CA.call("POST", `/api/modules-client/${mid2}/reperes`, { repere: "r2", valeur_depart: 0 });
+check("module 2 : le client ne peut pas créer de repère", r.status === 403);
+r = await B.call("GET", `/api/clients/${cid}/modules`);
+check("module 2 : invisible pour un autre consultant", r.status === 404);
+
+console.log("\n8. Nettoyage");
 for (const [id, nom] of [[cid, "Client mod-ent"], [soloId, "Client mod-solo"]]) {
   r = await A.call("DELETE", `/api/dev/clients/${id}`, { confirmation: nom });
   check(`dossier de test supprimé (${nom})`, r.status === 200, JSON.stringify(r.data));

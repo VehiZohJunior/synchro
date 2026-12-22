@@ -2,7 +2,8 @@
 // Une seule source, lue par le serveur (worker/modules.js) et par les écrans.
 // Chaque module = un diagnostic (questions Oui / Parfois / Non), un plan d'action daté
 // à partir du lancement, des repères chiffrés et des fiches outils remises au client.
-// Contenu validé par le fondateur : integration/modules/01-caisse-melangee.md (2026-12-22).
+// Contenu validé par le fondateur (2026-12-22) : integration/modules/01-caisse-melangee.md,
+// integration/modules/02-tresorerie-aveugle.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -84,6 +85,128 @@ export const MODULES = [
     notes_profil: {
       solo: "Le compte de l'activité peut être un deuxième compte à votre nom, réservé uniquement à l'activité.",
       entreprise: "Le compte doit être au nom de l'entreprise. Faites le point avec votre comptable sur les sommes déjà sorties pour des dépenses personnelles.",
+    },
+  },
+  {
+    key: "tresorerie-aveugle",
+    numero: 2,
+    famille: "L'argent",
+    titre: "La trésorerie à l'aveugle",
+    domaine: "gestion",
+    duree_semaines: 6,
+    conseil: "À lancer de préférence après le module 1 (caisse séparée) : sinon les chiffres de trésorerie sont faux.",
+    probleme:
+      "On vend, mais on manque d'argent. L'argent est bloqué chez des clients qui paient en retard, dans du stock qui dort, ou part dans des dépenses qu'on n'avait pas vues venir. On découvre le trou au dernier moment : loyer, fournisseur ou salaires impayés.",
+    buts: [
+      "Savoir chaque semaine combien d'argent l'activité a, et combien elle aura dans les 4 semaines suivantes.",
+      "Avoir la liste de qui vous doit de l'argent, combien et depuis quand, et relancer à date fixe.",
+      "Avoir des règles écrites pour vendre à crédit.",
+      "Libérer l'argent qui dort dans du stock ou du matériel inutile.",
+      "Commencer une réserve pour les coups durs.",
+    ],
+    questions: [
+      { key: "q1", texte: "Savez-vous à tout moment combien d'argent l'activité a, en caisse et sur ses comptes ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Prévoyez-vous, semaine par semaine, l'argent qui va entrer et sortir le mois prochain ?", bonne: "oui", profils: TOUS },
+      { key: "q3", texte: "Vous arrive-t-il de ne pas pouvoir payer une dépense prévue (loyer, fournisseur, salaire) faute d'argent ?", bonne: "non", profils: TOUS },
+      { key: "q4", texte: "Avez-vous la liste écrite de tous ceux qui vous doivent de l'argent, avec le montant et la date ?", bonne: "oui", profils: TOUS },
+      { key: "q5", texte: "Relancez-vous à date fixe les clients en retard de paiement ?", bonne: "oui", profils: TOUS },
+      { key: "q6", texte: "Avez-vous des règles écrites pour vendre à crédit (à qui, combien, pour combien de temps) ?", bonne: "oui", profils: TOUS },
+      { key: "q7", texte: "Une partie de votre argent dort-elle dans du stock ou du matériel qui ne sert pas ?", bonne: "non", profils: TOUS },
+      { key: "q8", texte: "Connaissez-vous les dates auxquelles vous devez payer fournisseurs, impôts et salaires ce mois-ci ?", bonne: "oui", profils: TOUS },
+      { key: "q9", texte: "L'activité a-t-elle une réserve d'argent pour faire face à un coup dur ?", bonne: "oui", profils: TOUS },
+      { key: "q10", texte: "Quelqu'un d'autre que vous peut-il accorder un crédit à un client sans votre accord ?", bonne: "non", profils: ["entreprise"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Voir clair", titre: "Compter l'argent disponible aujourd'hui (caisse, comptes, Mobile Money) et le noter", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Voir clair", titre: "Dresser la liste de tous ceux qui vous doivent de l'argent : nom, montant, depuis quand", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a3", semaine: 1, etape: "Voir clair", titre: "Lister tout ce que vous devez payer dans les 4 prochaines semaines", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Prévoir", titre: "Construire ensemble le plan de trésorerie des 4 prochaines semaines", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a5", semaine: 2, etape: "Prévoir", titre: "Choisir un jour fixe par semaine pour mettre ce plan à jour", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a6", semaine: 3, etape: "Récupérer", titre: "Relancer chaque client en retard, du plus gros montant au plus petit", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a7", semaine: 3, etape: "Récupérer", titre: "Proposer un échéancier écrit aux clients qui ne peuvent pas tout payer d'un coup", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a8", semaine: 4, etape: "Règles", titre: "Écrire vos règles de crédit client : à qui, montant maximum, délai maximum", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a9", semaine: 4, etape: "Règles", titre: "Annoncer à l'équipe qu'aucun crédit n'est accordé sans votre accord", responsable: "client", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a10", semaine: 4, etape: "Règles", titre: "Demander un délai de paiement à vos principaux fournisseurs", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a11", semaine: 5, etape: "Libérer", titre: "Repérer le stock ou le matériel qui ne sert pas, et décider : solder, revendre ou ne plus racheter", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a12", semaine: 6, etape: "Protéger", titre: "Commencer la réserve : mettre de côté chaque semaine un petit montant fixe", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a13", semaine: 6, etape: "Contrôle", titre: "Faire le bilan : comparer le plan de trésorerie avec ce qui s'est vraiment passé", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a14", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Argent dû par les clients depuis plus de 30 jours", unite: "FCFA", sens: "baisse", cible: 0 },
+      { key: "r2", nom: "Semaines où le plan de trésorerie a été mis à jour", unite: "%", sens: "hausse", cible: 100 },
+      // cible: null → le montant visé est fixé avec le client quand le suivi commence.
+      { key: "r3", nom: "Réserve de l'activité", unite: "FCFA", sens: "hausse", cible: null },
+    ],
+    fiches: [
+      {
+        key: "plan-tresorerie",
+        titre: "Plan de trésorerie sur 4 semaines",
+        consigne: "Remplissez les montants prévus, puis mettez le plan à jour chaque semaine, le même jour. En fin de semaine, notez ce qui s'est réellement passé.",
+        grille: {
+          colonnes: ["Semaine 1", "Semaine 2", "Semaine 3", "Semaine 4"],
+          lignes: [
+            { libelle: "Argent disponible en début de semaine", fort: true },
+            { libelle: "Entrées prévues", section: true },
+            { libelle: "Ventes au comptant" },
+            { libelle: "Paiements de clients attendus" },
+            { libelle: "Autres entrées" },
+            { libelle: "Total des entrées", fort: true },
+            { libelle: "Sorties prévues", section: true },
+            { libelle: "Fournisseurs" },
+            { libelle: "Loyer" },
+            { libelle: "Salaires et rémunération" },
+            { libelle: "Impôts et cotisations" },
+            { libelle: "Autres sorties" },
+            { libelle: "Total des sorties", fort: true },
+            { libelle: "Argent prévu en fin de semaine (début + entrées − sorties)", fort: true },
+            { libelle: "Argent réellement constaté en fin de semaine", fort: true },
+          ],
+        },
+      },
+      {
+        key: "clients-debiteurs",
+        titre: "Liste des clients qui me doivent",
+        consigne: "Une ligne par client. Rayez la ligne quand le client a tout payé.",
+        colonnes: ["Client", "Téléphone", "Montant dû", "Date de la vente", "Date promise", "Relance 1", "Relance 2", "Payé le"],
+        lignes: 16,
+      },
+      {
+        key: "regles-credit",
+        titre: "Mes règles de crédit client",
+        consigne: "À écrire avec votre consultant, puis à afficher là où vous vendez.",
+        etapes: [
+          "Je fais crédit seulement à : ………………………………",
+          "Montant maximum par client : ……… FCFA",
+          "Délai maximum de paiement : ……… jours",
+          "Je relance le lendemain de la date promise, puis 15 jours après.",
+          "Un client qui n'a pas payé ne reçoit plus de crédit avant d'avoir réglé.",
+          "Personne(s) autorisée(s) à accorder un crédit : ………………………………",
+        ],
+      },
+      {
+        key: "messages-relance",
+        titre: "Messages de relance",
+        consigne: "À envoyer par WhatsApp ou SMS. Remplacez les pointillés, restez poli et précis.",
+        messages: [
+          {
+            titre: "1. Le lendemain de la date promise (courtois)",
+            texte: "Bonjour ………, j'espère que vous allez bien. Petit rappel : le paiement de ……… FCFA pour ……… était prévu hier. Pouvez-vous me dire quand vous pourrez le régler ? Merci beaucoup.",
+          },
+          {
+            titre: "2. Quinze jours après (ferme)",
+            texte: "Bonjour ………, le montant de ……… FCFA est toujours en attente depuis le ………. J'ai besoin d'une date précise de paiement. Merci de me la donner aujourd'hui.",
+          },
+          {
+            titre: "3. Pour un client en difficulté (échéancier)",
+            texte: "Bonjour ………, je comprends que la période est difficile. Je vous propose de régler les ……… FCFA en ……… fois : ……… FCFA le ………, ……… FCFA le ………. Êtes-vous d'accord ? Je vous envoie ce plan par écrit.",
+          },
+        ],
+      },
+    ],
+    notes_profil: {
+      solo: "Si votre activité n'a pas de stock, l'action de la semaine 5 porte sur le matériel ou les achats qui ne servent pas.",
+      entreprise: "Le plan de trésorerie peut être tenu par la personne chargée des finances, mais c'est vous qui le relisez chaque semaine.",
     },
   },
 ];

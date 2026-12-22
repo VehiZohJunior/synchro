@@ -5,7 +5,7 @@ import { TOKENS, primaryBtn, secondaryBtn, ghostIconBtn } from "../../../styles/
 import { MODULES, moduleParCle, actionsPour } from "../../../../shared/modules.js";
 import { fetchActions } from "../../../lib/dossiersApi";
 import { lancerModule, changerStatutModule, retirerModule, enregistrerQuestionnaire, commencerRepere } from "../../../lib/modulesApi";
-import { Carte, Libelle, Puce, Erreur, champ, MUTED, aujourdhui, fmtJour, fmtNombre } from "../../../components/suivi/ui";
+import { Carte, Libelle, Puce, Erreur, champ, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtNombre } from "../../../components/suivi/ui";
 import { progressionIndicateur } from "../../../components/suivi/Courbe";
 import { FormQuestionnaire, ReponsesQuestionnaire } from "../../../components/suivi/Questionnaire";
 import { FicheOutil } from "../../../components/suivi/FicheOutil";
@@ -48,6 +48,7 @@ function ModuleALancer({ mod, client, onLance }) {
       </div>
       <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: 22, fontWeight: 600, color: TOKENS.paper, margin: "4px 0 8px" }}>{mod.titre}</h3>
       <p style={{ fontSize: 13.5, color: MUTED, lineHeight: 1.55, margin: "0 0 12px" }}>{mod.probleme}</p>
+      {mod.conseil && <div style={{ fontSize: 12.5, color: TOKENS.ember, lineHeight: 1.5, margin: "0 0 12px" }}>Conseil : {mod.conseil}</div>}
       <Libelle>À la fin du module, le client…</Libelle>
       <ul style={{ margin: "0 0 12px", paddingLeft: 18, color: TOKENS.paper, fontSize: 13.5, lineHeight: 1.6 }}>
         {mod.buts.map((b) => (
@@ -89,12 +90,15 @@ function ModuleALancer({ mod, client, onLance }) {
 
 function Repere({ rep, ind, onCommencer, onOuvrirResultats }) {
   const [valeur, setValeur] = useState("");
+  const [cible, setCible] = useState("");
   const [erreur, setErreur] = useState("");
+  const cibleAFixer = rep.cible === null;
   const commencer = async () => {
     if (valeur.trim() === "") return setErreur("Indiquez la valeur mesurée en semaine 1.");
+    if (cibleAFixer && cible.trim() === "") return setErreur("Indiquez le montant visé, fixé avec le client.");
     setErreur("");
     try {
-      await onCommencer(rep, valeur);
+      await onCommencer(rep, valeur, cibleAFixer ? cible : undefined);
     } catch (e) {
       setErreur(e.message);
     }
@@ -121,10 +125,11 @@ function Repere({ rep, ind, onCommencer, onOuvrirResultats }) {
     <div style={{ padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
       <div style={{ fontSize: 13.5, color: TOKENS.paper, fontWeight: 600 }}>{rep.nom}</div>
       <div style={{ fontSize: 12, color: MUTED, margin: "4px 0 8px" }}>
-        Cible : {fmtNombre(rep.cible, rep.unite)} · {rep.sens === "baisse" ? "doit baisser" : "doit monter"}
+        {cibleAFixer ? "Montant visé à fixer avec le client" : `Cible : ${fmtNombre(rep.cible, rep.unite)}`} · {rep.sens === "baisse" ? "doit baisser" : "doit monter"}
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <input value={valeur} onChange={(e) => setValeur(e.target.value)} inputMode="decimal" placeholder={`Valeur de départ (${rep.unite})`} aria-label={`Valeur de départ : ${rep.nom}`} style={{ ...champ, width: 220 }} />
+        {cibleAFixer && <input value={cible} onChange={(e) => setCible(e.target.value)} inputMode="decimal" placeholder={`Montant visé (${rep.unite})`} aria-label={`Montant visé : ${rep.nom}`} style={{ ...champ, width: 200 }} />}
         <button onClick={commencer} style={{ ...secondaryBtn, fontSize: 12.5 }}>
           Commencer le suivi
         </button>
@@ -200,7 +205,7 @@ function ModuleLance({ lance, client, actions, diagnostics, indicateurs, onQuest
             <Carte>
               <Libelle>Questionnaire</Libelle>
               {mesDiags.length === 0 ? (
-                <div style={{ fontSize: 13.5, color: MUTED, lineHeight: 1.5, marginBottom: 12 }}>À remplir avec le client lors de la première séance : il donne la note de départ en Comptabilité.</div>
+                <div style={{ fontSize: 13.5, color: MUTED, lineHeight: 1.5, marginBottom: 12 }}>À remplir avec le client lors de la première séance : il donne la note de départ en {LIBELLE_DOMAINE[mod.domaine]}.</div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 12 }}>
                   {mesDiags.length > 1 && (
@@ -231,7 +236,7 @@ function ModuleLance({ lance, client, actions, diagnostics, indicateurs, onQuest
           <Carte>
             <Libelle>Repères chiffrés</Libelle>
             {mod.reperes.map((rep) => (
-              <Repere key={rep.key} rep={rep} ind={indicateurs.find((i) => i.module === mod.key && i.repere === rep.key)} onCommencer={(r, v) => onRepere(lance, r, v)} onOuvrirResultats={() => onOuvrir("resultats")} />
+              <Repere key={rep.key} rep={rep} ind={indicateurs.find((i) => i.module === mod.key && i.repere === rep.key)} onCommencer={(r, v, c) => onRepere(lance, r, v, c)} onOuvrirResultats={() => onOuvrir("resultats")} />
             ))}
           </Carte>
         </div>
@@ -315,8 +320,8 @@ export function DossierModules({ client, modules, setModules, actions, setAction
     const d = await enregistrerQuestionnaire(lance.id, data);
     setDiagnostics((prev) => [...prev, d]);
   };
-  const repere = async (lance, rep, valeur) => {
-    const ind = await commencerRepere(lance.id, rep.key, valeur);
+  const repere = async (lance, rep, valeur, cible) => {
+    const ind = await commencerRepere(lance.id, rep.key, valeur, cible);
     setIndicateurs((prev) => [...prev, ind]);
   };
   const statut = async (lance, s) => {

@@ -153,7 +153,8 @@ export async function handleModules({ request, env, auth, path, method, h }) {
       unite: rep.unite,
       sens: rep.sens,
       valeur_depart: nombre(b.valeur_depart, "La valeur de départ"),
-      valeur_cible: rep.cible,
+      // Cible du catalogue, ou montant visé fixé avec le client quand le catalogue n'en donne pas.
+      valeur_cible: rep.cible === null ? nombre(b.valeur_cible, "Le montant visé") : rep.cible,
       module: mod.key,
       repere: rep.key,
       created_at: nowIso(),
