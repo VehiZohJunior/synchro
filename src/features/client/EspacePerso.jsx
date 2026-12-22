@@ -2,9 +2,10 @@
 // Tout son accompagnement y est rangé : plan d'action, séances, diagnostic partagé, résultats,
 // programme Leadership, messages et compte. Rien ici ne mentionne la console du cabinet.
 import { useEffect, useState } from "react";
-import { TOKENS, inputStyle, primaryBtn, secondaryBtn, ghostIconBtn, priorityColor } from "../../styles/tokens";
+import { TOKENS, inputStyle, primaryBtn, secondaryBtn, priorityColor } from "../../styles/tokens";
 import { EmptyState, TaskRow } from "../../components/Shared";
 import { FocusRing } from "../../components/FocusRing";
+import { BarreVerre } from "../../components/BarreVerre";
 import { ParcoursSpace } from "../parcours/ParcoursSpace";
 import { fetchTasks, addTask, toggleTask, removeTask, fetchClientNote, upsertClientNote, updateOwnClient } from "../../lib/api";
 import { fetchActions, updateAction, fetchSeances, fetchDiagnostics, fetchIndicateurs } from "../../lib/dossiersApi";
@@ -27,15 +28,20 @@ const MODES = { presentiel: "Présentiel", visio: "Visio", telephone: "Télépho
 const ECHELLE = { 1: "critique", 2: "fragile", 3: "moyen", 4: "solide", 5: "excellent" };
 
 const SECTIONS = [
-  { key: "accueil", icon: "◎", label: "Accueil" },
-  { key: "plan", icon: "✓", label: "Mon plan d'action" },
-  { key: "seances", icon: "◷", label: "Mes séances" },
-  { key: "diagnostic", icon: "◫", label: "Mon diagnostic" },
-  { key: "resultats", icon: "↗", label: "Mes résultats" },
-  { key: "outils", icon: "▤", label: "Mes outils" },
-  { key: "leadership", icon: "◈", label: "Programme Leadership" },
-  { key: "messages", icon: "✉", label: "Écrire à mon consultant" },
-  { key: "compte", icon: "⚙", label: "Mon compte" },
+  { key: "accueil", icon: "◎", icone: "accueil", label: "Accueil" },
+  { key: "plan", icon: "✓", icone: "taches", label: "Mon plan d'action" },
+  { key: "seances", icon: "◷", icone: "seances", label: "Mes séances" },
+  { key: "diagnostic", icon: "◫", icone: "diagnostic", label: "Mon diagnostic" },
+  { key: "resultats", icon: "↗", icone: "resultats", label: "Mes résultats" },
+  { key: "outils", icon: "▤", icone: "outils", label: "Mes outils" },
+  { key: "leadership", icon: "◈", icone: "programme", label: "Programme Leadership" },
+  { key: "messages", icon: "✉", icone: "messages", label: "Écrire à mon consultant" },
+  { key: "compte", icon: "⚙", icone: "compte", label: "Mon compte" },
+];
+// Groupes de la barre en verre (le client) : l'accompagnement, puis le contact et le compte.
+const GROUPES = [
+  { titre: "Mon accompagnement", cles: ["accueil", "plan", "seances", "diagnostic", "resultats", "outils", "leadership"] },
+  { titre: "Contact et compte", cles: ["messages", "compte"] },
 ];
 
 function Titre({ sur, titre, texte }) {
@@ -568,61 +574,88 @@ export function EspacePerso({ clientId, client, apercu = false }) {
   };
 
   const retards = actions.filter((a) => a.statut !== "fait" && a.echeance && a.echeance < aujourdhui()).length;
+  const maintenant = new Date().toISOString().slice(0, 16);
+  const seancesAVenir = seances.filter((x) => x.statut === "prevue" && x.debut >= maintenant).length;
+  const nomAffiche = client?.profil === "entreprise" && client?.entreprise ? client.entreprise : client?.nom;
 
   return (
-    <div className={apercu ? undefined : "synchro-coach-shell"} style={{ display: "flex", flexDirection: apercu ? "column" : "row", minHeight: 640 }}>
-      <nav
-        aria-label="Mon espace perso"
-        className={apercu ? undefined : "synchro-sidebar"}
-        style={
-          apercu
-            ? { background: TOKENS.ink, padding: "16px 20px 12px", borderBottom: "1px solid rgba(255,255,255,0.06)" }
-            : { width: 230, flexShrink: 0, background: TOKENS.ink, padding: "26px 16px", display: "flex", flexDirection: "column", borderRight: "1px solid rgba(255,255,255,0.06)" }
-        }
-      >
-        <div style={{ padding: "0 6px", marginBottom: apercu ? 10 : 18 }}>
-          <div style={{ fontSize: 11, color: VERT, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6 }}>Mon espace perso</div>
-          <div style={{ fontSize: 13.5, color: TOKENS.paper, fontWeight: 600, marginTop: 4 }}>{client?.profil === "entreprise" && client?.entreprise ? client.entreprise : client?.nom}</div>
-        </div>
-        <div className="synchro-nav-row" style={{ display: "flex", flexDirection: apercu ? "row" : "column", flexWrap: apercu ? "wrap" : "nowrap", gap: 4 }}>
-          {SECTIONS.map((s) => {
-            const on = section === s.key;
-            return (
-              <button
-                key={s.key}
-                onClick={() => setSection(s.key)}
-                aria-current={on ? "page" : undefined}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: apercu ? 6 : 10,
-                  width: apercu ? "auto" : "100%",
-                  padding: apercu ? "7px 11px" : "10px 14px",
-                  borderRadius: 10,
-                  border: "none",
-                  background: on ? "rgba(107,143,113,0.16)" : "transparent",
-                  color: on ? TOKENS.sageText : "rgba(246,244,239,0.72)",
-                  fontFamily: "'Inter', sans-serif",
-                  fontWeight: 600,
-                  fontSize: apercu ? 12.5 : 14,
-                  cursor: "pointer",
-                  textAlign: "left",
-                }}
-              >
-                <span style={{ fontSize: 15, width: 18, textAlign: "center" }}>{s.icon}</span>
-                {s.label}
-                {s.key === "plan" && retards > 0 && <span style={{ marginLeft: "auto", fontSize: 11, color: TOKENS.clayText }}>{retards}</span>}
-              </button>
-            );
-          })}
-        </div>
-        {!apercu && (
-          <button onClick={() => logout()} style={{ ...ghostIconBtn, textAlign: "left", fontSize: 12.5, marginTop: 24, padding: "0 14px" }}>
-            ← Se déconnecter
-          </button>
-        )}
-      </nav>
-      <main className="synchro-content" style={{ flex: 1, background: TOKENS.ink, padding: apercu ? "26px 24px" : "34px 38px", minWidth: 0 }}>
+    <div
+      className={apercu ? undefined : "synchro-coach-shell"}
+      style={
+        apercu
+          ? { display: "flex", flexDirection: "column", minHeight: 640 }
+          : {
+              display: "flex",
+              flexDirection: "row",
+              minHeight: 640,
+              backgroundColor: TOKENS.ink,
+              backgroundImage:
+                "radial-gradient(420px 380px at 6% 8%, rgba(107,143,113,0.30), transparent 70%), radial-gradient(400px 400px at 4% 96%, rgba(226,113,29,0.16), transparent 70%), linear-gradient(rgba(246,244,239,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(246,244,239,0.035) 1px, transparent 1px)",
+              backgroundSize: "auto, auto, 30px 30px, 30px 30px",
+            }
+      }
+    >
+      {apercu ? (
+        // Aperçu du consultant (dans la tour de contrôle) : menu simple en ligne, sans barre en verre.
+        <nav aria-label="Mon espace perso" style={{ background: TOKENS.ink, padding: "16px 20px 12px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+          <div style={{ padding: "0 6px", marginBottom: 10 }}>
+            <div style={{ fontSize: 11, color: VERT, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6 }}>Mon espace perso</div>
+            <div style={{ fontSize: 13.5, color: TOKENS.paper, fontWeight: 600, marginTop: 4 }}>{nomAffiche}</div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+            {SECTIONS.map((s) => {
+              const on = section === s.key;
+              return (
+                <button
+                  key={s.key}
+                  onClick={() => setSection(s.key)}
+                  aria-current={on ? "page" : undefined}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6,
+                    width: "auto",
+                    padding: "7px 11px",
+                    borderRadius: 10,
+                    border: "none",
+                    background: on ? "rgba(107,143,113,0.16)" : "transparent",
+                    color: on ? TOKENS.sageText : "rgba(246,244,239,0.72)",
+                    fontFamily: "'Inter', sans-serif",
+                    fontWeight: 600,
+                    fontSize: 12.5,
+                    cursor: "pointer",
+                    textAlign: "left",
+                  }}
+                >
+                  <span style={{ fontSize: 15, width: 18, textAlign: "center" }}>{s.icon}</span>
+                  {s.label}
+                  {s.key === "plan" && retards > 0 && <span style={{ marginLeft: "auto", fontSize: 11, color: TOKENS.clayText }}>{retards}</span>}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      ) : (
+        <BarreVerre
+          cleMemoire="synchro-barre-espace"
+          label="Mon espace perso"
+          accent={VERT}
+          marque={{ initiale: "S", titre: "Mon espace perso", sousTitre: nomAffiche }}
+          sections={GROUPES.map((g) => ({
+            titre: g.titre,
+            items: SECTIONS.filter((x) => g.cles.includes(x.key)).map((x) => ({
+              key: x.key,
+              label: x.label,
+              icone: x.icone,
+              actif: section === x.key,
+              onClick: () => setSection(x.key),
+              badge: x.key === "plan" ? { n: retards, alerte: true } : x.key === "seances" ? { n: seancesAVenir } : undefined,
+            })),
+          }))}
+          pied={{ nom: client?.nom || "Mon compte", detail: client?.profil === "entreprise" && client?.entreprise ? client.entreprise : "Entrepreneur solo", onSortir: () => logout() }}
+        />
+      )}
+      <main className="synchro-content" style={{ flex: 1, background: apercu ? TOKENS.ink : "transparent", padding: apercu ? "26px 24px" : "34px 38px", minWidth: 0 }}>
         <Erreur texte={erreur} />
         {chargement ? (
           <div style={{ color: MUTED }}>Chargement de votre espace…</div>

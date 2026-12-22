@@ -16,8 +16,8 @@ const CSS_BARRE = `
 .tb-replie { width:78px; }
 .tb button { font-family:inherit; }
 .tb-tete { display:flex; align-items:center; gap:11px; padding:2px 6px 14px; min-height:50px; }
-.tb-logo { width:38px; height:38px; flex-shrink:0; border-radius:12px; background:var(--ember); color:var(--ink);
-  display:flex; align-items:center; justify-content:center; font:700 19px 'Fraunces',serif; box-shadow:0 6px 14px rgba(226,113,29,0.35); }
+.tb-logo { width:38px; height:38px; flex-shrink:0; border-radius:12px; background:var(--tb-accent, var(--ember)); color:var(--ink);
+  display:flex; align-items:center; justify-content:center; font:700 19px 'Fraunces',serif; box-shadow:0 6px 14px rgba(0,0,0,0.3); }
 .tb-marque b { display:block; font-size:13.5px; letter-spacing:.2px; }
 .tb-marque span { display:block; font-size:11.5px; color:rgba(246,244,239,0.6); }
 .tb-replier { position:absolute; top:22px; right:-13px; width:26px; height:26px; border-radius:50%; cursor:pointer; padding:0;
@@ -47,7 +47,7 @@ const CSS_BARRE = `
 .tb-item[aria-current="page"] { color:#fff; border-color:rgba(246,244,239,0.22);
   background:linear-gradient(180deg, rgba(246,244,239,0.17), rgba(246,244,239,0.07));
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.18), 0 6px 16px rgba(0,0,0,0.25); }
-.tb-item[aria-current="page"] .tb-icone { color:var(--ember); }
+.tb-item[aria-current="page"] .tb-icone { color:var(--tb-accent, var(--ember)); }
 .tb-icone { width:20px; height:20px; flex-shrink:0; }
 .tb-badge { margin-left:auto; min-width:22px; height:20px; padding:0 7px; border-radius:10px; display:flex; align-items:center; justify-content:center;
   font-size:11px; font-weight:700; background:rgba(246,244,239,0.13); color:var(--paper); }
@@ -112,6 +112,12 @@ const TRACES = {
   voir: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 110-6 3 3 0 010 6z",
   sortie: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
   chevron: "M15 6l-6 6 6 6",
+  accueil: "M3 11l9-7 9 7v9h-6v-6H9v6H3z",
+  seances: "M4 5h16v15H4zM4 9h16M8 3v4M16 3v4",
+  diagnostic: "M9 3h6v3H9zM15 5h3v16H6V5h3M9 12h6M9 16h4",
+  outils: "M14.5 6.5a4 4 0 00-5 5L4 17l3 3 5.5-5.5a4 4 0 005-5l-2.5 2.5-2.5-.5-.5-2.5z",
+  messages: "M4 5h16v11H9l-5 4z",
+  compte: "M12 12a4 4 0 110-8 4 4 0 010 8zM4 21a8 8 0 0116 0",
 };
 
 export function Icone({ nom, taille }) {
@@ -147,8 +153,9 @@ function Badge({ badge }) {
  * sections : [{ titre?, items: [{ key, label, icone, actif, onClick, badge?: { n, alerte } }] }]
  * bloc : contenu affiché seulement barre dépliée ; blocReplie : { label, icone } montré barre repliée (déplie la barre)
  * extra : contenu en bas, barre dépliée seulement ; pied : { nom, detail, onSortir }
+ * accent : couleur du logo et de l'icône active (braise par défaut)
  */
-export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocReplie, extra, pied, label }) {
+export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocReplie, extra, pied, label, accent }) {
   const tel = useEstTelephone();
   const [replieChoix, setReplieChoix] = useState(() => {
     try {
@@ -168,7 +175,7 @@ export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocR
   };
 
   return (
-    <nav className={"tb" + (replie ? " tb-replie" : "")} aria-label={label}>
+    <nav className={"tb" + (replie ? " tb-replie" : "")} aria-label={label} style={accent ? { "--tb-accent": accent } : undefined}>
       <style>{CSS_BARRE}</style>
       <div className="tb-tete">
         <span className="tb-logo" aria-hidden="true">{marque.initiale}</span>
