@@ -159,10 +159,11 @@ export async function handleModules({ request, env, auth, path, method, h }) {
       valeur_cible: rep.cible === null ? nombre(b.valeur_cible, "Le but visé") : rep.cible,
       module: mod.key,
       repere: rep.key,
+      rythme: b.rythme === "semaine" ? "semaine" : "mois",
       created_at: nowIso(),
     };
-    await env.DB.prepare("insert into indicateurs (id, client_id, nom, unite, sens, valeur_depart, valeur_cible, module, repere, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(ind.id, ind.client_id, ind.nom, ind.unite, ind.sens, ind.valeur_depart, ind.valeur_cible, ind.module, ind.repere, ind.created_at)
+    await env.DB.prepare("insert into indicateurs (id, client_id, nom, unite, sens, valeur_depart, valeur_cible, module, repere, rythme, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(ind.id, ind.client_id, ind.nom, ind.unite, ind.sens, ind.valeur_depart, ind.valeur_cible, ind.module, ind.repere, ind.rythme, ind.created_at)
       .run();
     return json({ ...ind, mesures: [] }, 201);
   }

@@ -3,6 +3,7 @@
 // (consultant propriétaire = lecture + écriture ; le client lui-même = lecture, et statut de ses actions).
 
 import { DOMAINES } from "./demandes.js";
+import { RYTHMES, MAX_NOTE_MESURE } from "../shared/reperes.js";
 
 const PRIORITES = ["haute", "moyenne", "basse"];
 const RESPONSABLES = ["client", "consultant", "ensemble"];
@@ -10,6 +11,7 @@ const STATUTS_ACTION = ["a_faire", "en_cours", "fait"];
 const MODES = ["presentiel", "visio", "telephone"];
 const STATUTS_SEANCE = ["prevue", "faite", "annulee"];
 const SENS = ["hausse", "baisse"];
+const CLES_RYTHME = RYTHMES.map((r) => r.key);
 
 const toDiagnostic = (r) => ({ ...r, evaluations: JSON.parse(r.evaluations || "{}"), reponses: JSON.parse(r.reponses || "{}"), partage: !!r.partage });
 
@@ -41,7 +43,9 @@ export async function handleDossiers({ request, env, auth, path, method, h }) {
       if (required) throw new HttpError(400, `${label} est obligatoire.`);
       return "";
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || Number.isNaN(Date.parse(s + "T00:00:00Z"))) throw new HttpError(400, `${label} invalide.`);
+    // Contrôle strict : le 30 février n'existe pas (Date.parse le ramènerait au 2 mars).
+    const d = new Date(s + "T00:00:00Z");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s) throw new HttpError(400, `${label} invalide.`);
     return s;
   };
   const dateHeure = (v) => {
@@ -376,10 +380,11 @@ export async function handleDossiers({ request, env, auth, path, method, h }) {
         sens: oneOf(b.sens ?? "hausse", SENS, "Sens"),
         valeur_depart: nombre(b.valeur_depart, "La valeur de départ"),
         valeur_cible: nombre(b.valeur_cible, "La valeur cible", { required: false }),
+        rythme: oneOf(b.rythme ?? "mois", CLES_RYTHME, "Rythme"),
         created_at: nowIso(),
       };
-      await env.DB.prepare("insert into indicateurs (id, client_id, nom, unite, sens, valeur_depart, valeur_cible, created_at) values (?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(row.id, row.client_id, row.nom, row.unite, row.sens, row.valeur_depart, row.valeur_cible, row.created_at)
+      await env.DB.prepare("insert into indicateurs (id, client_id, nom, unite, sens, valeur_depart, valeur_cible, rythme, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(row.id, row.client_id, row.nom, row.unite, row.sens, row.valeur_depart, row.valeur_cible, row.rythme, row.created_at)
         .run();
       return json({ ...row, mesures: [] }, 201);
     }
@@ -399,8 +404,9 @@ export async function handleDossiers({ request, env, auth, path, method, h }) {
     if ("sens" in b) next.sens = oneOf(b.sens, SENS, "Sens");
     if ("valeur_depart" in b) next.valeur_depart = nombre(b.valeur_depart, "La valeur de départ");
     if ("valeur_cible" in b) next.valeur_cible = nombre(b.valeur_cible, "La valeur cible", { required: false });
-    await env.DB.prepare("update indicateurs set nom = ?, unite = ?, sens = ?, valeur_depart = ?, valeur_cible = ? where id = ?")
-      .bind(next.nom, next.unite, next.sens, next.valeur_depart, next.valeur_cible, row.id)
+    if ("rythme" in b) next.rythme = oneOf(b.rythme, CLES_RYTHME, "Rythme");
+    await env.DB.prepare("update indicateurs set nom = ?, unite = ?, sens = ?, valeur_depart = ?, valeur_cible = ?, rythme = ? where id = ?")
+      .bind(next.nom, next.unite, next.sens, next.valeur_depart, next.valeur_cible, next.rythme, row.id)
       .run();
     return json(next);
   }
@@ -422,9 +428,37 @@ export async function handleDossiers({ request, env, auth, path, method, h }) {
       .run();
     return json(mesure, 201);
   }
+  // Noter (ou corriger) un chiffre, client ou consultant. L'identifiant est choisi par l'appareil :
+  // renvoyer la même saisie ne crée pas de doublon. Un seul chiffre par jour : le nouveau remplace l'ancien.
   m = path.match(/^\/api\/mesures\/([\w-]+)$/);
+  if (m && method === "PUT") {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(m[1])) throw new HttpError(400, "Identifiant invalide.");
+    const b = await readBody(request);
+    if (typeof b.indicateur_id !== "string") throw new HttpError(400, "Repère manquant.");
+    const { row: ind, mode } = await loadChild("indicateurs", b.indicateur_id);
+    const auteur = mode === "coach" ? "coach" : "client";
+    const jour = date(b.date, "La date", { required: true });
+    if (auteur === "client" && jour > nowIso().slice(0, 10)) throw new HttpError(400, "La date ne peut pas être dans le futur.");
+    const valeur = nombre(b.valeur, "Chiffre");
+    const note = str(b.note, "Le mot", { max: MAX_NOTE_MESURE, required: false });
+    const existant = await env.DB.prepare("select * from mesures where id = ?").bind(m[1]).first();
+    if (existant && existant.indicateur_id !== ind.id) throw new HttpError(404, "Élément introuvable.");
+    if (existant && auteur === "client" && existant.auteur !== "client") throw new HttpError(403, "Ce chiffre a été noté par votre consultant : vous ne pouvez pas le modifier.");
+    const { results: memeJour } = await env.DB.prepare("select id, auteur from mesures where indicateur_id = ? and date = ? and id <> ?").bind(ind.id, jour, m[1]).all();
+    if (auteur === "client" && memeJour.some((x) => x.auteur !== "client"))
+      throw new HttpError(409, "Votre consultant a déjà noté le chiffre de ce jour. Choisissez une autre date, ou demandez-lui de le corriger.");
+    const mesure = { id: m[1], indicateur_id: ind.id, date: jour, valeur, note, auteur: existant && auteur === "coach" ? existant.auteur : auteur, created_at: existant?.created_at || nowIso() };
+    const ops = memeJour.map((x) => env.DB.prepare("delete from mesures where id = ?").bind(x.id));
+    ops.push(
+      existant
+        ? env.DB.prepare("update mesures set date = ?, valeur = ?, note = ? where id = ?").bind(mesure.date, mesure.valeur, mesure.note, mesure.id)
+        : env.DB.prepare("insert into mesures (id, indicateur_id, date, valeur, note, auteur, created_at) values (?, ?, ?, ?, ?, ?, ?)").bind(mesure.id, mesure.indicateur_id, mesure.date, mesure.valeur, mesure.note, mesure.auteur, mesure.created_at)
+    );
+    await env.DB.batch(ops);
+    return json({ mesure, remplaces: memeJour.map((x) => x.id) }, existant ? 200 : 201);
+  }
   if (m && method === "DELETE") {
-    const mes = await env.DB.prepare("select m.id, i.client_id from mesures m join indicateurs i on i.id = m.indicateur_id where m.id = ?").bind(m[1]).first();
+    const mes = await env.DB.prepare("select m.id, m.auteur, i.client_id from mesures m join indicateurs i on i.id = m.indicateur_id where m.id = ?").bind(m[1]).first();
     if (!mes) throw new HttpError(404, "Élément introuvable.");
     let mode;
     try {
@@ -433,7 +467,8 @@ export async function handleDossiers({ request, env, auth, path, method, h }) {
       if (e.status === 403 || e.status === 404) throw new HttpError(404, "Élément introuvable.");
       throw e;
     }
-    coachOnly(mode);
+    // Le client ne supprime que les chiffres qu'il a notés lui-même.
+    if (mode !== "coach" && mes.auteur !== "client") throw new HttpError(403, "Ce chiffre a été noté par votre consultant : vous ne pouvez pas le supprimer.");
     await env.DB.prepare("delete from mesures where id = ?").bind(mes.id).run();
     return json({ ok: true });
   }

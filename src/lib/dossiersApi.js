@@ -24,6 +24,8 @@ export const updateIndicateur = (id, patch) => http("PATCH", `/api/indicateurs/$
 export const removeIndicateur = (id) => http("DELETE", `/api/indicateurs/${id}`);
 export const addMesure = (indicateurId, mesure) => http("POST", `/api/indicateurs/${indicateurId}/mesures`, mesure);
 export const removeMesure = (id) => http("DELETE", `/api/mesures/${id}`);
+// Noter un chiffre (identifiant choisi par l'appareil ; un seul chiffre par jour, le nouveau remplace l'ancien).
+export const noterMesure = (id, mesure) => http("PUT", `/api/mesures/${id}`, mesure);
 
 // Point de la semaine (côté consultant : lecture des points envoyés + réponse).
 export const fetchPoints = (clientId) => http("GET", `/api/clients/${clientId}/points`);

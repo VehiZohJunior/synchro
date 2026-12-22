@@ -8,7 +8,7 @@ import { FocusRing } from "../../components/FocusRing";
 import { BarreVerre } from "../../components/BarreVerre";
 import { ParcoursSpace } from "../parcours/ParcoursSpace";
 import { fetchTasks, addTask, toggleTask, removeTask, fetchClientNote, upsertClientNote, updateOwnClient } from "../../lib/api";
-import { fetchActions, updateAction, fetchSeances, fetchDiagnostics, fetchIndicateurs } from "../../lib/dossiersApi";
+import { fetchActions, updateAction, fetchSeances, fetchDiagnostics } from "../../lib/dossiersApi";
 import { logout, changePassword } from "../../lib/auth";
 import { Carte, Libelle, Puce, Niveau, Erreur, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtSeance, fmtNombre, vueParDomaine } from "../../components/suivi/ui";
 import { ReponsesQuestionnaire } from "../../components/suivi/Questionnaire";
@@ -17,11 +17,13 @@ import { resumeFiche } from "../../../shared/fiches.js";
 import { useFiches, relancerFichesEnAttente } from "../../lib/fichesStore";
 import { relancerPointEnAttente } from "../../lib/pointStore";
 import { relancerComptaEnAttente } from "../../lib/comptaStore";
+import { useReperes, relancerReperesEnAttente } from "../../lib/reperesStore";
+import { MesResultats, RappelReperes } from "../../components/suivi/ReperesClient";
 import { Comptabilite } from "../../components/compta/Comptabilite";
 import { PointSemaine, CartePoint } from "./PointSemaine";
 import { moduleParCle } from "../../../shared/modules.js";
 import { fetchModulesClient } from "../../lib/modulesApi";
-import { Courbe, progressionIndicateur } from "../../components/suivi/Courbe";
+import { progressionIndicateur } from "../../components/suivi/Courbe";
 
 const VERT = TOKENS.sage;
 const RESPONSABLES = { client: "Vous", consultant: "Votre consultant", ensemble: "Ensemble" };
@@ -138,6 +140,7 @@ function Accueil({ client, clientId, actions, seances, indicateurs, taches, setT
       </div>
 
       <CartePoint clientId={clientId} aller={aller} lectureSeule={lectureSeule} />
+      <RappelReperes indicateurs={indicateurs} aller={aller} lectureSeule={lectureSeule} />
 
       <div className="synchro-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 24 }}>
         <button onClick={() => aller("seances")} style={{ all: "unset", cursor: "pointer" }}>
@@ -341,50 +344,6 @@ function Diagnostic({ diagnostics, profil }) {
   );
 }
 
-function Resultats({ indicateurs }) {
-  return (
-    <div>
-      <Titre sur="Accompagnement" titre="Mes résultats" texte="Les repères chiffrés suivis avec votre consultant : d'où vous partez, où vous en êtes, où vous allez." />
-      {indicateurs.length === 0 ? (
-        <EmptyState text="Vos repères chiffrés apparaîtront ici." />
-      ) : (
-        <div className="synchro-grid-2" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: 16, alignItems: "start" }}>
-          {indicateurs.map((ind) => {
-            const p = progressionIndicateur(ind);
-            return (
-              <Carte key={ind.id}>
-                <div style={{ fontWeight: 700, fontSize: 15, color: TOKENS.paper }}>{ind.nom}</div>
-                <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>Objectif : {ind.sens === "hausse" ? "augmenter" : "réduire"}</div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, margin: "12px 0" }}>
-                  {[
-                    ["Départ", ind.valeur_depart, TOKENS.paper],
-                    ["Aujourd'hui", p.dernier, p.ecart === 0 ? TOKENS.paper : p.bon ? TOKENS.sageText : TOKENS.clayText],
-                    ["Cible", ind.valeur_cible, TOKENS.paper],
-                  ].map(([l, v, c]) => (
-                    <div key={l}>
-                      <div style={{ fontSize: 11, color: MUTED, textTransform: "uppercase" }}>{l}</div>
-                      <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: c }}>{fmtNombre(v, ind.unite)}</div>
-                    </div>
-                  ))}
-                </div>
-                {p.progression !== null && (
-                  <div style={{ marginBottom: 10 }}>
-                    <div style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
-                      <div style={{ width: `${p.progression}%`, height: "100%", background: VERT }} />
-                    </div>
-                    <div style={{ fontSize: 11.5, color: MUTED, marginTop: 4 }}>{p.progression} % du chemin vers la cible</div>
-                  </div>
-                )}
-                <Courbe ind={ind} />
-              </Carte>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function Outils({ modules, client, clientId, lectureSeule }) {
   const [ouverte, setOuverte] = useState(null);
   const fiches = useFiches(clientId);
@@ -560,7 +519,8 @@ export function EspacePerso({ clientId, client, apercu = false }) {
   const [actions, setActions] = useState([]);
   const [seances, setSeances] = useState([]);
   const [diagnostics, setDiagnostics] = useState([]);
-  const [indicateurs, setIndicateurs] = useState([]);
+  const reperes = useReperes(clientId);
+  const indicateurs = reperes.indicateurs;
   const [taches, setTaches] = useState([]);
   const [modules, setModules] = useState([]);
   const [chargement, setChargement] = useState(true);
@@ -571,19 +531,19 @@ export function EspacePerso({ clientId, client, apercu = false }) {
     relancerFichesEnAttente();
     relancerPointEnAttente();
     relancerComptaEnAttente();
+    relancerReperesEnAttente();
   }, []);
 
   useEffect(() => {
     let vivant = true;
     (async () => {
       try {
-        const [a, s, d, i, t, mo] = await Promise.all([fetchActions(clientId), fetchSeances(clientId), fetchDiagnostics(clientId), fetchIndicateurs(clientId), fetchTasks("client", clientId), fetchModulesClient(clientId)]);
+        const [a, s, d, t, mo] = await Promise.all([fetchActions(clientId), fetchSeances(clientId), fetchDiagnostics(clientId), fetchTasks("client", clientId), fetchModulesClient(clientId)]);
         if (!vivant) return;
         setActions(a);
         setSeances(s);
         // L'aperçu du consultant montre seulement ce que le client voit : les diagnostics partagés.
         setDiagnostics(d.filter((x) => x.partage));
-        setIndicateurs(i);
         setTaches(t);
         setModules(mo);
       } catch (e) {
@@ -700,7 +660,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
             {section === "plan" && <Plan actions={actions} lectureSeule={apercu} onStatut={changerStatut} />}
             {section === "seances" && <Seances seances={seances} />}
             {section === "diagnostic" && <Diagnostic diagnostics={diagnostics} profil={client?.profil} />}
-            {section === "resultats" && <Resultats indicateurs={indicateurs} />}
+            {section === "resultats" && <MesResultats r={reperes} lectureSeule={apercu} Titre={Titre} />}
             {section === "outils" && <Outils modules={modules} client={client} clientId={clientId} lectureSeule={apercu} />}
             {section === "leadership" && <ParcoursSpace clientId={clientId} clientNom={client?.nom} readOnly={apercu} />}
             {section === "messages" && <Messages clientId={clientId} lectureSeule={apercu} />}
