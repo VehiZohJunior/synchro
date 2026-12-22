@@ -19,10 +19,12 @@ export function CoachReminders({ roster }) {
       }}
     >
       <div style={{ flex: 1 }}>
-        <div style={{ fontFamily: "'Inter'", fontWeight: 700, fontSize: 14.5, color: TOKENS.paper }}>{c.nom}</div>
+        <div style={{ fontFamily: "'Inter'", fontWeight: 700, fontSize: 14.5, color: TOKENS.paper }}>
+          {c.profil === "entreprise" && c.entreprise ? `${c.entreprise} · ${c.nom}` : c.nom}
+        </div>
         <div style={{ fontSize: 12, color: "rgba(246,244,239,0.62)", marginTop: 2 }}>
-          {c.focus} · dernière séance : {c.derniere_seance || "inconnue"}
-          {!c.consent_auto_contact && <span style={{ color: TOKENS.clayText }}> · consentement RGPD non donné</span>}
+          {c.focus ? `${c.focus} · ` : ""}dernière séance : {c.derniere_seance || "inconnue"} · prochaine : {c.prochaine_seance || "non planifiée"}
+          {!c.consent_auto_contact && <span style={{ color: TOKENS.clayText }}> · n'a pas encore accepté d'être contacté</span>}
         </div>
       </div>
       {c.telephone ? (
@@ -48,24 +50,8 @@ export function CoachReminders({ roster }) {
       <SectionHeader
         eyebrow="Aide à la relance"
         title="Relances"
-        subtitle="Un clic ouvre WhatsApp, votre app SMS ou le téléphone avec le message déjà rédigé — l'envoi reste sous votre contrôle."
+        subtitle="Un clic ouvre WhatsApp, vos SMS ou le téléphone avec le message déjà rédigé. Vous relisez et vous envoyez vous-même. Pour classer un client « À relancer », ouvrez son dossier."
       />
-
-      <div
-        style={{
-          padding: "12px 16px",
-          borderRadius: 10,
-          background: "rgba(226,113,29,0.08)",
-          border: "1px solid rgba(226,113,29,0.25)",
-          fontSize: 12.5,
-          color: "rgba(246,244,239,0.7)",
-          marginBottom: 24,
-          lineHeight: 1.5,
-        }}
-      >
-        Les relances automatiques (Twilio) ne sont pas encore branchées — ces boutons préparent le message et ouvrent
-        votre app pour un envoi manuel en un geste. Prochaine itération une fois cette version stable.
-      </div>
 
       {toRelaunch.length > 0 && (
         <>

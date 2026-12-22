@@ -52,3 +52,11 @@ questionnaires, tests.
   - **EN LIGNE le 21 décembre 2026** sur https://synchro-coaching.pages.dev (sauvegarde de la base faite avant, table `demandes` ajoutée, 210/210 contrôles en ligne, données de test supprimées).
   - Logo : mention « Coaching privé » retirée, cadre refermé (accord du fondateur).
   - À valider par le fondateur : textes, coordonnées (WhatsApp, email).
+- **Étape 2 (console du cabinet) : construite le 22 décembre 2026**, vérifiée en local, PAS ENCORE EN LIGNE.
+  - Migration 0005 : fiche client Entreprise / Entrepreneur solo (entreprise, fonction, secteur, domaines, date de début, demande d'origine) + tables `actions`, `seances`, `diagnostics`, `indicateurs`, `mesures`.
+  - API `worker/dossiers.js` : plan d'action, séances (met à jour « prochaine / dernière séance »), diagnostics (partagés ou privés), indicateurs + mesures, aperçu de la console.
+  - Menu : Tableau de bord, Demandes, Dossiers clients, Relances, Programme Leadership ; « Mon organisation » (tâches, habitudes, focus) à part.
+  - Demande du site → bouton « Créer le dossier client » (pré-rempli, la demande passe en « accompagnée »).
+  - Dossier : Synthèse, Diagnostic (niveaux à bulle, avant / après), Plan d'action (à faire / en cours / fait, retards), Séances (compte rendu), Résultats (indicateurs, courbe, % vers la cible).
+  - Tests : dossiers 74/74 + les 4 autres suites (210) au vert.
+  - Reste pour l'étape 3 : l'espace client doit afficher le plan d'action, les séances, les diagnostics partagés et les indicateurs (aujourd'hui il montre encore les anciennes tâches et habitudes).

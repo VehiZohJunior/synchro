@@ -299,7 +299,7 @@ export async function handleParcours({ request, env, auth, url, path, method, h 
       .bind(code)
       .first();
     if (!coh) throw new HttpError(404, "Code de cohorte inconnu.");
-    if (coh.coach_id !== client.coach_id) throw new HttpError(403, "Ce code appartient à un autre coach.");
+    if (coh.coach_id !== client.coach_id) throw new HttpError(403, "Ce code appartient à un autre consultant.");
     if (coh.statut !== "publie") throw new HttpError(400, "Ce parcours n'est pas disponible.");
     const existante = await DB.prepare("select id from pc_inscriptions where cohorte_id = ? and client_id = ?").bind(coh.id, auth.id).first();
     if (existante) {

@@ -3,7 +3,8 @@
 // à qui elle appartient (coach propriétaire, ou client concerné).
 
 import { handleParcours } from "./parcours.js";
-import { handleDemandes } from "./demandes.js";
+import { handleDemandes, DOMAINES } from "./demandes.js";
+import { handleDossiers } from "./dossiers.js";
 
 const COOKIE = "synchro_session";
 const SESSION_DAYS = 30;
@@ -13,7 +14,7 @@ const MAX_FAILURES = 8;
 const FAILURE_WINDOW_MIN = 15;
 
 const CLIENT_COLS =
-  "id, coach_id, nom, email, telephone, focus, statut, prochaine_seance, derniere_seance, consent_auto_contact, invited_at, activated_at, created_at";
+  "id, coach_id, nom, email, telephone, focus, statut, prochaine_seance, derniere_seance, consent_auto_contact, invited_at, activated_at, created_at, profil, entreprise, fonction, secteur, domaines, date_debut, demande_id";
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -114,7 +115,7 @@ function sessionCookie(token, secure, maxAgeSeconds) {
   return `${COOKIE}=${token}; HttpOnly; ${secure ? "Secure; " : ""}SameSite=Lax; Path=/; Max-Age=${maxAgeSeconds}`;
 }
 
-const toClient = (row) => (row ? { ...row, consent_auto_contact: !!row.consent_auto_contact } : null);
+const toClient = (row) => (row ? { ...row, consent_auto_contact: !!row.consent_auto_contact, domaines: JSON.parse(row.domaines || "[]") } : null);
 const toTask = (row) => (row ? { ...row, fait: !!row.fait } : null);
 const toHabit = (row) => (row ? { ...row, fait_aujourd_hui: !!row.fait_aujourd_hui } : null);
 
@@ -141,7 +142,7 @@ function requireAuth(auth) {
 }
 function requireCoach(auth) {
   requireAuth(auth);
-  if (auth.role !== "coach") throw new HttpError(403, "Accès réservé au coach.");
+  if (auth.role !== "coach") throw new HttpError(403, "Accès réservé au consultant.");
   return auth;
 }
 
@@ -357,20 +358,56 @@ async function createClient(request, env, auth) {
   const nom = str(body.nom, "Le nom", { max: 100 });
   const email = validEmail(body.email);
   const telephone = str(body.telephone, "Le téléphone", { max: 40, required: false });
-  const focus = str(body.focus, "L'axe de coaching", { max: 200, required: false });
+  const focus = str(body.focus, "L'objectif principal", { max: 200, required: false });
+  const profil = body.profil === undefined ? "solo" : checkProfil(body.profil);
+  const entreprise = profil === "entreprise" ? str(body.entreprise, "Le nom de l'entreprise", { max: 160 }) : "";
+  const fonction = profil === "entreprise" ? str(body.fonction, "La fonction", { max: 120, required: false }) : "";
+  const secteur = str(body.secteur, "Le secteur", { max: 120, required: false });
+  const domaines = body.domaines === undefined ? [] : checkDomaines(body.domaines);
+  const date_debut = checkDateCourte(body.date_debut, "La date de début");
+  let demandeId = null;
+  if (body.demande_id !== undefined && body.demande_id !== null) {
+    const d = await env.DB.prepare("select id from demandes where id = ?").bind(String(body.demande_id)).first();
+    if (!d) throw new HttpError(400, "Demande d'origine introuvable.");
+    demandeId = d.id;
+  }
   if (await emailTaken(env, email)) throw new HttpError(409, "Cette adresse email est déjà utilisée.");
   const id = crypto.randomUUID();
-  await env.DB.prepare("insert into clients (id, coach_id, email, nom, telephone, focus, created_at) values (?, ?, ?, ?, ?, ?, ?)")
-    .bind(id, auth.id, email, nom, telephone, focus, nowIso())
-    .run();
+  const stmts = [
+    env.DB.prepare(
+      "insert into clients (id, coach_id, email, nom, telephone, focus, profil, entreprise, fonction, secteur, domaines, date_debut, demande_id, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(id, auth.id, email, nom, telephone, focus, profil, entreprise, fonction, secteur, JSON.stringify(domaines), date_debut, demandeId, nowIso()),
+  ];
+  if (demandeId) stmts.push(env.DB.prepare("update demandes set statut = 'accompagnee', updated_at = ? where id = ?").bind(nowIso(), demandeId));
+  await env.DB.batch(stmts);
   const row = await env.DB.prepare(`select ${CLIENT_COLS} from clients where id = ?`).bind(id).first();
   return json(toClient(row), 201);
+}
+
+function checkProfil(v) {
+  if (v !== "entreprise" && v !== "solo") throw new HttpError(400, "Profil invalide (entreprise ou solo).");
+  return v;
+}
+function checkDomaines(v) {
+  if (!Array.isArray(v) || v.length > DOMAINES.length || v.some((d) => !DOMAINES.includes(d))) throw new HttpError(400, "Domaines invalides.");
+  return [...new Set(v)];
+}
+function checkDateCourte(v, label) {
+  const s = typeof v === "string" ? v.trim() : "";
+  if (s && (!/^\d{4}-\d{2}-\d{2}$/.test(s) || Number.isNaN(Date.parse(s + "T00:00:00Z")))) throw new HttpError(400, `${label} invalide.`);
+  return s;
 }
 
 const COACH_EDITABLE = {
   nom: (v) => str(v, "Le nom", { max: 100 }),
   telephone: (v) => str(v, "Le téléphone", { max: 40, required: false }),
-  focus: (v) => str(v, "L'axe de coaching", { max: 200, required: false }),
+  focus: (v) => str(v, "L'objectif principal", { max: 200, required: false }),
+  profil: checkProfil,
+  entreprise: (v) => str(v, "Le nom de l'entreprise", { max: 160, required: false }),
+  fonction: (v) => str(v, "La fonction", { max: 120, required: false }),
+  secteur: (v) => str(v, "Le secteur", { max: 120, required: false }),
+  domaines: (v) => JSON.stringify(checkDomaines(v)),
+  date_debut: (v) => checkDateCourte(v, "La date de début"),
   statut: (v) => {
     if (!["actif", "attention", "pause"].includes(v)) throw new HttpError(400, "Statut invalide.");
     return v;
@@ -397,6 +434,8 @@ async function patchClient(request, env, auth, clientId) {
   }
   if (!sets.length) throw new HttpError(400, "Aucune modification autorisée.");
   await env.DB.prepare(`update clients set ${sets.join(", ")} where id = ?`).bind(...values, clientId).run();
+  // Un entrepreneur solo n'a jamais de nom d'entreprise enregistré.
+  await env.DB.prepare("update clients set entreprise = '', fonction = '' where id = ? and profil = 'solo'").bind(clientId).run();
   const row = await env.DB.prepare(`select ${CLIENT_COLS} from clients where id = ?`).bind(clientId).first();
   return json(toClient(row));
 }
@@ -607,9 +646,11 @@ async function route(request, env) {
   if (path === "/api/focus" && method === "POST") return logFocus(request, env, auth);
   if (path === "/api/focus/today" && method === "GET") return focusCountToday(env, auth);
 
-  const h = { HttpError, json, readBody, str, requireAuth, requireCoach, nowIso, clientIp, throttleCheck, throttleFail };
+  const h = { HttpError, json, readBody, str, requireAuth, requireCoach, nowIso, clientIp, throttleCheck, throttleFail, clientAccess };
   const demandes = await handleDemandes({ request, env, auth, path, method, h });
   if (demandes) return demandes;
+  const dossiers = await handleDossiers({ request, env, auth, path, method, h });
+  if (dossiers) return dossiers;
 
   const parcours = await handleParcours({
     request,

@@ -13,6 +13,7 @@ Aucune faille grave connue. Trois séries de tests automatiques passent :
 | `tests/api-securite.mjs` | 55 | comptes, liens d'activation, séparation coach/client, coach A ≠ coach B, sessions, blocage après 8 échecs de connexion |
 | `tests/api-parcours.mjs` | 80 | les 5 règles de la consigne Parcours, parcours complet jusqu'à l'attestation, quiz sans fuite des bonnes réponses |
 | `tests/api-demandes.mjs` | 28 | formulaire « Demander un diagnostic » : champs vérifiés, piège à robots, 3 envois / 15 min par adresse IP, lecture et suivi réservés au cabinet |
+| `tests/api-dossiers.mjs` | 74 | console du cabinet : fiche Entreprise / Entrepreneur solo (jamais de nom d'entreprise pour un solo), plan d'action, séances, diagnostics, indicateurs ; chaque consultant ne voit que ses clients, un client ne voit que son dossier (diagnostics seulement s'ils sont partagés) et ne peut que faire avancer ses actions |
 | `tests/api-attaques.mjs --limites` | 50 | CSRF (autre site), injections SQL/HTML, données hostiles, gros envois, identifiants devinés, fuites, sessions, blocages |
 
 Lancer : `node tests/<fichier> <adresse>` (ajouter `CODE_COACH=...` quand le code d'inscription coach est exigé).

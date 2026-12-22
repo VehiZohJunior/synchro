@@ -22,6 +22,18 @@ export function useResponsiveStyles() {
         .synchro-row-actions { flex-wrap: wrap !important; }
         .synchro-toolbar { flex-direction: column !important; align-items: stretch !important; }
         .synchro-toolbar select { width: 100% !important; }
+        .synchro-grid-3 { grid-template-columns: 1fr !important; }
+        .synchro-grid-4 { grid-template-columns: 1fr 1fr !important; }
+        .synchro-hide-mobile { display: none !important; }
+        .synchro-niveau-ligne { grid-template-columns: 1fr 70px !important; }
+        .synchro-niveau-ligne > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+        .synchro-fiche { grid-template-columns: 1fr !important; }
+        .synchro-fiche dd { margin-bottom: 6px !important; }
+        .synchro-nav-titre { display: none; }
+      }
+      @media (min-width: 761px) and (max-width: 1100px) {
+        .synchro-grid-4 { grid-template-columns: 1fr 1fr !important; }
+        .synchro-grid-3 { grid-template-columns: 1fr 1fr !important; }
       }
       @media (max-width: 420px) {
         .synchro-header img { height: 90px !important; }

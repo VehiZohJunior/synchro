@@ -22,8 +22,8 @@ export const removeHabit = (id) => http("DELETE", `/api/habits/${id}`);
 /* ---------------- clients (côté coach) ---------------- */
 // Le coach est identifié par sa session : l'identifiant n'est plus envoyé.
 export const fetchClients = () => http("GET", "/api/clients");
-export const addClient = (_coachId, { nom, email, telephone, focus }) =>
-  http("POST", "/api/clients", { nom, email, telephone: telephone || "", focus: focus || "" });
+// fiche : { nom, email, telephone, focus, profil, entreprise, fonction, secteur, domaines, date_debut, demande_id }
+export const addClient = (_coachId, fiche) => http("POST", "/api/clients", fiche);
 export const updateClient = (id, patch) => http("PATCH", `/api/clients/${id}`, patch);
 // Renvoie { kind: "invite" | "reset", url, expires_in_days } : le lien à transmettre au client.
 export const inviteClient = (clientId) => http("POST", `/api/clients/${clientId}/invite`);

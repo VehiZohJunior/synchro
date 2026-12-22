@@ -1,6 +1,4 @@
-// Un artifact ne peut pas envoyer de vrais messages/appels tout seul.
-// En attendant l'intégration Twilio (itération suivante), on ouvre
-// l'app de messagerie du coach avec le message déjà rédigé.
+// Ouvre WhatsApp, les SMS ou le téléphone du consultant avec le message déjà rédigé (gratuit, aucun envoi automatique).
 function cleanPhone(phone) {
   return (phone || "").replace(/[^\d+]/g, "");
 }
@@ -16,8 +14,10 @@ export function telLink(phone) {
 }
 export function buildReminderMessage(client) {
   const firstName = client.nom.split(" ")[0];
+  const sujet = client.focus ? ` sur « ${client.focus} »` : "";
   if (client.statut === "attention") {
-    return `Bonjour ${firstName}, ça fait un moment qu'on ne s'est pas parlé ! On cale un point pour la suite de votre accompagnement sur "${client.focus}" ? Répondez-moi vos disponibilités.`;
+    return `Bonjour ${firstName}, cela fait un moment que nous n'avons pas fait le point. Pouvons-nous fixer un rendez-vous pour avancer${sujet} ? Dites-moi vos disponibilités.`;
   }
-  return `Bonjour ${firstName}, petit rappel : n'oubliez pas votre point d'étape sur "${client.focus}" avant notre prochaine séance. À bientôt !`;
+  const prochaine = client.prochaine_seance && client.prochaine_seance !== "Non planifiée" ? ` (${client.prochaine_seance})` : "";
+  return `Bonjour ${firstName}, petit rappel avant notre prochaine séance${prochaine} : pensez à avancer sur les actions de votre plan. À bientôt !`;
 }

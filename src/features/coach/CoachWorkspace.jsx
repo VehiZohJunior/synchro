@@ -12,20 +12,32 @@ import { CoachReminders } from "./CoachReminders";
 import { ClientDashboard } from "../client/ClientDashboard";
 import { CoachParcours } from "../parcours/CoachParcours";
 import { CoachDemandes } from "./CoachDemandes";
+import { CoachApercu } from "./CoachApercu";
 import { fetchDemandes } from "../../lib/demandesApi";
 
-const navItems = [
+const navCabinet = [
+  { key: "apercu", icon: "◫", label: "Tableau de bord" },
   { key: "demandes", icon: "✉", label: "Demandes" },
+  { key: "clients", icon: "◆", label: "Dossiers clients" },
+  { key: "reminders", icon: "☏", label: "Relances" },
+  { key: "parcours", icon: "◈", label: "Programme Leadership" },
+];
+const navPerso = [
   { key: "tasks", icon: "✓", label: "Mes tâches" },
   { key: "habits", icon: "◎", label: "Mes habitudes" },
   { key: "focus", icon: "◷", label: "Focus" },
-  { key: "clients", icon: "◆", label: "Clients" },
-  { key: "parcours", icon: "◈", label: "Parcours" },
-  { key: "reminders", icon: "☏", label: "Relances" },
 ];
 
 export function CoachWorkspace({ coachId }) {
-  const [tab, setTab] = useState("demandes");
+  const [tab, setTab] = useState("apercu");
+  // Ouverture directe d'un dossier (depuis le tableau de bord) ou création depuis une demande du site.
+  const [ouvrir, setOuvrir] = useState(null); // { n, id, onglet }
+  const [brouillon, setBrouillon] = useState(null);
+  const aller = (cle, clientId, onglet) => {
+    setPreviewClientId(null);
+    setOuvrir(clientId ? { n: Date.now(), id: clientId, onglet } : null);
+    setTab(cle);
+  };
   const [nouvelles, setNouvelles] = useState(0);
   const [roster, setRoster] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,10 +45,12 @@ export function CoachWorkspace({ coachId }) {
   const [pickerValue, setPickerValue] = useState("");
   const [dayStats, setDayStats] = useState({ taskScore: 0, habitScore: 0, focusScore: 0 });
 
-  useEffect(() => {
+  const compterDemandes = () =>
     fetchDemandes()
       .then((rows) => setNouvelles(rows.filter((d) => d.statut === "nouvelle").length))
       .catch(() => {});
+  useEffect(() => {
+    compterDemandes();
   }, []);
 
   useEffect(() => {
@@ -82,18 +96,23 @@ export function CoachWorkspace({ coachId }) {
         <button onClick={() => logout()} style={{ ...ghostIconBtn, textAlign: "left", fontSize: 11.5, marginBottom: 24, color: "rgba(246,244,239,0.62)" }}>
           ← Se déconnecter
         </button>
-        <div className="synchro-nav-row" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 20 }}>
-          {navItems.map((n) => (
+        <div className="synchro-nav-row" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
+          {navCabinet.map((n) => (
             <NavItem
               key={n.key}
               active={!previewClientId && tab === n.key}
-              onClick={() => {
-                setPreviewClientId(null);
-                setTab(n.key);
-              }}
+              onClick={() => aller(n.key)}
               icon={n.icon}
               label={n.key === "demandes" && nouvelles > 0 ? `${n.label} (${nouvelles})` : n.label}
             />
+          ))}
+        </div>
+        <div className="synchro-nav-titre" style={{ padding: "0 14px", fontSize: 10.5, color: "rgba(246,244,239,0.45)", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 6 }}>
+          Mon organisation
+        </div>
+        <div className="synchro-nav-row" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 20 }}>
+          {navPerso.map((n) => (
+            <NavItem key={n.key} active={!previewClientId && tab === n.key} onClick={() => aller(n.key)} icon={n.icon} label={n.label} />
           ))}
         </div>
 
@@ -109,7 +128,7 @@ export function CoachWorkspace({ coachId }) {
             <option value="">Choisir un client…</option>
             {roster.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.nom}
+                {c.profil === "entreprise" && c.entreprise ? `${c.entreprise} (${c.nom})` : c.nom}
               </option>
             ))}
           </select>
@@ -164,11 +183,25 @@ export function CoachWorkspace({ coachId }) {
           </div>
         ) : (
           <>
-            {tab === "demandes" && <CoachDemandes onCount={setNouvelles} />}
+            {tab === "apercu" && <CoachApercu roster={roster} onAller={aller} />}
+            {tab === "demandes" && (
+              <CoachDemandes
+                onCount={setNouvelles}
+                onCreerDossier={(d) => {
+                  setBrouillon(d);
+                  aller("clients");
+                }}
+              />
+            )}
             {tab === "tasks" && <CoachTasks coachId={coachId} />}
             {tab === "habits" && <CoachHabits coachId={coachId} />}
             {tab === "focus" && <CoachFocus coachId={coachId} />}
-            {tab === "clients" && <CoachClients coachId={coachId} roster={roster} setRoster={setRoster} loading={loading} />}
+            {tab === "clients" && (
+              <CoachClients key={ouvrir?.n || "liste"} ouvrir={ouvrir} roster={roster} setRoster={setRoster} loading={loading} brouillon={brouillon} onBrouillonTraite={() => {
+                  setBrouillon(null);
+                  compterDemandes();
+                }} />
+            )}
             {tab === "parcours" && <CoachParcours />}
             {tab === "reminders" && <CoachReminders roster={roster} />}
           </>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { TOKENS, inputStyle, secondaryBtn, ghostIconBtn } from "../../styles/tokens";
+import { TOKENS, inputStyle, primaryBtn, secondaryBtn, ghostIconBtn } from "../../styles/tokens";
 import { SectionHeader, EmptyState, ErrorNote } from "../../components/Shared";
 import { fetchDemandes, updateDemande, removeDemande } from "../../lib/demandesApi";
 import { DOMAINES, OFFRE_LEADERSHIP } from "../site/contenu";
@@ -18,7 +18,7 @@ function dateCourte(iso) {
 }
 const chiffres = (tel) => tel.replace(/[^\d]/g, "");
 
-function Demande({ d, onChange, onRemove }) {
+function Demande({ d, onChange, onRemove, onCreerDossier }) {
   const [note, setNote] = useState(d.note);
   const [erreur, setErreur] = useState("");
   const st = statutInfo(d.statut);
@@ -100,7 +100,14 @@ function Demande({ d, onChange, onRemove }) {
         style={{ ...inputStyle, width: "100%", marginTop: 12, resize: "vertical", fontSize: 13 }}
       />
       <ErrorNote text={erreur} />
-      <div style={{ textAlign: "right", marginTop: 6 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: 8, flexWrap: "wrap" }}>
+        {d.statut !== "accompagnee" ? (
+          <button onClick={() => onCreerDossier(d)} style={{ ...primaryBtn(TOKENS.sage), padding: "8px 14px", fontSize: 12.5 }}>
+            Créer le dossier client →
+          </button>
+        ) : (
+          <span style={{ fontSize: 12.5, color: TOKENS.sageText }}>Dossier client ouvert</span>
+        )}
         <button
           onClick={async () => {
             if (!window.confirm(`Supprimer définitivement la demande de ${d.nom} ? Cette action ne peut pas être annulée.`)) return;
@@ -121,7 +128,7 @@ function Demande({ d, onChange, onRemove }) {
 }
 
 // Console du cabinet : demandes de diagnostic reçues depuis le site public.
-export function CoachDemandes({ onCount }) {
+export function CoachDemandes({ onCount, onCreerDossier }) {
   const [demandes, setDemandes] = useState(null);
   const [filtre, setFiltre] = useState("actives");
   const [erreur, setErreur] = useState("");
@@ -165,7 +172,7 @@ export function CoachDemandes({ onCount }) {
       {demandes && visibles.length === 0 && <EmptyState text="Aucune demande ici pour le moment." />}
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {visibles.map((d) => (
-          <Demande
+          <Demande onCreerDossier={onCreerDossier}
             key={d.id}
             d={d}
             onChange={(nd) => setDemandes((all) => all.map((x) => (x.id === nd.id ? nd : x)))}
