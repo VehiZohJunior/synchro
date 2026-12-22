@@ -7,7 +7,7 @@
 // integration/modules/04-obligations-oubliees.md, integration/modules/05-depenses-mal-choisies.md,
 // integration/modules/06-dirigeant-fait-tout.md, integration/modules/07-pilotage-jour-le-jour.md,
 // integration/modules/08-pression-entourage.md, integration/modules/09-roles-flous.md,
-// integration/modules/10-tout-dans-les-tetes.md.
+// integration/modules/10-tout-dans-les-tetes.md, integration/modules/11-information-circule-mal.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -1055,6 +1055,110 @@ export const MODULES = [
     notes_profil: {
       solo: "Tout repose sur une seule mémoire : le module crée une mémoire de secours (contacts, fiches importantes, fiche « si je suis absent ») confiée à une personne de confiance.",
       entreprise: "Chaque fiche s'écrit avec la personne qui sait faire, pas à sa place. Les fiches deviennent le livret d'accueil des nouveaux, et chaque savoir-faire est connu d'au moins deux personnes.",
+    },
+  },
+  {
+    key: "information-circule-mal",
+    numero: 11,
+    famille: "L'organisation",
+    titre: "L'information qui circule mal",
+    domaine: "fonctionnement",
+    duree_semaines: 6,
+    conseil: "Un seul endroit par type d'information : un groupe pour les consignes, un cahier pour les commandes, un carnet pour les décisions. Ce qui compte est écrit, daté, et a un responsable. On n'ajoute pas d'outil : on range ceux qu'on a déjà.",
+    probleme:
+      "Les consignes sont données de vive voix et se perdent ou se déforment d'une personne à l'autre. Les messages s'éparpillent dans plusieurs groupes WhatsApp, des appels, des cahiers et des téléphones différents. Une commande prise par l'un n'arrive pas à celui qui la prépare, une promesse faite à un client est oubliée, un problème est découvert trop tard parce que personne n'a prévenu. Les décisions ne sont pas suivies, faute d'avoir noté qui devait faire quoi. Le dirigeant passe son temps à répéter les mêmes informations.",
+    buts: [
+      "Avoir un seul endroit pour chaque type d'information : consignes, commandes, problèmes, décisions.",
+      "Noter toutes les commandes au même endroit, et les confirmer par écrit au client.",
+      "Noter chaque décision avec un responsable et une date, et vérifier qu'elle est faite.",
+      "Avoir des règles simples : qui prévient qui, de quoi, et en combien de temps.",
+    ],
+    questions: [
+      { key: "q1", texte: "Les consignes importantes sont-elles données par écrit, et pas seulement de vive voix ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Arrive-t-il qu'une commande, un message de client ou une promesse se perde entre deux personnes ou deux téléphones ?", bonne: "non", profils: TOUS },
+      { key: "q3", texte: "Les informations de l'activité sont-elles éparpillées dans plusieurs groupes WhatsApp, cahiers et téléphones ?", bonne: "non", profils: TOUS },
+      { key: "q4", texte: "Les commandes des clients sont-elles notées à un seul endroit ?", bonne: "oui", profils: TOUS },
+      { key: "q5", texte: "Quand une décision est prise, note-t-on qui doit faire quoi et pour quand ?", bonne: "oui", profils: TOUS },
+      { key: "q6", texte: "Arrive-t-il de découvrir un problème trop tard parce que personne n'a prévenu ?", bonne: "non", profils: TOUS },
+      { key: "q7", texte: "Les clients reçoivent-ils une confirmation écrite de leur commande (prix, quantité, date) ?", bonne: "oui", profils: TOUS },
+      { key: "q8", texte: "Passez-vous beaucoup de temps à répéter les mêmes informations ?", bonne: "non", profils: TOUS },
+      { key: "q9", texte: "Les fournisseurs et partenaires savent-ils à qui s'adresser, et par quel moyen ?", bonne: "oui", profils: TOUS },
+      { key: "q10", texte: "Quand une personne finit son service ou part en congé, transmet-elle ce qui est en cours à celle qui prend le relais ?", bonne: "oui", profils: ["entreprise"] },
+      { key: "q11", texte: "Avez-vous un moment chaque jour pour trier vos messages et noter ce qui est à faire ?", bonne: "oui", profils: ["solo"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Voir clair", titre: "Noter pendant une semaine les informations perdues, arrivées en retard ou répétées", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Voir clair", titre: "Faire ensemble la carte des canaux utilisés (groupes WhatsApp, appels, cahiers, tableaux) et à quoi sert chacun", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a3", semaine: 2, etape: "Simplifier", titre: "Choisir un seul endroit par type d'information : consignes, commandes, problèmes, décisions", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Simplifier", titre: "Garder un seul groupe pour les consignes, sans discussions à côté, et fermer les groupes inutiles", responsable: "ensemble", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a4s", semaine: 2, etape: "Simplifier", titre: "Séparer les messages de l'activité et les messages personnels (deuxième numéro ou WhatsApp Business, gratuit)", responsable: "client", priorite: "moyenne", profils: ["solo"] },
+      { key: "a5", semaine: 3, etape: "Commandes", titre: "Noter toutes les commandes au même endroit : date, client, quoi, prix, date promise", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a6", semaine: 3, etape: "Commandes", titre: "Confirmer chaque commande par écrit au client : prix, quantité, date de livraison", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a7", semaine: 4, etape: "Décisions", titre: "Tenir le carnet des décisions (quoi, qui, pour quand) et vérifier à la date prévue", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a8", semaine: 4, etape: "Décisions", titre: "Instaurer la relève : à chaque fin de service ou départ en congé, noter ce qui est en cours et le dire à celui qui prend le relais", responsable: "ensemble", priorite: "haute", profils: ["entreprise"] },
+      { key: "a8s", semaine: 4, etape: "Décisions", titre: "Prendre chaque jour 15 minutes pour trier les messages et noter ce qui est à faire", responsable: "client", priorite: "moyenne", profils: ["solo"] },
+      { key: "a9", semaine: 5, etape: "Prévenir", titre: "Fixer ensemble la règle d'alerte : quel problème on signale, à qui, et en combien de temps", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a10", semaine: 5, etape: "Prévenir", titre: "Présenter les règles de communication à l'équipe et les afficher", responsable: "client", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a11", semaine: 6, etape: "Contrôle", titre: "Recompter pendant une semaine les informations perdues ou en retard, et comparer avec le départ", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a12", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Informations perdues ou arrivées trop tard, par semaine", unite: "fois", sens: "baisse", cible: null },
+      { key: "r2", nom: "Commandes confirmées par écrit au client", unite: "%", sens: "hausse", cible: 100 },
+      { key: "r3", nom: "Décisions faites à la date prévue", unite: "%", sens: "hausse", cible: 100 },
+    ],
+    fiches: [
+      {
+        key: "carte-canaux",
+        titre: "Carte des canaux",
+        consigne: "Une ligne par canal utilisé : groupe WhatsApp, cahier, appel, tableau. Puis écrivez vos règles et affichez-les.",
+        colonnes: ["Canal (groupe, cahier, appel…)", "À quoi il sert", "Qui l'utilise", "À garder, regrouper ou fermer"],
+        lignes: 8,
+        etapes: [
+          "Les consignes passent par écrit, jamais seulement à l'oral.",
+          "Une commande n'existe que si elle est dans le cahier des commandes.",
+          "Une décision est notée avec un nom et une date.",
+          "Un problème est signalé à ……… dans les ……… heures.",
+          "Pas de discussions personnelles dans le groupe des consignes.",
+        ],
+      },
+      {
+        key: "cahier-commandes",
+        titre: "Cahier des commandes",
+        consigne: "Toutes les commandes ici, et nulle part ailleurs. Cochez quand elle est confirmée par écrit, puis quand elle est livrée.",
+        colonnes: ["Date", "Client", "Ce qui est commandé", "Prix", "Acompte", "Date promise", "Confirmée par écrit", "Livrée"],
+        lignes: 18,
+      },
+      {
+        key: "carnet-decisions",
+        titre: "Carnet des décisions",
+        consigne: "Chaque décision avec un nom et une date. À la date prévue, on vérifie qu'elle est faite.",
+        colonnes: ["Date", "Décision", "Qui la fait", "Pour quand", "Faite le"],
+        lignes: 16,
+      },
+      {
+        key: "messages-clients",
+        titre: "Messages aux clients",
+        consigne: "Remplacez les pointillés, adaptez les mots à votre façon de parler, puis envoyez par WhatsApp ou SMS.",
+        messages: [
+          {
+            titre: "1. Confirmer une commande",
+            texte: "Bonjour ………, merci pour votre commande. Je vous confirme : ……… (quantité et article), pour ……… FCFA, livraison le ……… à ………. Acompte reçu : ……… FCFA. Si quelque chose ne va pas, dites-le-moi avant le ………. Merci !",
+          },
+          {
+            titre: "2. Rappeler une livraison ou un rendez-vous",
+            texte: "Bonjour ………, petit rappel : votre livraison (ou rendez-vous) est prévue le ……… à ………. Merci de me confirmer que c'est toujours bon pour vous.",
+          },
+          {
+            titre: "3. Prévenir d'un retard",
+            texte: "Bonjour ………, je préfère vous prévenir tout de suite : votre commande aura du retard, à cause de ………. Nouvelle date : le ………. Désolé pour ce contretemps. Si cette date ne vous convient pas, dites-le-moi et nous trouverons une solution.",
+          },
+        ],
+      },
+    ],
+    notes_profil: {
+      solo: "L'information circule entre vous, vos clients, vos fournisseurs et vos aides : le module range les commandes et les promesses à un seul endroit, sépare l'activité du personnel, et installe un court tri quotidien des messages.",
+      entreprise: "Un seul groupe pour les consignes, la relève à chaque fin de service, et des règles affichées : vous n'avez plus à tout répéter.",
     },
   },
 ];
