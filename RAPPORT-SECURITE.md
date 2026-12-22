@@ -40,3 +40,13 @@ Lancer : `node tests/<fichier> <adresse>` (ajouter `CODE_COACH=...` quand le cod
 - La page publique `/verifier/CODE` montre le nom, le parcours et la date : c'est son rôle (code de 10 caractères aléatoires).
 - Pas de pare-feu applicatif payant : limites de débit faites dans le Worker.
 - Mot de passe coach oublié : réinitialisation manuelle par l'administrateur (pas de service d'email gratuit retenu).
+
+## Sauvegardes de la base (2026-12-22)
+
+- **Cloudflare Time Travel** : toujours actif, sans frais ; la base peut être remise à n'importe quelle minute des 7 derniers jours (offre gratuite).
+- **Copie quotidienne sur le PC du fondateur** : tâche Windows « SYNCHRO - sauvegarde base », chaque jour à 20 h (ou au démarrage suivant si le PC était éteint), script `outils/sauvegarde-base.ps1`.
+  - Destination : `Desktop\DOSSIER CODAGE\SYNCHRO-SECRET\sauvegardes-base` (hors Git, données personnelles).
+  - 30 copies automatiques gardées ; les copies d'avant migration (`synchro-avant-*.sql`) ne sont jamais effacées.
+  - Journal : `journal-sauvegardes.txt` (OK / ECHEC) et `derniere-execution.txt`.
+  - Clé d'accès Cloudflare (D1 Modifier) lue dans `SYNCHRO-SECRET\cle-sauvegarde.txt`, jamais dans Git.
+- Restaurer une copie : `npx wrangler d1 execute synchro --remote --file=<copie>.sql`, uniquement après accord du fondateur et sauvegarde de l'état actuel.
