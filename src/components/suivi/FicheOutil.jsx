@@ -130,7 +130,7 @@ export function FicheOutil({ mod, fiche, nom }) {
           ))}
 
         {fiche.etapes && (
-          <ol style={{ margin: 0, paddingLeft: 20, fontSize: 13.5, lineHeight: 2.1 }}>
+          <ol style={{ margin: fiche.grille ? "16px 0 0" : 0, paddingLeft: 20, fontSize: 13.5, lineHeight: 2.1 }}>
             {fiche.etapes.map((e) => (
               <li key={e}>{e}</li>
             ))}

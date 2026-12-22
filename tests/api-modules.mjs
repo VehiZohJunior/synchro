@@ -176,7 +176,36 @@ check("module 2 : le client ne peut pas créer de repère", r.status === 403);
 r = await B.call("GET", `/api/clients/${cid}/modules`);
 check("module 2 : invisible pour un autre consultant", r.status === 404);
 
-console.log("\n8. Nettoyage");
+console.log("\n8. Module 3 « Les prix mal calculés »");
+const MOD3 = "prix-mal-calcules";
+r = await A.call("POST", `/api/clients/${cid}/modules`, { module: MOD3, lance_le: "2027-01-11" });
+check("module 3 lancé pour une entreprise : 14 actions", r.status === 201 && r.data.actions_creees === 14, JSON.stringify(r.data));
+const mid3 = r.data.id;
+r = await A.call("POST", `/api/clients/${soloId}/modules`, { module: MOD3, lance_le: "2027-01-11" });
+check("module 3 pour un solo : 13 actions (sans « informer l'équipe »)", r.status === 201 && r.data.actions_creees === 13);
+const mid3Solo = r.data.id;
+actions = (await A.call("GET", `/api/clients/${cid}/actions`)).data.filter((a) => a.module === MOD3);
+check("actions du module 3 en Gestion, semaine 5 au 2027-02-14", actions.length === 14 && actions.every((a) => a.domaine === "gestion") && actions.find((a) => a.titre.startsWith("Annoncer les nouveaux prix"))?.echeance === "2027-02-14");
+check("trois modules en parallèle pour le même client", (await A.call("GET", `/api/clients/${cid}/modules`)).data.length === 3);
+const bon3 = { q1: "oui", q2: "oui", q3: "oui", q4: "oui", q5: "oui", q6: "non", q7: "oui", q8: "non", q9: "oui", q10: "non" };
+r = await A.call("POST", `/api/modules-client/${mid3}/questionnaire`, { reponses: { ...bon3, q10: undefined } });
+check("module 3, entreprise : la question 10 est obligatoire", r.status === 400);
+r = await A.call("POST", `/api/modules-client/${mid3}/questionnaire`, { reponses: { ...bon3, q1: "non", q2: "non", q6: "oui", q7: "parfois", q8: "parfois" } });
+check("module 3 : 12 points sur 20 (60 %) → note 4", r.status === 201 && r.data.score.points === 12 && r.data.evaluations.gestion.note === 4 && r.data.titre === "Les prix mal calculés — diagnostic de départ", JSON.stringify(r.data?.score));
+r = await A.call("POST", `/api/modules-client/${mid3Solo}/questionnaire`, { reponses: { ...bon3, q10: undefined, q2: "non", q3: "non", q4: "non", q5: "non", q7: "non", q9: "non" } });
+check("module 3, solo : 9 questions, 6 sur 18 (33 %) → note 2", r.status === 201 && r.data.score.max === 18 && r.data.score.points === 6 && r.data.evaluations.gestion.note === 2, JSON.stringify(r.data?.score));
+r = await A.call("POST", `/api/modules-client/${mid3}/reperes`, { repere: "r1", valeur_depart: 12 });
+check("marge moyenne : sans but fixé → refusé", r.status === 400);
+r = await A.call("POST", `/api/modules-client/${mid3}/reperes`, { repere: "r1", valeur_depart: 12, valeur_cible: 30 });
+check("marge moyenne : but fixé avec le client", r.status === 201 && r.data.valeur_cible === 30 && r.data.unite === "%");
+r = await A.call("POST", `/api/modules-client/${mid3}/reperes`, { repere: "r2", valeur_depart: 3 });
+check("produits vendus à perte : cible 0, doit baisser", r.status === 201 && r.data.valeur_cible === 0 && r.data.sens === "baisse");
+r = await A.call("POST", `/api/modules-client/${mid3}/reperes`, { repere: "r3", valeur_depart: 80 });
+check("chiffre d'affaires / minimum : cible 100 %", r.status === 201 && r.data.valeur_cible === 100);
+r = await CA.call("POST", `/api/modules-client/${mid3}/questionnaire`, { reponses: bon3 });
+check("module 3 : le client ne peut pas remplir le questionnaire", r.status === 403);
+
+console.log("\n9. Nettoyage");
 for (const [id, nom] of [[cid, "Client mod-ent"], [soloId, "Client mod-solo"]]) {
   r = await A.call("DELETE", `/api/dev/clients/${id}`, { confirmation: nom });
   check(`dossier de test supprimé (${nom})`, r.status === 200, JSON.stringify(r.data));

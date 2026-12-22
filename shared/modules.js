@@ -3,7 +3,7 @@
 // Chaque module = un diagnostic (questions Oui / Parfois / Non), un plan d'action daté
 // à partir du lancement, des repères chiffrés et des fiches outils remises au client.
 // Contenu validé par le fondateur (2026-12-22) : integration/modules/01-caisse-melangee.md,
-// integration/modules/02-tresorerie-aveugle.md.
+// integration/modules/02-tresorerie-aveugle.md, integration/modules/03-prix-mal-calcules.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -207,6 +207,138 @@ export const MODULES = [
     notes_profil: {
       solo: "Si votre activité n'a pas de stock, l'action de la semaine 5 porte sur le matériel ou les achats qui ne servent pas.",
       entreprise: "Le plan de trésorerie peut être tenu par la personne chargée des finances, mais c'est vous qui le relisez chaque semaine.",
+    },
+  },
+  {
+    key: "prix-mal-calcules",
+    numero: 3,
+    famille: "L'argent",
+    titre: "Les prix mal calculés",
+    domaine: "gestion",
+    duree_semaines: 6,
+    conseil: "Plus facile après le module 1 : la rémunération du dirigeant y est fixée, et elle fait partie des coûts.",
+    probleme:
+      "On fixe ses prix en copiant le voisin ou « au feeling ». On oublie une partie des coûts : son propre temps, le transport, l'emballage, les pertes, les frais Mobile Money, le loyer. Résultat : on vend beaucoup mais il ne reste presque rien, certains produits font perdre de l'argent sans qu'on le sache, et les remises sont accordées sans compter.",
+    buts: [
+      "Connaître le coût de revient complet de vos principaux produits ou services.",
+      "Savoir lesquels rapportent et lesquels font perdre de l'argent.",
+      "Connaître le chiffre d'affaires minimum à faire chaque mois pour ne pas perdre d'argent.",
+      "Avoir une méthode écrite pour fixer et revoir vos prix, et des règles pour les remises.",
+    ],
+    questions: [
+      { key: "q1", texte: "Connaissez-vous le coût de revient exact de vos principaux produits ou services ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Dans ce coût, comptez-vous votre propre temps de travail ?", bonne: "oui", profils: TOUS },
+      { key: "q3", texte: "Comptez-vous les frais cachés : transport, emballage, pertes, casse, frais Mobile Money ?", bonne: "oui", profils: TOUS },
+      { key: "q4", texte: "Vos prix couvrent-ils aussi vos charges fixes du mois (loyer, électricité, salaires) ?", bonne: "oui", profils: TOUS },
+      { key: "q5", texte: "Savez-vous quels produits ou services vous rapportent le plus, et lesquels vous font perdre de l'argent ?", bonne: "oui", profils: TOUS },
+      { key: "q6", texte: "Fixez-vous vos prix surtout en copiant ceux des concurrents ?", bonne: "non", profils: TOUS },
+      { key: "q7", texte: "Connaissez-vous le chiffre d'affaires minimum à faire chaque mois pour ne pas perdre d'argent ?", bonne: "oui", profils: TOUS },
+      { key: "q8", texte: "Accordez-vous des remises sans savoir ce qu'elles vous coûtent ?", bonne: "non", profils: TOUS },
+      { key: "q9", texte: "Avez-vous revu vos prix depuis la dernière hausse de vos coûts (fournisseurs, transport, loyer) ?", bonne: "oui", profils: TOUS },
+      { key: "q10", texte: "Vos vendeurs peuvent-ils baisser les prix sans votre accord ?", bonne: "non", profils: ["entreprise"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Voir clair", titre: "Lister vos 5 produits ou services les plus vendus", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Voir clair", titre: "Noter, pour chacun, son prix de vente actuel et la façon dont il a été fixé", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a3", semaine: 2, etape: "Compter", titre: "Calculer ensemble le coût direct de chaque produit : achats, matières, transport, emballage, pertes, frais de paiement", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Compter", titre: "Faire la liste de vos charges fixes du mois : loyer, électricité, téléphone, salaires, votre rémunération", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a5", semaine: 2, etape: "Compter", titre: "Estimer le temps passé sur chaque produit ou service", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a6", semaine: 3, etape: "Comprendre", titre: "Calculer ensemble la marge de chaque produit et repérer ceux qui font perdre de l'argent", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a7", semaine: 3, etape: "Comprendre", titre: "Calculer ensemble votre chiffre d'affaires minimum du mois (seuil de rentabilité)", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a8", semaine: 4, etape: "Décider", titre: "Comparer vos prix avec ceux du marché et avec ce que vos clients sont prêts à payer", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a9", semaine: 4, etape: "Décider", titre: "Décider pour chaque produit : garder le prix, l'augmenter, réduire son coût ou arrêter de le vendre", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a10", semaine: 5, etape: "Appliquer", titre: "Annoncer les nouveaux prix à vos clients, avec une explication simple", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a11", semaine: 5, etape: "Appliquer", titre: "Écrire vos règles de remise : à qui, combien au maximum, à quelle condition", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a12", semaine: 5, etape: "Appliquer", titre: "Informer l'équipe des nouveaux prix et des règles de remise", responsable: "client", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a13", semaine: 6, etape: "Contrôle", titre: "Comparer la marge du mois avec celle du départ", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a14", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Marge moyenne sur vos produits principaux", unite: "%", sens: "hausse", cible: null },
+      { key: "r2", nom: "Produits ou services vendus à perte", unite: "", sens: "baisse", cible: 0 },
+      { key: "r3", nom: "Chiffre d'affaires du mois, comparé au minimum nécessaire", unite: "%", sens: "hausse", cible: 100 },
+    ],
+    fiches: [
+      {
+        key: "cout-revient",
+        titre: "Calcul du coût de revient",
+        consigne: "Une colonne par produit ou service. Valeur d'une heure = rémunération mensuelle visée ÷ heures travaillées dans le mois.",
+        grille: {
+          colonnes: ["Produit 1", "Produit 2", "Produit 3"],
+          lignes: [
+            { libelle: "Coûts directs", section: true },
+            { libelle: "Achats ou matières" },
+            { libelle: "Transport" },
+            { libelle: "Emballage" },
+            { libelle: "Pertes et casse" },
+            { libelle: "Frais de paiement (Mobile Money)" },
+            { libelle: "Temps de travail (heures × valeur d'une heure)" },
+            { libelle: "Coût direct", fort: true },
+            { libelle: "Part des charges fixes" },
+            { libelle: "Coût de revient complet", fort: true },
+            { libelle: "Résultat", section: true },
+            { libelle: "Prix de vente actuel" },
+            { libelle: "Marge (prix − coût complet)", fort: true },
+            { libelle: "Marge en % du prix", fort: true },
+          ],
+        },
+      },
+      {
+        key: "charges-seuil",
+        titre: "Mes charges fixes et mon chiffre d'affaires minimum",
+        consigne: "Les charges fixes sont celles que vous payez même si vous ne vendez rien.",
+        grille: {
+          colonnes: ["Montant du mois"],
+          lignes: [
+            { libelle: "Loyer" },
+            { libelle: "Électricité et eau" },
+            { libelle: "Téléphone et internet" },
+            { libelle: "Salaires" },
+            { libelle: "Ma rémunération" },
+            { libelle: "Autres charges fixes" },
+            { libelle: "Total des charges fixes", fort: true },
+          ],
+        },
+        etapes: [
+          "Sur 100 FCFA vendus, il me reste en moyenne ……… FCFA après les coûts directs.",
+          "Chiffre d'affaires minimum du mois = total des charges fixes ÷ (ce reste ÷ 100) = ……… FCFA.",
+          "En dessous de ce montant, le mois fait perdre de l'argent ; au-dessus, il en fait gagner.",
+        ],
+      },
+      {
+        key: "decision-produits",
+        titre: "Décision produit par produit",
+        consigne: "Décision : garder le prix, l'augmenter, réduire le coût, ou arrêter de vendre le produit.",
+        colonnes: ["Produit", "Prix actuel", "Coût complet", "Marge", "Décision", "Nouveau prix", "Date d'application"],
+        lignes: 10,
+      },
+      {
+        key: "regles-remise",
+        titre: "Mes règles de remise",
+        consigne: "À écrire avec votre consultant.",
+        etapes: [
+          "J'accorde une remise seulement à : ………………………………",
+          "Remise maximum : ……… %",
+          "À condition de : ……… (quantité, paiement comptant, client fidèle)",
+          "Personne(s) autorisée(s) à accorder une remise : ………………………………",
+          "Jamais de remise qui fait vendre en dessous du coût de revient complet.",
+        ],
+      },
+      {
+        key: "annonce-prix",
+        titre: "Message d'annonce des nouveaux prix",
+        consigne: "À envoyer par WhatsApp ou SMS quelques jours avant la date d'application.",
+        messages: [
+          {
+            titre: "Annonce des nouveaux prix",
+            texte: "Bonjour ………, merci pour votre confiance. À partir du ………, le prix de ……… passera à ……… FCFA, en raison de ……… (hausse de nos coûts / amélioration de la qualité). Nous restons à votre service et à votre écoute.",
+          },
+        ],
+      },
+    ],
+    notes_profil: {
+      solo: "Pour un service, votre temps de travail est souvent le premier coût : il doit toujours être compté.",
+      entreprise: "Le calcul peut être préparé par le comptable ou la personne chargée des finances, mais les décisions de prix restent les vôtres.",
     },
   },
 ];

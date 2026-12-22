@@ -95,7 +95,7 @@ function Repere({ rep, ind, onCommencer, onOuvrirResultats }) {
   const cibleAFixer = rep.cible === null;
   const commencer = async () => {
     if (valeur.trim() === "") return setErreur("Indiquez la valeur mesurée en semaine 1.");
-    if (cibleAFixer && cible.trim() === "") return setErreur("Indiquez le montant visé, fixé avec le client.");
+    if (cibleAFixer && cible.trim() === "") return setErreur("Indiquez le but visé, fixé avec le client.");
     setErreur("");
     try {
       await onCommencer(rep, valeur, cibleAFixer ? cible : undefined);
@@ -125,11 +125,11 @@ function Repere({ rep, ind, onCommencer, onOuvrirResultats }) {
     <div style={{ padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
       <div style={{ fontSize: 13.5, color: TOKENS.paper, fontWeight: 600 }}>{rep.nom}</div>
       <div style={{ fontSize: 12, color: MUTED, margin: "4px 0 8px" }}>
-        {cibleAFixer ? "Montant visé à fixer avec le client" : `Cible : ${fmtNombre(rep.cible, rep.unite)}`} · {rep.sens === "baisse" ? "doit baisser" : "doit monter"}
+        {cibleAFixer ? "But à fixer avec le client" : `Cible : ${fmtNombre(rep.cible, rep.unite)}`} · {rep.sens === "baisse" ? "doit baisser" : "doit monter"}
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <input value={valeur} onChange={(e) => setValeur(e.target.value)} inputMode="decimal" placeholder={`Valeur de départ (${rep.unite})`} aria-label={`Valeur de départ : ${rep.nom}`} style={{ ...champ, width: 220 }} />
-        {cibleAFixer && <input value={cible} onChange={(e) => setCible(e.target.value)} inputMode="decimal" placeholder={`Montant visé (${rep.unite})`} aria-label={`Montant visé : ${rep.nom}`} style={{ ...champ, width: 200 }} />}
+        <input value={valeur} onChange={(e) => setValeur(e.target.value)} inputMode="decimal" placeholder={`Valeur de départ${rep.unite ? ` (${rep.unite})` : ""}`} aria-label={`Valeur de départ : ${rep.nom}`} style={{ ...champ, width: 220 }} />
+        {cibleAFixer && <input value={cible} onChange={(e) => setCible(e.target.value)} inputMode="decimal" placeholder={`But visé${rep.unite ? ` (${rep.unite})` : ""}`} aria-label={`But visé : ${rep.nom}`} style={{ ...champ, width: 200 }} />}
         <button onClick={commencer} style={{ ...secondaryBtn, fontSize: 12.5 }}>
           Commencer le suivi
         </button>
