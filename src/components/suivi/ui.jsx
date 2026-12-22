@@ -154,3 +154,22 @@ export function Erreur({ texte }) {
     </div>
   );
 }
+
+// Lecture « domaine par domaine » d'une série de diagnostics : un questionnaire de module ne note
+// qu'un seul domaine, donc on prend pour chaque domaine sa première note (avant) et sa dernière (aujourd'hui).
+export function vueParDomaine(diagnostics) {
+  const tries = [...diagnostics].sort((a, b) => a.date.localeCompare(b.date) || a.created_at.localeCompare(b.created_at));
+  const parDomaine = {};
+  for (const d of tries)
+    for (const [k, e] of Object.entries(d.evaluations || {})) {
+      if (!parDomaine[k]) parDomaine[k] = { key: k, note: null, avant: null, notes: 0 };
+      if (Number.isInteger(e?.note)) {
+        const x = parDomaine[k];
+        if (x.notes === 0) x.avant = e.note;
+        x.note = e.note;
+        x.notes += 1;
+      }
+    }
+  const domaines = Object.values(parDomaine).map((x) => ({ key: x.key, note: x.note, avant: x.notes > 1 ? x.avant : null }));
+  return { tries, domaines, debut: tries[0], fin: tries[tries.length - 1], comparer: domaines.some((x) => x.avant !== null) };
+}

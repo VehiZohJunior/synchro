@@ -6,6 +6,7 @@ import { handleParcours } from "./parcours.js";
 import { handleDemandes, DOMAINES } from "./demandes.js";
 import { handleDossiers } from "./dossiers.js";
 import { handleDev } from "./dev.js";
+import { handleModules } from "./modules.js";
 
 const COOKIE = "synchro_session";
 const SESSION_DAYS = 30;
@@ -665,6 +666,8 @@ async function route(request, env) {
   if (demandes) return demandes;
   const dossiers = await handleDossiers({ request, env, auth, path, method, h });
   if (dossiers) return dossiers;
+  const modules = await handleModules({ request, env, auth, path, method, h });
+  if (modules) return modules;
   const dev = await handleDev({ request, env, auth, path, method, h: { ...h, emailTaken, validEmail, toClient, CLIENT_COLS } });
   if (dev) return dev;
 

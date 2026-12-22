@@ -1,0 +1,156 @@
+// Tests des modules d'accompagnement (module 1 « La caisse mélangée ») :
+// lancement, actions datées, questionnaire noté, repères, droits d'accès, retrait.
+// Usage : node tests/api-modules.mjs <urlDeBase>   (CODE_COACH=... si le code d'inscription est exigé)
+const BASE = process.argv[2] || "http://127.0.0.1:8787";
+const run = Date.now().toString(36);
+const pw = "motdepasse-test-123";
+let ok = 0, ko = 0;
+const check = (n, c, extra = "") => { if (c) { ok++; console.log("  ✓", n); } else { ko++; console.log("  ✗ ÉCHEC :", n, extra); } };
+
+class S {
+  cookie = "";
+  async call(method, path, body) {
+    const res = await fetch(BASE + path, {
+      method,
+      headers: { ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...(this.cookie ? { Cookie: this.cookie } : {}) },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const set = res.headers.get("set-cookie");
+    if (set) this.cookie = set.split(";")[0];
+    let data = null; try { data = await res.json(); } catch {}
+    return { status: res.status, data };
+  }
+}
+const A = new S(), B = new S(), CA = new S(), anon = new S();
+const signup = (s, l) => s.call("POST", "/api/auth/signup-coach", { code: process.env.CODE_COACH, email: `${l}-${run}@test.invalid`, password: pw, nom: `Consultant ${l}` });
+async function clientFor(coach, sess, l, extra) {
+  const r = await coach.call("POST", "/api/clients", { nom: `Client ${l}`, email: `${l}-${run}@test.invalid`, ...extra });
+  if (sess) {
+    const inv = await coach.call("POST", `/api/clients/${r.data.id}/invite`);
+    await sess.call("POST", "/api/auth/activate", { token: new URL(inv.data.url).searchParams.get("token"), password: pw, consent: true });
+  }
+  return r.data.id;
+}
+const MOD = "caisse-melangee";
+const toutBon = { q1: "oui", q2: "non", q3: "oui", q4: "oui", q5: "oui", q6: "oui", q7: "oui", q8: "non", q9: "oui" };
+
+console.log("\n1. Lancer le module");
+await signup(A, "mod-a"); await signup(B, "mod-b");
+const cid = await clientFor(A, CA, "mod-ent", { profil: "entreprise", entreprise: "Quincaillerie Test" });
+const soloId = await clientFor(A, null, "mod-solo", { profil: "solo" });
+await A.call("POST", `/api/clients/${cid}/actions`, { titre: "Action hors module", domaine: "gestion" });
+let r = await A.call("POST", `/api/clients/${cid}/modules`, { module: MOD, lance_le: "2026-12-28" });
+check("module lancé pour une entreprise : 12 actions", r.status === 201 && r.data.actions_creees === 12 && r.data.statut === "en_cours", JSON.stringify(r.data));
+const mid = r.data.id;
+r = await A.call("POST", `/api/clients/${soloId}/modules`, { module: MOD, lance_le: "2026-12-28" });
+check("module lancé pour un solo : 11 actions (sans « qui peut sortir l'argent »)", r.status === 201 && r.data.actions_creees === 11);
+const midSolo = r.data.id;
+r = await A.call("POST", `/api/clients/${cid}/modules`, { module: MOD });
+check("relancer le même module → refusé", r.status === 409);
+r = await A.call("POST", `/api/clients/${cid}/modules`, { module: "inexistant" });
+check("module inconnu → refusé", r.status === 400);
+r = await A.call("POST", `/api/clients/${soloId}/modules`, { module: MOD, lance_le: "28/12/2026" });
+check("date de lancement invalide → refusée", r.status === 400 || r.status === 409);
+
+console.log("\n2. Actions datées dans le plan");
+let actions = (await A.call("GET", `/api/clients/${cid}/actions`)).data;
+const modActions = actions.filter((a) => a.module === MOD);
+check("12 actions du module + l'action hors module", modActions.length === 12 && actions.length === 13);
+const a1 = modActions.find((a) => a.titre.startsWith("Noter pendant 7 jours"));
+const a11 = modActions.find((a) => a.titre.startsWith("Faire le premier bilan"));
+check("semaine 1 → échéance au 7e jour (2027-01-03)", a1?.echeance === "2027-01-03", a1?.echeance);
+check("semaine 6 → échéance au 42e jour (2027-02-07)", a11?.echeance === "2027-02-07", a11?.echeance);
+check("domaine Comptabilité, priorité et responsable repris", a1?.domaine === "comptabilite" && a1?.priorite === "haute" && a1?.responsable === "client");
+const soloActions = (await A.call("GET", `/api/clients/${soloId}/actions`)).data;
+check("solo : pas d'action « désigner qui peut sortir de l'argent »", !soloActions.some((a) => a.titre.startsWith("Désigner qui peut")));
+
+console.log("\n3. Questionnaire noté");
+r = await A.call("POST", `/api/modules-client/${mid}/questionnaire`, { reponses: { q1: "oui" } });
+check("questionnaire incomplet → refusé", r.status === 400);
+r = await A.call("POST", `/api/modules-client/${mid}/questionnaire`, { reponses: { ...toutBon, q1: "peut-être" } });
+check("réponse inconnue → refusée", r.status === 400);
+r = await A.call("POST", `/api/modules-client/${mid}/questionnaire`, { reponses: { ...toutBon, q9: undefined } });
+check("entreprise : la question 9 est obligatoire", r.status === 400);
+// Départ : q1 non, q2 oui, q3 non, q4 parfois, q5 parfois, q6 non, q7 non, q8 parfois, q9 non → 3 points sur 18 = 17 % → note 1
+const depart = { q1: "non", q2: "oui", q3: "non", q4: "parfois", q5: "parfois", q6: "non", q7: "non", q8: "parfois", q9: "non" };
+r = await A.call("POST", `/api/modules-client/${mid}/questionnaire`, { reponses: depart, date: "2026-12-28" });
+check("départ : 3 points sur 18 (17 %) → note 1", r.status === 201 && r.data.score.points === 3 && r.data.score.max === 18 && r.data.evaluations.comptabilite.note === 1, JSON.stringify(r.data?.score));
+check("titre « diagnostic de départ », non partagé par défaut", r.data.titre === "La caisse mélangée — diagnostic de départ" && r.data.partage === false);
+const diagDepart = r.data.id;
+r = await A.call("POST", `/api/modules-client/${mid}/questionnaire`, { reponses: { ...toutBon, q6: "parfois" }, date: "2027-02-08", partage: true });
+check("fin : 17 points sur 18 (94 %) → note 5, « point de contrôle »", r.status === 201 && r.data.score.points === 17 && r.data.evaluations.comptabilite.note === 5 && r.data.titre.endsWith("point de contrôle"));
+r = await A.call("POST", `/api/modules-client/${midSolo}/questionnaire`, { reponses: { q1: "oui", q2: "non", q3: "oui", q4: "oui", q5: "non", q6: "non", q7: "non", q8: "non" } });
+check("solo : 8 questions, 10 points sur 16 (63 %) → note 4", r.status === 201 && r.data.score.max === 16 && r.data.score.points === 10 && r.data.evaluations.comptabilite.note === 4, JSON.stringify(r.data?.score));
+let diags = (await A.call("GET", `/api/clients/${cid}/diagnostics`)).data;
+check("le consultant relit les réponses enregistrées", diags.find((d) => d.id === diagDepart)?.reponses?.q4 === "parfois");
+diags = (await CA.call("GET", `/api/clients/${cid}/diagnostics`)).data;
+check("le client ne voit que le questionnaire partagé", diags.length === 1 && diags[0].evaluations.comptabilite.note === 5);
+
+console.log("\n4. Repères chiffrés");
+r = await A.call("POST", `/api/modules-client/${mid}/reperes`, { repere: "r9", valeur_depart: 1 });
+check("repère inconnu → refusé", r.status === 400);
+r = await A.call("POST", `/api/modules-client/${mid}/reperes`, { repere: "r1", valeur_depart: "abc" });
+check("valeur de départ invalide → refusée", r.status === 400);
+r = await A.call("POST", `/api/modules-client/${mid}/reperes`, { repere: "r1", valeur_depart: "85000" });
+check("suivi commencé : nom, unité, sens et cible du catalogue", r.status === 201 && r.data.valeur_depart === 85000 && r.data.valeur_cible === 0 && r.data.sens === "baisse" && r.data.unite === "FCFA", JSON.stringify(r.data));
+const indId = r.data.id;
+r = await A.call("POST", `/api/modules-client/${mid}/reperes`, { repere: "r1", valeur_depart: 1 });
+check("même repère deux fois → refusé", r.status === 409);
+r = await A.call("POST", `/api/indicateurs/${indId}/mesures`, { date: "2027-01-31", valeur: 20000 });
+check("mesure ajoutée au repère", r.status === 201);
+const res = (await A.call("GET", "/api/console/resultats")).data.find((c) => c.client_id === cid);
+check("résultats clients : repère à 76 % du chemin", res?.indicateurs?.[0]?.progression === 76, JSON.stringify(res?.indicateurs));
+check("résultats clients : diagnostic 1 → 5", res?.diagnostic?.moyenne_depart === 1 && res?.diagnostic?.moyenne_actuelle === 5, JSON.stringify(res?.diagnostic));
+
+console.log("\n5. Droits d'accès");
+r = await CA.call("GET", `/api/clients/${cid}/modules`);
+check("le client voit ses modules (pour ses fiches outils)", r.status === 200 && r.data.length === 1 && r.data[0].module === MOD);
+r = await CA.call("POST", `/api/clients/${cid}/modules`, { module: MOD });
+check("le client ne peut pas lancer un module", r.status === 403);
+r = await CA.call("POST", `/api/modules-client/${mid}/questionnaire`, { reponses: toutBon, partage: true });
+check("le client ne peut pas remplir le questionnaire", r.status === 403);
+r = await CA.call("POST", `/api/modules-client/${mid}/reperes`, { repere: "r2", valeur_depart: 0 });
+check("le client ne peut pas créer de repère", r.status === 403);
+r = await CA.call("PATCH", `/api/modules-client/${mid}`, { statut: "termine" });
+check("le client ne peut pas clore le module", r.status === 403);
+r = await CA.call("DELETE", `/api/modules-client/${mid}`);
+check("le client ne peut pas retirer le module", r.status === 403);
+r = await CA.call("GET", `/api/clients/${soloId}/modules`);
+check("le client ne voit pas les modules d'un autre client", r.status === 403 || r.status === 404);
+r = await CA.call("PATCH", `/api/actions/${a1.id}`, { statut: "fait" });
+check("le client fait avancer une action du module", r.status === 200 && r.data.statut === "fait");
+r = await CA.call("PATCH", `/api/actions/${a1.id}`, { titre: "Changé" });
+check("le client ne peut pas réécrire une action du module", r.status === 403);
+r = await B.call("GET", `/api/clients/${cid}/modules`);
+check("un autre consultant : modules introuvables", r.status === 404);
+r = await B.call("POST", `/api/modules-client/${mid}/questionnaire`, { reponses: toutBon });
+check("un autre consultant : questionnaire introuvable", r.status === 404);
+r = await B.call("DELETE", `/api/modules-client/${mid}`);
+check("un autre consultant : impossible de retirer", r.status === 404);
+r = await anon.call("GET", `/api/clients/${cid}/modules`);
+check("visiteur non connecté → refusé", r.status === 401);
+r = await anon.call("POST", `/api/modules-client/${mid}/reperes`, { repere: "r2", valeur_depart: 0 });
+check("visiteur non connecté : création refusée", r.status === 401);
+
+console.log("\n6. Clore puis retirer");
+r = await A.call("PATCH", `/api/modules-client/${mid}`, { statut: "fini" });
+check("statut inconnu → refusé", r.status === 400);
+r = await A.call("PATCH", `/api/modules-client/${mid}`, { statut: "termine" });
+check("module marqué terminé", r.status === 200 && r.data.statut === "termine");
+r = await A.call("DELETE", `/api/modules-client/${mid}`);
+check("module retiré", r.status === 200);
+actions = (await A.call("GET", `/api/clients/${cid}/actions`)).data;
+check("ses actions sont retirées, l'action hors module reste", actions.length === 1 && actions[0].titre === "Action hors module");
+check("ses questionnaires et repères sont retirés", (await A.call("GET", `/api/clients/${cid}/diagnostics`)).data.length === 0 && (await A.call("GET", `/api/clients/${cid}/indicateurs`)).data.length === 0);
+r = await A.call("POST", `/api/clients/${cid}/modules`, { module: MOD });
+check("après retrait, le module peut être relancé", r.status === 201);
+
+console.log("\n7. Nettoyage");
+for (const [id, nom] of [[cid, "Client mod-ent"], [soloId, "Client mod-solo"]]) {
+  r = await A.call("DELETE", `/api/dev/clients/${id}`, { confirmation: nom });
+  check(`dossier de test supprimé (${nom})`, r.status === 200, JSON.stringify(r.data));
+}
+check("la suppression du client emporte ses modules", (await A.call("GET", `/api/clients/${cid}/modules`)).status === 404);
+
+console.log(`\nRésultat : ${ok} réussis, ${ko} échoués\n`);
+process.exit(ko ? 1 : 0);

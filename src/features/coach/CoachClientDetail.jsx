@@ -9,6 +9,8 @@ import { DossierDiagnostic } from "./dossier/DossierDiagnostic";
 import { DossierPlan } from "./dossier/DossierPlan";
 import { DossierSeances } from "./dossier/DossierSeances";
 import { DossierResultats } from "./dossier/DossierResultats";
+import { DossierModules } from "./dossier/DossierModules";
+import { fetchModulesClient } from "../../lib/modulesApi";
 
 // Modification de la fiche (identité, profil, domaines).
 function FicheEdition({ client, onSaved, onCancel }) {
@@ -288,6 +290,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
   const [seances, setSeances] = useState([]);
   const [diagnostics, setDiagnostics] = useState([]);
   const [indicateurs, setIndicateurs] = useState([]);
+  const [modules, setModules] = useState([]);
   const [clientNote, setClientNote] = useState(null);
   const [privateDraft, setPrivateDraft] = useState("");
   const [loading, setLoading] = useState(true);
@@ -297,11 +300,12 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
     let alive = true;
     (async () => {
       try {
-        const [a, s, d, i, cn, pn] = await Promise.all([
+        const [a, s, d, i, mo, cn, pn] = await Promise.all([
           fetchActions(clientId),
           fetchSeances(clientId),
           fetchDiagnostics(clientId),
           fetchIndicateurs(clientId),
+          fetchModulesClient(clientId),
           fetchClientNote(clientId),
           fetchCoachPrivateNote(clientId),
         ]);
@@ -310,6 +314,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
         setSeances(s);
         setDiagnostics(d);
         setIndicateurs(i);
+        setModules(mo);
         setClientNote(cn);
         setPrivateDraft(pn?.note_privee || "");
       } catch (err) {
@@ -337,6 +342,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
   const retard = actions.filter((a) => a.statut !== "fait" && a.echeance && a.echeance < today).length;
   const onglets = [
     { key: "synthese", label: "Synthèse" },
+    { key: "modules", label: "Modules", compte: modules.filter((x) => x.statut === "en_cours").length || null },
     { key: "diagnostic", label: "Diagnostic", compte: diagnostics.length || null },
     { key: "plan", label: "Plan d'action", compte: retard ? `${retard} en retard` : actions.length || null },
     { key: "seances", label: "Séances", compte: seances.length || null },
@@ -376,6 +382,20 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
           clientNote={clientNote}
           privateDraft={privateDraft}
           setPrivateDraft={setPrivateDraft}
+          onOuvrir={setOnglet}
+        />
+      )}
+      {onglet === "modules" && (
+        <DossierModules
+          client={client}
+          modules={modules}
+          setModules={setModules}
+          actions={actions}
+          setActions={setActions}
+          diagnostics={diagnostics}
+          setDiagnostics={setDiagnostics}
+          indicateurs={indicateurs}
+          setIndicateurs={setIndicateurs}
           onOuvrir={setOnglet}
         />
       )}

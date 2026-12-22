@@ -27,3 +27,30 @@ body {
 button {
   font-family: inherit;
 }
+
+/* Impression d'une fiche outil : seule la fiche marquée « synchro-impression » sort sur papier. */
+@media print {
+  body {
+    background: #fff;
+    padding: 0;
+    display: block;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .synchro-impression,
+  .synchro-impression * {
+    visibility: visible;
+  }
+  .synchro-impression {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .synchro-pas-imprime {
+    display: none !important;
+  }
+}

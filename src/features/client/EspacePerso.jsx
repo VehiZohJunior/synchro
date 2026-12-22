@@ -9,7 +9,11 @@ import { ParcoursSpace } from "../parcours/ParcoursSpace";
 import { fetchTasks, addTask, toggleTask, removeTask, fetchClientNote, upsertClientNote, updateOwnClient } from "../../lib/api";
 import { fetchActions, updateAction, fetchSeances, fetchDiagnostics, fetchIndicateurs } from "../../lib/dossiersApi";
 import { logout, changePassword } from "../../lib/auth";
-import { Carte, Libelle, Puce, Niveau, Erreur, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtSeance, fmtNombre } from "../../components/suivi/ui";
+import { Carte, Libelle, Puce, Niveau, Erreur, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtSeance, fmtNombre, vueParDomaine } from "../../components/suivi/ui";
+import { ReponsesQuestionnaire } from "../../components/suivi/Questionnaire";
+import { FicheOutil } from "../../components/suivi/FicheOutil";
+import { moduleParCle } from "../../../shared/modules.js";
+import { fetchModulesClient } from "../../lib/modulesApi";
 import { Courbe, progressionIndicateur } from "../../components/suivi/Courbe";
 
 const VERT = TOKENS.sage;
@@ -28,6 +32,7 @@ const SECTIONS = [
   { key: "seances", icon: "◷", label: "Mes séances" },
   { key: "diagnostic", icon: "◫", label: "Mon diagnostic" },
   { key: "resultats", icon: "↗", label: "Mes résultats" },
+  { key: "outils", icon: "▤", label: "Mes outils" },
   { key: "leadership", icon: "◈", label: "Programme Leadership" },
   { key: "messages", icon: "✉", label: "Écrire à mon consultant" },
   { key: "compte", icon: "⚙", label: "Mon compte" },
@@ -262,11 +267,8 @@ function Seances({ seances }) {
   );
 }
 
-function Diagnostic({ diagnostics }) {
-  const tries = [...diagnostics].sort((a, b) => a.date.localeCompare(b.date) || a.created_at.localeCompare(b.created_at));
-  const initial = tries[0];
-  const dernier = tries[tries.length - 1];
-  const comparer = tries.length > 1;
+function Diagnostic({ diagnostics, profil }) {
+  const { tries, domaines, debut: initial, fin: dernier, comparer } = vueParDomaine(diagnostics);
   return (
     <div>
       <Titre
@@ -281,9 +283,7 @@ function Diagnostic({ diagnostics }) {
           <Carte style={{ marginBottom: 20 }}>
             <Libelle>{comparer ? `Mon évolution · ${fmtJour(initial.date)} → ${fmtJour(dernier.date)}` : `Situation au ${fmtJour(dernier.date)}`}</Libelle>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {Object.keys(dernier.evaluations).map((k) => {
-                const note = dernier.evaluations[k]?.note;
-                const avant = comparer ? initial.evaluations[k]?.note : null;
+              {domaines.map(({ key: k, note, avant }) => {
                 const delta = note && avant ? note - avant : 0;
                 return (
                   <div key={k} className="synchro-niveau-ligne" style={{ display: "grid", gridTemplateColumns: "150px 1fr 80px", alignItems: "center", gap: 12 }}>
@@ -315,6 +315,7 @@ function Diagnostic({ diagnostics }) {
                     ))}
                 </div>
                 {d.synthese && <div style={{ fontSize: 13.5, color: TOKENS.paper, marginTop: 10, lineHeight: 1.55, whiteSpace: "pre-wrap", borderLeft: `2px solid ${VERT}`, paddingLeft: 10 }}>{d.synthese}</div>}
+                <ReponsesQuestionnaire d={d} profil={profil} pourClient />
               </Carte>
             ))}
           </div>
@@ -362,6 +363,55 @@ function Resultats({ indicateurs }) {
               </Carte>
             );
           })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Outils({ modules, client }) {
+  const [ouverte, setOuverte] = useState(null);
+  const liste = modules.map((x) => ({ lance: x, mod: moduleParCle(x.module) })).filter((x) => x.mod);
+  const nom = client?.profil === "entreprise" && client?.entreprise ? client.entreprise : client?.nom;
+  return (
+    <div>
+      <Titre sur="Accompagnement" titre="Mes outils" texte="Les fiches remises par votre consultant. Imprimez-les ou recopiez-les dans un cahier : elles servent chaque jour." />
+      {liste.length === 0 ? (
+        <EmptyState text="Votre consultant vous remettra ici vos fiches outils." />
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          {liste.map(({ lance, mod }) => (
+            <Carte key={lance.id}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: TOKENS.paper, fontFamily: "'Fraunces', serif" }}>{mod.titre}</div>
+              <div style={{ fontSize: 12.5, color: MUTED, marginTop: 2 }}>
+                Depuis le {fmtJour(lance.lance_le)}
+                {lance.statut === "termine" ? " · terminé" : ""}
+              </div>
+              <Libelle style={{ marginTop: 14 }}>Ce que nous visons</Libelle>
+              <ul style={{ margin: "0 0 10px", paddingLeft: 18, color: TOKENS.paper, fontSize: 13.5, lineHeight: 1.6 }}>
+                {mod.buts.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+              {mod.notes_profil[client?.profil] && <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.5, marginBottom: 14 }}>{mod.notes_profil[client.profil]}</div>}
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
+                {mod.fiches.map((f) => {
+                  const cle = `${mod.key}:${f.key}`;
+                  const on = ouverte === cle;
+                  return (
+                    <button key={f.key} aria-pressed={on} onClick={() => setOuverte(on ? null : cle)} style={{ ...secondaryBtn, fontSize: 12.5, borderColor: on ? VERT : "rgba(255,255,255,0.15)", color: on ? TOKENS.sageText : TOKENS.paper }}>
+                      {f.titre}
+                    </button>
+                  );
+                })}
+              </div>
+              {mod.fiches
+                .filter((f) => ouverte === `${mod.key}:${f.key}`)
+                .map((f) => (
+                  <FicheOutil key={f.key} mod={mod} fiche={f} nom={nom} />
+                ))}
+            </Carte>
+          ))}
         </div>
       )}
     </div>
@@ -480,6 +530,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
   const [diagnostics, setDiagnostics] = useState([]);
   const [indicateurs, setIndicateurs] = useState([]);
   const [taches, setTaches] = useState([]);
+  const [modules, setModules] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
 
@@ -487,7 +538,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
     let vivant = true;
     (async () => {
       try {
-        const [a, s, d, i, t] = await Promise.all([fetchActions(clientId), fetchSeances(clientId), fetchDiagnostics(clientId), fetchIndicateurs(clientId), fetchTasks("client", clientId)]);
+        const [a, s, d, i, t, mo] = await Promise.all([fetchActions(clientId), fetchSeances(clientId), fetchDiagnostics(clientId), fetchIndicateurs(clientId), fetchTasks("client", clientId), fetchModulesClient(clientId)]);
         if (!vivant) return;
         setActions(a);
         setSeances(s);
@@ -495,6 +546,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
         setDiagnostics(d.filter((x) => x.partage));
         setIndicateurs(i);
         setTaches(t);
+        setModules(mo);
       } catch (e) {
         if (vivant) setErreur(e.message || "Impossible de charger votre espace.");
       } finally {
@@ -579,8 +631,9 @@ export function EspacePerso({ clientId, client, apercu = false }) {
             {section === "accueil" && <Accueil client={client} actions={actions} seances={seances} indicateurs={indicateurs} taches={taches} setTaches={setTaches} lectureSeule={apercu} onStatut={changerStatut} aller={setSection} />}
             {section === "plan" && <Plan actions={actions} lectureSeule={apercu} onStatut={changerStatut} />}
             {section === "seances" && <Seances seances={seances} />}
-            {section === "diagnostic" && <Diagnostic diagnostics={diagnostics} />}
+            {section === "diagnostic" && <Diagnostic diagnostics={diagnostics} profil={client?.profil} />}
             {section === "resultats" && <Resultats indicateurs={indicateurs} />}
+            {section === "outils" && <Outils modules={modules} client={client} />}
             {section === "leadership" && <ParcoursSpace clientId={clientId} clientNom={client?.nom} readOnly={apercu} />}
             {section === "messages" && <Messages clientId={clientId} lectureSeule={apercu} />}
             {section === "compte" && <Compte client={client} lectureSeule={apercu} />}

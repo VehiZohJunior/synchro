@@ -11,7 +11,7 @@ const MODES = ["presentiel", "visio", "telephone"];
 const STATUTS_SEANCE = ["prevue", "faite", "annulee"];
 const SENS = ["hausse", "baisse"];
 
-const toDiagnostic = (r) => ({ ...r, evaluations: JSON.parse(r.evaluations || "{}"), partage: !!r.partage });
+const toDiagnostic = (r) => ({ ...r, evaluations: JSON.parse(r.evaluations || "{}"), reponses: JSON.parse(r.reponses || "{}"), partage: !!r.partage });
 
 // Met à jour les libellés « prochaine / dernière séance » de la fiche client (affichés côté client).
 // Exporté : la console dev s'en sert aussi pour réparer un dossier.
@@ -130,9 +130,18 @@ export async function handleDossiers({ request, env, auth, path, method, h }) {
       q("select i.* from indicateurs i join clients c on c.id = i.client_id where c.coach_id = ? order by i.created_at"),
       q("select m.indicateur_id, m.date, m.valeur from mesures m join indicateurs i on i.id = m.indicateur_id join clients c on c.id = i.client_id where c.coach_id = ? order by m.date, m.created_at"),
     ]);
-    const moyenne = (evals) => {
-      const notes = Object.values(JSON.parse(evals || "{}")).map((e) => e?.note).filter((n) => Number.isInteger(n));
-      return notes.length ? Math.round((notes.reduce((a, b) => a + b, 0) / notes.length) * 10) / 10 : null;
+    // Un questionnaire de module ne note qu'un domaine : on prend, domaine par domaine,
+    // la première note connue (départ) et la plus récente (actuelle), puis on fait la moyenne.
+    const moyenne = (notes) => (notes.length ? Math.round((notes.reduce((a, b) => a + b, 0) / notes.length) * 10) / 10 : null);
+    const parDomaine = (liste) => {
+      const depart = {}, actuelle = {};
+      for (const x of liste)
+        for (const [k, e] of Object.entries(JSON.parse(x.evaluations || "{}")))
+          if (Number.isInteger(e?.note)) {
+            if (!(k in depart)) depart[k] = e.note;
+            actuelle[k] = e.note;
+          }
+      return { depart: moyenne(Object.values(depart)), actuelle: moyenne(Object.values(actuelle)) };
     };
     return json(
       clients.map((c) => {
@@ -159,7 +168,7 @@ export async function handleDossiers({ request, env, auth, path, method, h }) {
           date_debut: c.date_debut,
           actions: { total: a.length, faites: a.filter((x) => x.statut === "fait").length, en_retard: a.filter((x) => x.statut !== "fait" && x.echeance && x.echeance < today).length },
           seances_faites: seances.filter((x) => x.client_id === c.id && x.statut === "faite").length,
-          diagnostic: d.length ? { points: d.length, moyenne_depart: moyenne(d[0].evaluations), moyenne_actuelle: moyenne(d[d.length - 1].evaluations) } : null,
+          diagnostic: d.length ? (({ depart, actuelle }) => ({ points: d.length, moyenne_depart: depart, moyenne_actuelle: actuelle }))(parDomaine(d)) : null,
           indicateurs,
         };
       })

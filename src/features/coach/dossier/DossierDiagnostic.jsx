@@ -2,7 +2,8 @@ import { useState } from "react";
 import { TOKENS, primaryBtn, secondaryBtn, ghostIconBtn } from "../../../styles/tokens";
 import { EmptyState } from "../../../components/Shared";
 import { addDiagnostic, updateDiagnostic, removeDiagnostic } from "../../../lib/dossiersApi";
-import { Carte, Libelle, Puce, Niveau, Erreur, champ, zone, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour } from "../../../components/suivi/ui";
+import { Carte, Libelle, Puce, Niveau, Erreur, champ, zone, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, vueParDomaine } from "../../../components/suivi/ui";
+import { ReponsesQuestionnaire } from "../../../components/suivi/Questionnaire";
 
 const ECHELLE = { 1: "Critique", 2: "Fragile", 3: "Moyen", 4: "Solide", 5: "Excellent" };
 
@@ -110,9 +111,7 @@ function EditeurDiagnostic({ client, initial, premier, onSave, onCancel }) {
 
 export function DossierDiagnostic({ client, diagnostics, setDiagnostics }) {
   const [edition, setEdition] = useState(null); // null | "nouveau" | id
-  const tries = [...diagnostics].sort((a, b) => a.date.localeCompare(b.date) || a.created_at.localeCompare(b.created_at));
-  const initial = tries[0];
-  const dernier = tries[tries.length - 1];
+  const { tries, domaines, debut: initial, fin: dernier, comparer } = vueParDomaine(diagnostics);
 
   const creer = async (data) => {
     const created = await addDiagnostic(client.id, data);
@@ -134,13 +133,12 @@ export function DossierDiagnostic({ client, diagnostics, setDiagnostics }) {
     setDiagnostics((prev) => prev.map((x) => (x.id === d.id ? upd : x)));
   };
 
-  if (edition === "nouveau") return <EditeurDiagnostic client={client} premier={!diagnostics.length} initial={dernier ? { evaluations: Object.fromEntries(Object.keys(dernier.evaluations).map((k) => [k, { note: null, constat: "" }])) } : null} onSave={creer} onCancel={() => setEdition(null)} />;
+  if (edition === "nouveau") return <EditeurDiagnostic client={client} premier={!diagnostics.length} initial={dernier ? { evaluations: Object.fromEntries(domaines.map((x) => [x.key, { note: null, constat: "" }])) } : null} onSave={creer} onCancel={() => setEdition(null)} />;
   if (edition) {
     const d = diagnostics.find((x) => x.id === edition);
     return <EditeurDiagnostic client={client} initial={d} onSave={modifier(d.id)} onCancel={() => setEdition(null)} />;
   }
 
-  const comparer = tries.length > 1;
   return (
     <div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 18 }}>
@@ -161,9 +159,7 @@ export function DossierDiagnostic({ client, diagnostics, setDiagnostics }) {
           <Carte style={{ marginBottom: 22 }}>
             <Libelle>{comparer ? `Avant / après · ${fmtJour(initial.date)} → ${fmtJour(dernier.date)}` : `Situation au ${fmtJour(dernier.date)}`}</Libelle>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {Object.keys(dernier.evaluations).map((k) => {
-                const note = dernier.evaluations[k]?.note;
-                const avant = comparer ? initial.evaluations[k]?.note : null;
+              {domaines.map(({ key: k, note, avant }) => {
                 const delta = note && avant ? note - avant : 0;
                 return (
                   <div key={k} className="synchro-niveau-ligne" style={{ display: "grid", gridTemplateColumns: "150px 1fr 90px", alignItems: "center", gap: 12 }}>
@@ -201,6 +197,7 @@ export function DossierDiagnostic({ client, diagnostics, setDiagnostics }) {
                     ))}
                 </div>
                 {d.synthese && <div style={{ fontSize: 13, color: TOKENS.paper, marginTop: 10, lineHeight: 1.5, whiteSpace: "pre-wrap", borderLeft: `2px solid ${TOKENS.ember}`, paddingLeft: 10 }}>{d.synthese}</div>}
+                <ReponsesQuestionnaire d={d} profil={client.profil} />
                 <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
                   <button onClick={() => setEdition(d.id)} style={{ ...secondaryBtn, fontSize: 12, padding: "7px 12px" }}>
                     Modifier
