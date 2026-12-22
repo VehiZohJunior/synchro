@@ -129,8 +129,19 @@ export function FicheOutil({ mod, fiche, nom }) {
             </div>
           ))}
 
+        {fiche.cases && (
+          <div style={{ fontSize: 13.5, lineHeight: 1.9 }}>
+            {fiche.cases.map((c) => (
+              <div key={c} style={{ display: "flex", gap: 10, alignItems: "baseline" }}>
+                <span aria-hidden="true" style={{ display: "inline-block", width: 13, height: 13, border: TRAIT, borderRadius: 2, flexShrink: 0, transform: "translateY(2px)" }} />
+                <span>{c}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
         {fiche.etapes && (
-          <ol style={{ margin: fiche.grille ? "16px 0 0" : 0, paddingLeft: 20, fontSize: 13.5, lineHeight: 2.1 }}>
+          <ol style={{ margin: fiche.grille || fiche.colonnes ? "16px 0 0" : 0, paddingLeft: 20, fontSize: 13.5, lineHeight: 2.1 }}>
             {fiche.etapes.map((e) => (
               <li key={e}>{e}</li>
             ))}

@@ -3,7 +3,8 @@
 // Chaque module = un diagnostic (questions Oui / Parfois / Non), un plan d'action daté
 // à partir du lancement, des repères chiffrés et des fiches outils remises au client.
 // Contenu validé par le fondateur (2026-12-22) : integration/modules/01-caisse-melangee.md,
-// integration/modules/02-tresorerie-aveugle.md, integration/modules/03-prix-mal-calcules.md.
+// integration/modules/02-tresorerie-aveugle.md, integration/modules/03-prix-mal-calcules.md,
+// integration/modules/04-obligations-oubliees.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -339,6 +340,109 @@ export const MODULES = [
     notes_profil: {
       solo: "Pour un service, votre temps de travail est souvent le premier coût : il doit toujours être compté.",
       entreprise: "Le calcul peut être préparé par le comptable ou la personne chargée des finances, mais les décisions de prix restent les vôtres.",
+    },
+  },
+  {
+    key: "obligations-oubliees",
+    numero: 4,
+    famille: "L'argent",
+    titre: "Les obligations oubliées",
+    domaine: "gestion",
+    duree_semaines: 6,
+    conseil: "Plus facile après le module 2 : le plan de trésorerie et la réserve aident à payer les échéances à temps. Le module ne donne ni taux ni date légale : tout est vérifié avec un comptable ou l'organisme concerné.",
+    probleme:
+      "Impôts, cotisations sociales, déclarations, loyer, assurances, licences, renouvellements de documents : chacune de ces obligations a sa date, et on les découvre souvent trop tard, quand on vous les réclame. Résultat : pénalités, intérêts de retard, fermeture administrative possible, et de grosses sommes à trouver d'un coup parce que rien n'avait été mis de côté.",
+    buts: [
+      "Avoir la liste complète de vos obligations, vérifiée par un professionnel.",
+      "Avoir un calendrier sur 12 mois, avec un rappel avant chaque échéance.",
+      "Mettre de côté chaque mois l'argent des obligations à venir.",
+      "Régulariser ou planifier vos retards, et ranger toutes vos preuves au même endroit.",
+    ],
+    questions: [
+      { key: "q1", texte: "Avez-vous une liste écrite de toutes les obligations de votre activité (impôts, cotisations, déclarations, loyer, assurances, renouvellements) ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Connaissez-vous la date limite de chacune ?", bonne: "oui", profils: TOUS },
+      { key: "q3", texte: "Avez-vous payé une pénalité ou des intérêts de retard au cours des 12 derniers mois ?", bonne: "non", profils: TOUS },
+      { key: "q4", texte: "Mettez-vous de l'argent de côté chaque mois pour les impôts et cotisations à venir ?", bonne: "oui", profils: TOUS },
+      { key: "q5", texte: "Recevez-vous un rappel avant chaque échéance ?", bonne: "oui", profils: TOUS },
+      { key: "q6", texte: "Vos documents officiels (registre, autorisations, contrats, attestations) sont-ils à jour et rangés au même endroit ?", bonne: "oui", profils: TOUS },
+      { key: "q7", texte: "Gardez-vous la preuve de chaque paiement et de chaque déclaration ?", bonne: "oui", profils: TOUS },
+      { key: "q8", texte: "Découvrez-vous parfois une obligation seulement quand on vous la réclame ?", bonne: "non", profils: TOUS },
+      { key: "q9", texte: "Faites-vous vérifier vos obligations par un comptable ou un conseiller au moins une fois par an ?", bonne: "oui", profils: TOUS },
+      { key: "q10", texte: "Une seule personne connaît-elle toutes les échéances, sans que personne ne puisse la remplacer ?", bonne: "non", profils: ["entreprise"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Recenser", titre: "Rassembler tous les papiers reçus en 12 mois de l'administration, du bailleur, de l'assureur et des organismes", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Recenser", titre: "Lister ensemble toutes les obligations : impôts, cotisations, déclarations, loyer, assurances, licences, renouvellements", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a3", semaine: 2, etape: "Vérifier", titre: "Faire vérifier cette liste par un comptable ou l'organisme concerné, et noter ce qui manque", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Vérifier", titre: "Repérer les retards, les sommes dues et les pénalités en cours", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a5", semaine: 3, etape: "Planifier", titre: "Construire le calendrier des obligations sur 12 mois", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a6", semaine: 3, etape: "Planifier", titre: "Programmer un rappel 7 jours avant chaque échéance (téléphone ou agenda)", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a7", semaine: 4, etape: "Provisionner", titre: "Calculer ensemble le montant à mettre de côté chaque mois pour les obligations", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a8", semaine: 4, etape: "Provisionner", titre: "Mettre ce montant de côté chaque mois, à date fixe, à part de l'argent courant", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a9", semaine: 5, etape: "Régulariser", titre: "Contacter les organismes pour chaque retard et demander un échéancier écrit", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a10", semaine: 5, etape: "Régulariser", titre: "Ranger documents officiels et preuves de paiement dans un classeur unique", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a11", semaine: 5, etape: "Régulariser", titre: "Désigner un responsable des échéances et son remplaçant", responsable: "client", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a12", semaine: 6, etape: "Contrôle", titre: "Vérifier ensemble qu'aucune échéance du mois n'a été manquée", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a13", semaine: 6, etape: "Contrôle", titre: "Fixer la date d'un point annuel avec un comptable ou un conseiller", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a14", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Échéances manquées ou payées en retard ce mois-ci", unite: "", sens: "baisse", cible: 0 },
+      { key: "r2", nom: "Pénalités et intérêts de retard payés ce mois-ci", unite: "FCFA", sens: "baisse", cible: 0 },
+      { key: "r3", nom: "Argent mis de côté ce mois-ci pour les obligations, comparé au montant prévu", unite: "%", sens: "hausse", cible: 100 },
+    ],
+    fiches: [
+      {
+        key: "calendrier-obligations",
+        titre: "Calendrier de mes obligations",
+        consigne: "Une ligne par obligation. Dates et montants à vérifier avec votre comptable ou l'organisme concerné.",
+        colonnes: ["Obligation", "Organisme", "Fréquence", "Date limite", "Montant estimé", "Qui s'en occupe", "Preuve gardée"],
+        lignes: 14,
+      },
+      {
+        key: "mise-de-cote",
+        titre: "Ce que je mets de côté chaque mois",
+        consigne: "Pour chaque obligation, divisez le montant estimé sur l'année par 12.",
+        colonnes: ["Obligation", "Montant estimé sur l'année", "À mettre de côté chaque mois (÷ 12)"],
+        lignes: 10,
+        etapes: [
+          "Total à mettre de côté chaque mois : ……… FCFA",
+          "Jour fixe du mois pour le mettre de côté : ………",
+          "Où je le mets de côté (compte, caisse séparée) : ………",
+        ],
+      },
+      {
+        key: "classeur-documents",
+        titre: "Mon classeur des documents",
+        consigne: "Cochez ce qui est rangé dans le classeur. Un seul classeur, toujours au même endroit.",
+        cases: [
+          "Registre de commerce et documents d'identification de l'activité",
+          "Autorisations et licences",
+          "Contrat de bail",
+          "Contrats d'assurance",
+          "Déclarations envoyées",
+          "Preuves de paiement",
+          "Courriers reçus des organismes",
+          "Échéanciers accordés",
+        ],
+      },
+      {
+        key: "en-cas-de-retard",
+        titre: "En cas de retard",
+        consigne: "Agir avant la date vaut toujours mieux qu'attendre la relance.",
+        etapes: [
+          "Ne pas attendre la relance de l'organisme.",
+          "Le contacter avant la date limite.",
+          "Expliquer la situation et proposer un échéancier réaliste.",
+          "Obtenir l'accord par écrit.",
+          "Respecter chaque date de l'échéancier.",
+          "Garder toutes les preuves dans le classeur.",
+        ],
+      },
+    ],
+    notes_profil: {
+      solo: "Listez séparément vos obligations personnelles et celles de l'activité (voir le module 1).",
+      entreprise: "Le suivi peut être confié à une personne, mais vous relisez le calendrier chaque mois, et un remplaçant connaît les échéances.",
     },
   },
 ];
