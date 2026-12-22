@@ -1,18 +1,24 @@
 import { useEffect, useState } from "react";
 import { TOKENS, secondaryBtn } from "../../styles/tokens";
 import { SectionHeader, EmptyState } from "../../components/Shared";
-import { fetchApercu } from "../../lib/dossiersApi";
+import { fetchApercu, fetchPointsSemaine } from "../../lib/dossiersApi";
+import { waLink } from "../../lib/reminders";
+import { libelleSemaine } from "../../../shared/points.js";
 import { Carte, Libelle, Erreur, MUTED, fmtSeance, fmtJour } from "../../components/suivi/ui";
 
 // Tableau de bord du cabinet : ce qui demande une action aujourd'hui.
 export function CoachApercu({ roster, onAller }) {
   const [data, setData] = useState(null);
   const [erreur, setErreur] = useState("");
+  const [points, setPoints] = useState(null);
 
   useEffect(() => {
     fetchApercu()
       .then(setData)
       .catch((e) => setErreur(e.message));
+    fetchPointsSemaine()
+      .then(setPoints)
+      .catch(() => setPoints(null));
   }, []);
 
   const entreprises = roster.filter((c) => c.profil === "entreprise").length;
@@ -43,6 +49,8 @@ export function CoachApercu({ roster, onAller }) {
         <Chiffre valeur={solos} label={`entrepreneur${solos > 1 ? "s" : ""} solo`} onClick={() => onAller("clients")} />
         <Chiffre valeur={aRelancer} label="client(s) à relancer" alerte={aRelancer > 0} onClick={() => onAller("reminders")} />
       </div>
+
+      {points && <PointsSemaine points={points} onAller={onAller} />}
 
       {!data ? (
         !erreur && <div style={{ color: MUTED, fontSize: 13.5 }}>Chargement…</div>
@@ -96,6 +104,49 @@ export function CoachApercu({ roster, onAller }) {
             </div>
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+const COULEUR_METEO = { bonne: TOKENS.sageText, moyenne: TOKENS.ember, difficile: TOKENS.clayText };
+const MOT_METEO = { bonne: "semaine bonne", moyenne: "semaine moyenne", difficile: "semaine difficile" };
+
+// Encadré « Points de la semaine » : qui a envoyé son point, relance WhatsApp prête pour les autres.
+function PointsSemaine({ points, onAller }) {
+  const { semaine, clients } = points;
+  const recus = clients.filter((c) => c.envoye);
+  const manquants = clients.filter((c) => !c.envoye);
+  const nom = (c) => (c.profil === "entreprise" && c.entreprise ? `${c.entreprise} · ${c.nom}` : c.nom);
+  const relance = (c) =>
+    `Bonjour ${(c.nom || "").split(" ")[0]}, petit rappel : votre point de la semaine SYNCHRO est ouvert jusqu'à dimanche soir. 2 minutes dans votre espace : ${window.location.origin}/espace`;
+
+  return (
+    <div style={{ marginBottom: 26 }}>
+      <Libelle color={semaine.ouvert && manquants.length ? TOKENS.ember : MUTED}>
+        Points de la semaine · {libelleSemaine(semaine.lundi)} · {recus.length} sur {clients.length} reçu{recus.length > 1 ? "s" : ""}
+      </Libelle>
+      {clients.length === 0 ? (
+        <EmptyState text="Aucun client actif pour l'instant. Chaque client fera son point du vendredi au dimanche soir." />
+      ) : (
+        <Carte style={{ padding: 0 }}>
+          {!semaine.ouvert && <div style={{ fontSize: 12.5, color: MUTED, padding: "10px 14px 0" }}>Les clients pourront envoyer leur point à partir de vendredi.</div>}
+          {clients.map((c, i) => (
+            <div key={c.client_id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderTop: i ? "1px solid rgba(255,255,255,0.06)" : "none", flexWrap: "wrap" }}>
+              <button onClick={() => onAller("clients", c.client_id, "points")} style={{ all: "unset", cursor: "pointer", flex: "1 1 200px", minWidth: 0 }}>
+                <div style={{ fontWeight: 700, fontSize: 13.5, color: TOKENS.paper }}>{nom(c)}</div>
+                <div style={{ fontSize: 12.5, marginTop: 2, color: c.envoye ? COULEUR_METEO[c.meteo] || TOKENS.sageText : MUTED }}>
+                  {c.envoye ? `Reçu ✓ · ${MOT_METEO[c.meteo] || ""}${c.question && !c.reponse ? " · a une question" : ""}` : semaine.ouvert ? "Pas encore reçu" : "Pas encore ouvert"}
+                </div>
+              </button>
+              {!c.envoye && semaine.ouvert && c.telephone && (
+                <a href={waLink(c.telephone, relance(c))} target="_blank" rel="noopener noreferrer" style={{ ...secondaryBtn, padding: "6px 12px", fontSize: 12, textDecoration: "none" }}>
+                  Relancer sur WhatsApp
+                </a>
+              )}
+            </div>
+          ))}
+        </Carte>
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { TOKENS, primaryBtn, secondaryBtn, ghostIconBtn } from "../../styles/tokens";
 import { fetchClientNote, fetchCoachPrivateNote, upsertCoachPrivateNote, updateClient, inviteClient, fetchClients } from "../../lib/api";
-import { fetchActions, fetchSeances, fetchDiagnostics, fetchIndicateurs } from "../../lib/dossiersApi";
+import { fetchActions, fetchSeances, fetchDiagnostics, fetchIndicateurs, fetchPoints } from "../../lib/dossiersApi";
 import { InviteLinkBox } from "./InviteLinkBox";
 import { waLink, smsLink, telLink, buildReminderMessage } from "../../lib/reminders";
 import { Onglets, Carte, Libelle, Puce, ProfilPuce, ChoixDomaines, Erreur, champ, zone, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtSeance } from "../../components/suivi/ui";
@@ -10,6 +10,7 @@ import { DossierPlan } from "./dossier/DossierPlan";
 import { DossierSeances } from "./dossier/DossierSeances";
 import { DossierResultats } from "./dossier/DossierResultats";
 import { DossierModules } from "./dossier/DossierModules";
+import { DossierPoints } from "./dossier/DossierPoints";
 import { fetchModulesClient } from "../../lib/modulesApi";
 
 // Modification de la fiche (identité, profil, domaines).
@@ -291,6 +292,8 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
   const [diagnostics, setDiagnostics] = useState([]);
   const [indicateurs, setIndicateurs] = useState([]);
   const [modules, setModules] = useState([]);
+  const [points, setPoints] = useState([]);
+  const [semaine, setSemaine] = useState(null);
   const [clientNote, setClientNote] = useState(null);
   const [privateDraft, setPrivateDraft] = useState("");
   const [loading, setLoading] = useState(true);
@@ -300,7 +303,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
     let alive = true;
     (async () => {
       try {
-        const [a, s, d, i, mo, cn, pn] = await Promise.all([
+        const [a, s, d, i, mo, cn, pn, pt] = await Promise.all([
           fetchActions(clientId),
           fetchSeances(clientId),
           fetchDiagnostics(clientId),
@@ -308,6 +311,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
           fetchModulesClient(clientId),
           fetchClientNote(clientId),
           fetchCoachPrivateNote(clientId),
+          fetchPoints(clientId),
         ]);
         if (!alive) return;
         setActions(a);
@@ -315,6 +319,8 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
         setDiagnostics(d);
         setIndicateurs(i);
         setModules(mo);
+        setPoints(pt.points);
+        setSemaine(pt.semaine);
         setClientNote(cn);
         setPrivateDraft(pn?.note_privee || "");
       } catch (err) {
@@ -342,6 +348,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
   const retard = actions.filter((a) => a.statut !== "fait" && a.echeance && a.echeance < today).length;
   const onglets = [
     { key: "synthese", label: "Synthèse" },
+    { key: "points", label: "Points de la semaine", compte: points.length || null },
     { key: "modules", label: "Modules", compte: modules.filter((x) => x.statut === "en_cours").length || null },
     { key: "diagnostic", label: "Diagnostic", compte: diagnostics.length || null },
     { key: "plan", label: "Plan d'action", compte: retard ? `${retard} en retard` : actions.length || null },
@@ -399,6 +406,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
           onOuvrir={setOnglet}
         />
       )}
+      {onglet === "points" && <DossierPoints client={client} points={points} setPoints={setPoints} semaine={semaine} />}
       {onglet === "diagnostic" && <DossierDiagnostic client={client} diagnostics={diagnostics} setDiagnostics={setDiagnostics} />}
       {onglet === "plan" && <DossierPlan client={client} actions={actions} setActions={setActions} />}
       {onglet === "seances" && <DossierSeances client={client} seances={seances} setSeances={setSeances} onClientChange={rafraichirFiche} />}

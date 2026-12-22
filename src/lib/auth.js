@@ -1,5 +1,6 @@
 import { http } from "./http";
 import { envoyerFichesEnAttente, oublierFiches } from "./fichesStore";
+import { envoyerPointEnAttente, oublierPoint } from "./pointStore";
 
 // Petit système d'abonnement : quand la connexion change (connexion,
 // déconnexion, activation), useSession relit l'état depuis le serveur.
@@ -28,11 +29,12 @@ export async function signupCoach({ email, password, nom, code }) {
 
 export async function logout() {
   // Les fiches remplies sans réseau partent d'abord ; puis la copie locale est effacée de l'appareil.
-  await envoyerFichesEnAttente();
+  await Promise.all([envoyerFichesEnAttente(), envoyerPointEnAttente()]);
   try {
     await http("POST", "/api/auth/logout");
   } finally {
     oublierFiches();
+    oublierPoint();
     notify();
   }
 }

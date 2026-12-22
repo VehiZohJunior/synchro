@@ -24,3 +24,8 @@ export const updateIndicateur = (id, patch) => http("PATCH", `/api/indicateurs/$
 export const removeIndicateur = (id) => http("DELETE", `/api/indicateurs/${id}`);
 export const addMesure = (indicateurId, mesure) => http("POST", `/api/indicateurs/${indicateurId}/mesures`, mesure);
 export const removeMesure = (id) => http("DELETE", `/api/mesures/${id}`);
+
+// Point de la semaine (côté consultant : lecture des points envoyés + réponse).
+export const fetchPoints = (clientId) => http("GET", `/api/clients/${clientId}/points`);
+export const repondrePoint = (clientId, semaine, reponse) => http("PUT", `/api/clients/${clientId}/points/${semaine}/reponse`, { reponse });
+export const fetchPointsSemaine = () => http("GET", "/api/coach/points-semaine");

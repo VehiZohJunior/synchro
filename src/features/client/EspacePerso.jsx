@@ -15,6 +15,8 @@ import { ReponsesQuestionnaire } from "../../components/suivi/Questionnaire";
 import { FicheRemplir } from "../../components/suivi/FicheRemplir";
 import { resumeFiche } from "../../../shared/fiches.js";
 import { useFiches, relancerFichesEnAttente } from "../../lib/fichesStore";
+import { relancerPointEnAttente } from "../../lib/pointStore";
+import { PointSemaine, CartePoint } from "./PointSemaine";
 import { moduleParCle } from "../../../shared/modules.js";
 import { fetchModulesClient } from "../../lib/modulesApi";
 import { Courbe, progressionIndicateur } from "../../components/suivi/Courbe";
@@ -31,6 +33,7 @@ const ECHELLE = { 1: "critique", 2: "fragile", 3: "moyen", 4: "solide", 5: "exce
 
 const SECTIONS = [
   { key: "accueil", icon: "◎", icone: "accueil", label: "Accueil" },
+  { key: "point", icon: "◉", icone: "point", label: "Mon point de la semaine" },
   { key: "plan", icon: "✓", icone: "taches", label: "Mon plan d'action" },
   { key: "seances", icon: "◷", icone: "seances", label: "Mes séances" },
   { key: "diagnostic", icon: "◫", icone: "diagnostic", label: "Mon diagnostic" },
@@ -42,7 +45,7 @@ const SECTIONS = [
 ];
 // Groupes de la barre en verre (le client) : l'accompagnement, puis le contact et le compte.
 const GROUPES = [
-  { titre: "Mon accompagnement", cles: ["accueil", "plan", "seances", "diagnostic", "resultats", "outils", "leadership"] },
+  { titre: "Mon accompagnement", cles: ["accueil", "point", "plan", "seances", "diagnostic", "resultats", "outils", "leadership"] },
   { titre: "Contact et compte", cles: ["messages", "compte"] },
 ];
 
@@ -96,7 +99,7 @@ function CarteAction({ a, lectureSeule, onStatut }) {
   );
 }
 
-function Accueil({ client, actions, seances, indicateurs, taches, setTaches, lectureSeule, onStatut, aller }) {
+function Accueil({ client, clientId, actions, seances, indicateurs, taches, setTaches, lectureSeule, onStatut, aller }) {
   const [saisie, setSaisie] = useState("");
   const maintenant = new Date().toISOString().slice(0, 16);
   const prochaine = seances.filter((s) => s.statut === "prevue" && s.debut >= maintenant).sort((a, b) => a.debut.localeCompare(b.debut))[0];
@@ -130,6 +133,8 @@ function Accueil({ client, actions, seances, indicateurs, taches, setTaches, lec
         <Titre sur="Mon espace perso" titre={`Bonjour ${prenom}`} texte={client?.focus ? `Votre objectif : ${client.focus}` : "Retrouvez ici tout votre accompagnement SYNCHRO."} />
         <FocusRing size={68} stroke={6} progress={progression} color={VERT} label={`${Math.round(progression * 100)}%`} />
       </div>
+
+      <CartePoint clientId={clientId} aller={aller} lectureSeule={lectureSeule} />
 
       <div className="synchro-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 24 }}>
         <button onClick={() => aller("seances")} style={{ all: "unset", cursor: "pointer" }}>
@@ -561,6 +566,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
   // Les fiches remplies sans réseau partent dès l'ouverture de l'espace.
   useEffect(() => {
     relancerFichesEnAttente();
+    relancerPointEnAttente();
   }, []);
 
   useEffect(() => {
@@ -684,7 +690,8 @@ export function EspacePerso({ clientId, client, apercu = false }) {
           <div style={{ color: MUTED }}>Chargement de votre espace…</div>
         ) : (
           <>
-            {section === "accueil" && <Accueil client={client} actions={actions} seances={seances} indicateurs={indicateurs} taches={taches} setTaches={setTaches} lectureSeule={apercu} onStatut={changerStatut} aller={setSection} />}
+            {section === "accueil" && <Accueil client={client} clientId={clientId} actions={actions} seances={seances} indicateurs={indicateurs} taches={taches} setTaches={setTaches} lectureSeule={apercu} onStatut={changerStatut} aller={setSection} />}
+            {section === "point" && <PointSemaine clientId={clientId} actions={actions} setActions={setActions} lectureSeule={apercu} />}
             {section === "plan" && <Plan actions={actions} lectureSeule={apercu} onStatut={changerStatut} />}
             {section === "seances" && <Seances seances={seances} />}
             {section === "diagnostic" && <Diagnostic diagnostics={diagnostics} profil={client?.profil} />}

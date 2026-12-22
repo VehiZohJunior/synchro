@@ -8,6 +8,7 @@ import { handleDossiers } from "./dossiers.js";
 import { handleDev } from "./dev.js";
 import { handleModules } from "./modules.js";
 import { handleFiches } from "./fiches.js";
+import { handlePoints } from "./points.js";
 
 const COOKIE = "synchro_session";
 const SESSION_DAYS = 30;
@@ -671,6 +672,8 @@ async function route(request, env) {
   if (modules) return modules;
   const fiches = await handleFiches({ request, env, auth, path, method, h });
   if (fiches) return fiches;
+  const points = await handlePoints({ request, env, auth, path, method, h });
+  if (points) return points;
   const dev = await handleDev({ request, env, auth, path, method, h: { ...h, emailTaken, validEmail, toClient, CLIENT_COLS } });
   if (dev) return dev;
 
