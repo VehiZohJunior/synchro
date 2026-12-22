@@ -8,7 +8,8 @@
 // integration/modules/06-dirigeant-fait-tout.md, integration/modules/07-pilotage-jour-le-jour.md,
 // integration/modules/08-pression-entourage.md, integration/modules/09-roles-flous.md,
 // integration/modules/10-tout-dans-les-tetes.md, integration/modules/11-information-circule-mal.md,
-// integration/modules/12-offre-depassee.md, integration/modules/13-dependance-client-fournisseur.md.
+// integration/modules/12-offre-depassee.md, integration/modules/13-dependance-client-fournisseur.md,
+// integration/modules/14-ventes-au-hasard.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -1347,6 +1348,113 @@ export const MODULES = [
     notes_profil: {
       solo: "Le risque est souvent un seul donneur d'ordre : fixez vos conditions minimum et construisez au moins 3 clients réguliers.",
       entreprise: "Un gros client ne doit pas dépendre d'une seule personne de l'équipe : si elle part, le client peut partir avec elle. Une deuxième personne le connaît et le suit.",
+    },
+  },
+  {
+    key: "ventes-au-hasard",
+    numero: 14,
+    famille: "Le marché",
+    titre: "Les ventes au hasard",
+    domaine: "repositionnement",
+    duree_semaines: 6,
+    conseil: "Vendre devient une habitude, pas un coup de chance : un moment fixe chaque semaine, un cahier de suivi et des relances. On commence par les clients qu'on a déjà : ils achètent plus facilement que des inconnus. Outils gratuits : un cahier, WhatsApp, le téléphone.",
+    probleme:
+      "On vend quand un client se présente, et on attend le suivant. Les devis et propositions envoyés ne sont jamais relancés, alors une partie des ventes se perd sans qu'on le sache. Les anciens clients sont oubliés, leurs numéros éparpillés. On ne sait pas d'où viennent les clients, donc on ne sait pas quoi refaire. Il n'y a pas d'objectif de ventes, et les mois alternent entre trop de travail et pas assez, sans qu'on comprenne pourquoi.",
+    buts: [
+      "Savoir d'où viennent les clients et combien de propositions deviennent des ventes.",
+      "Suivre chaque proposition jusqu'à un oui ou un non.",
+      "Recontacter régulièrement les anciens clients et demander des recommandations.",
+      "Avoir un objectif de ventes chaque mois et un moment fixe chaque semaine pour vendre.",
+    ],
+    questions: [
+      { key: "q1", texte: "Avez-vous un objectif de ventes chiffré pour le mois ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Savez-vous d'où viennent vos clients (bouche à oreille, passage, réseaux sociaux, recommandation) ?", bonne: "oui", profils: TOUS },
+      { key: "q3", texte: "Les devis ou propositions envoyés sont-ils relancés jusqu'à obtenir une réponse ?", bonne: "oui", profils: TOUS },
+      { key: "q4", texte: "Avez-vous une liste de vos clients avec leur numéro, pour les recontacter ?", bonne: "oui", profils: TOUS },
+      { key: "q5", texte: "Arrive-t-il que vous ne cherchiez des clients que quand le travail manque ?", bonne: "non", profils: TOUS },
+      { key: "q6", texte: "Recontactez-vous vos anciens clients pour leur proposer à nouveau vos services ?", bonne: "oui", profils: TOUS },
+      { key: "q7", texte: "Demandez-vous à vos clients satisfaits de vous recommander ?", bonne: "oui", profils: TOUS },
+      { key: "q8", texte: "Savez-vous combien de propositions sur 10 deviennent des ventes ?", bonne: "oui", profils: TOUS },
+      { key: "q9", texte: "Vos ventes varient-elles fortement d'un mois à l'autre sans que vous sachiez pourquoi ?", bonne: "non", profils: TOUS },
+      { key: "q10", texte: "Les personnes qui vendent ont-elles des objectifs et un suivi chaque semaine ?", bonne: "oui", profils: ["entreprise"] },
+      { key: "q11", texte: "Réservez-vous chaque semaine un moment fixe pour vendre, même quand vous êtes très occupé ?", bonne: "oui", profils: ["solo"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Voir clair", titre: "Retrouver ensemble d'où viennent les clients des 3 derniers mois (bouche à oreille, passage, réseaux, recommandation)", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Voir clair", titre: "Réunir dans un seul fichier les noms et numéros des clients des 12 derniers mois", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a3", semaine: 2, etape: "Objectif", titre: "Fixer ensemble l'objectif de ventes du mois, et le nombre de propositions à faire pour l'atteindre", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Objectif", titre: "Donner à chaque vendeur son objectif et faire avec lui un point de 15 minutes chaque semaine", responsable: "ensemble", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a4s", semaine: 2, etape: "Objectif", titre: "Réserver chaque semaine 2 heures fixes pour vendre, notées comme un rendez-vous client", responsable: "client", priorite: "haute", profils: ["solo"] },
+      { key: "a5", semaine: 3, etape: "Suivre", titre: "Noter chaque proposition ou devis dans le cahier de suivi des ventes", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a6", semaine: 3, etape: "Suivre", titre: "Relancer chaque proposition sans réponse après 3 jours, puis après 7 jours", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a7", semaine: 4, etape: "Clients existants", titre: "Recontacter les anciens clients avec une offre ou une nouveauté", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a8", semaine: 4, etape: "Clients existants", titre: "Demander une recommandation à chaque client satisfait", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a9", semaine: 5, etape: "Régularité", titre: "Garder les 1 ou 2 façons de trouver des clients qui marchent le mieux, et arrêter de s'éparpiller", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a10", semaine: 5, etape: "Régularité", titre: "Partager chaque semaine avec l'équipe le tableau des ventes : propositions, relances, ventes", responsable: "client", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a11", semaine: 6, etape: "Contrôle", titre: "Calculer combien de propositions sont devenues des ventes, et comparer avec le départ", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a12", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Propositions ou devis faits par semaine", unite: "propositions", sens: "hausse", cible: null },
+      { key: "r2", nom: "Propositions devenues des ventes", unite: "%", sens: "hausse", cible: null },
+      { key: "r3", nom: "Propositions relancées jusqu'à une réponse", unite: "%", sens: "hausse", cible: 100 },
+    ],
+    fiches: [
+      {
+        key: "cahier-ventes",
+        titre: "Cahier de suivi des ventes",
+        consigne: "Une ligne par proposition ou devis. Relance 1 après 3 jours, relance 2 après 7 jours. Notez toujours pourquoi c'est gagné ou perdu.",
+        colonnes: ["Date", "Client", "Ce qui est proposé", "Montant", "Relance 1", "Relance 2", "Résultat (gagné, perdu, en attente)", "Pourquoi"],
+        lignes: 16,
+      },
+      {
+        key: "origine-clients",
+        titre: "D'où viennent mes clients",
+        consigne: "Pour chaque mois, comptez les nouveaux clients selon la façon dont ils vous ont connu. Gardez les 1 ou 2 façons qui en amènent le plus.",
+        grille: {
+          colonnes: ["Mois 1", "Mois 2", "Mois 3"],
+          lignes: [
+            { libelle: "Bouche à oreille" },
+            { libelle: "Recommandation d'un client" },
+            { libelle: "Passage devant la boutique" },
+            { libelle: "Réseaux sociaux (WhatsApp, Facebook…)" },
+            { libelle: "Appel ou visite de ma part" },
+            { libelle: "Ancien client revenu" },
+            { libelle: "Autre" },
+            { libelle: "Total", fort: true },
+          ],
+        },
+      },
+      {
+        key: "objectif-mois",
+        titre: "Mon objectif du mois",
+        consigne: "Ventes nécessaires = objectif ÷ vente moyenne. Propositions à faire = ventes nécessaires × 10 ÷ propositions gagnées sur 10.",
+        champs: ["Mois", "Objectif de ventes du mois", "Vente moyenne", "Ventes nécessaires", "Sur 10 propositions, combien deviennent des ventes", "Propositions à faire dans le mois", "Propositions à faire par semaine"],
+        exemplaires: 1,
+      },
+      {
+        key: "messages-vente",
+        titre: "Messages de vente",
+        consigne: "À envoyer par WhatsApp ou SMS. Remplacez les pointillés, restez simple et poli.",
+        messages: [
+          {
+            titre: "1. Relancer une proposition",
+            texte: "Bonjour ………, j'espère que vous allez bien. Je reviens vers vous au sujet de ma proposition pour ……… envoyée le ………. Avez-vous pu la regarder ? Je reste disponible pour en parler ou l'ajuster. Merci.",
+          },
+          {
+            titre: "2. Recontacter un ancien client",
+            texte: "Bonjour ………, c'est ……… de ………. Merci encore pour votre confiance pour ………. Je vous écris pour vous présenter ……… : cela pourrait vous être utile. Voulez-vous que je vous en dise plus ?",
+          },
+          {
+            titre: "3. Demander une recommandation",
+            texte: "Bonjour ………, je suis content que ……… vous ait été utile. Connaissez-vous une ou deux personnes qui pourraient avoir le même besoin ? Vous pouvez leur transmettre mon numéro, ou me donner le leur avec leur accord. Merci beaucoup.",
+          },
+        ],
+      },
+    ],
+    notes_profil: {
+      solo: "Le piège est de vendre seulement quand le travail manque : 2 heures fixes chaque semaine pour vendre, même quand vous êtes occupé.",
+      entreprise: "Chaque vendeur a son objectif et un court point chaque semaine, et le tableau des ventes est partagé avec l'équipe.",
     },
   },
 ];
