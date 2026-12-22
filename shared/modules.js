@@ -6,7 +6,7 @@
 // integration/modules/02-tresorerie-aveugle.md, integration/modules/03-prix-mal-calcules.md,
 // integration/modules/04-obligations-oubliees.md, integration/modules/05-depenses-mal-choisies.md,
 // integration/modules/06-dirigeant-fait-tout.md, integration/modules/07-pilotage-jour-le-jour.md,
-// integration/modules/08-pression-entourage.md.
+// integration/modules/08-pression-entourage.md, integration/modules/09-roles-flous.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -873,6 +873,102 @@ export const MODULES = [
     notes_profil: {
       solo: "Pour un solo, la limite entre l'activité et la maison est souvent floue : le module 1 aide à la tracer d'abord.",
       entreprise: "Une règle connue de tous vous protège : ce n'est plus vous qui refusez, c'est la règle qui répond. Le point sur les postes occupés par des proches se fait avec tact : il s'agit d'adapter, pas de punir.",
+    },
+  },
+  {
+    key: "roles-flous",
+    numero: 9,
+    famille: "L'organisation",
+    titre: "Les rôles flous",
+    domaine: "organisation",
+    duree_semaines: 6,
+    conseil: "Une tâche, un seul responsable. Plusieurs personnes peuvent aider, mais une seule répond de la tâche.",
+    probleme:
+      "Personne ne sait exactement qui fait quoi. Des tâches tombent entre deux chaises (« je croyais que c'était toi »), d'autres sont faites deux fois. Quand un problème arrive, on ne sait pas qui doit le régler, alors tout remonte au dirigeant. Après une erreur, chacun renvoie la faute à l'autre. Les absences désorganisent tout, car personne ne sait qui remplace qui.",
+    buts: [
+      "Avoir la liste de toutes les tâches qui reviennent dans l'activité.",
+      "Donner à chaque tâche un seul responsable et un remplaçant.",
+      "Écrire pour chaque personne sa mission : ce qu'elle fait, ce qu'elle décide seule, à qui elle rend compte.",
+      "Savoir qui peut décider quoi sans vous demander, et jusqu'à quel montant.",
+    ],
+    questions: [
+      { key: "q1", texte: "Pour chaque tâche qui revient (ouvrir, vendre, livrer, encaisser, commander), sait-on clairement qui s'en occupe ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Arrive-t-il qu'une tâche ne soit pas faite parce que chacun pensait qu'un autre s'en chargeait ?", bonne: "non", profils: TOUS },
+      { key: "q3", texte: "Quand un problème arrive, sait-on tout de suite qui doit le régler ?", bonne: "oui", profils: TOUS },
+      { key: "q4", texte: "Les personnes qui travaillent avec vous (employés, aides, prestataires) ont-elles une description écrite de ce qu'on attend d'elles ?", bonne: "oui", profils: TOUS },
+      { key: "q5", texte: "Arrive-t-il que deux personnes fassent la même tâche sans le savoir ?", bonne: "non", profils: TOUS },
+      { key: "q6", texte: "Sait-on qui a le droit de décider quoi (dépenses, remises, réclamations) sans vous demander ?", bonne: "oui", profils: TOUS },
+      { key: "q7", texte: "Quand quelqu'un est absent, sait-on qui le remplace ?", bonne: "oui", profils: TOUS },
+      { key: "q8", texte: "Après une erreur, arrive-t-il que chacun renvoie la faute à l'autre ?", bonne: "non", profils: TOUS },
+      { key: "q9", texte: "Vos aides et prestataires savent-ils exactement ce qui est inclus dans leur travail, et ce qui ne l'est pas ?", bonne: "oui", profils: TOUS },
+      { key: "q10", texte: "Chaque employé sait-il à qui il doit rendre compte ?", bonne: "oui", profils: ["entreprise"] },
+      { key: "q11", texte: "Avez-vous prévu qui peut vous dépanner si vous êtes malade ou en déplacement ?", bonne: "oui", profils: ["solo"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Voir clair", titre: "Lister ensemble toutes les tâches qui reviennent : chaque jour, chaque semaine, chaque mois", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Voir clair", titre: "Noter pendant 2 semaines les tâches oubliées, faites en double ou disputées", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a3", semaine: 2, etape: "Attribuer", titre: "Donner à chaque tâche un seul responsable, dans le tableau « qui fait quoi »", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Attribuer", titre: "Désigner pour chaque tâche importante un remplaçant en cas d'absence", responsable: "ensemble", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a4s", semaine: 2, etape: "Attribuer", titre: "Prévoir qui peut vous dépanner si vous êtes malade ou en déplacement, et ce qu'il doit savoir", responsable: "ensemble", priorite: "moyenne", profils: ["solo"] },
+      { key: "a5", semaine: 3, etape: "Écrire", titre: "Écrire avec chaque employé sa fiche de mission : ce qu'il fait, ce qu'il décide seul, à qui il rend compte", responsable: "ensemble", priorite: "haute", profils: ["entreprise"] },
+      { key: "a5s", semaine: 3, etape: "Écrire", titre: "Écrire pour chaque aide ou prestataire ce qui est inclus dans son travail, et ce qui ne l'est pas", responsable: "ensemble", priorite: "haute", profils: ["solo"] },
+      { key: "a6", semaine: 3, etape: "Écrire", titre: "Fixer ensemble qui peut décider quoi sans vous demander, et jusqu'à quel montant", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a7", semaine: 4, etape: "Annoncer", titre: "Présenter le tableau « qui fait quoi » à toute l'équipe et l'afficher", responsable: "client", priorite: "haute", profils: ["entreprise"] },
+      { key: "a7s", semaine: 4, etape: "Annoncer", titre: "Remettre à chaque aide ou prestataire la description de son travail", responsable: "client", priorite: "moyenne", profils: ["solo"] },
+      { key: "a8", semaine: 4, etape: "Annoncer", titre: "Pendant 2 semaines, renvoyer chaque question vers le responsable de la tâche au lieu de la régler vous-même", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a9", semaine: 5, etape: "Ajuster", titre: "Revoir ensemble les tâches qui posent encore problème et corriger le tableau", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a10", semaine: 5, etape: "Ajuster", titre: "Faire un court point avec chaque employé : sa mission est-elle claire et faisable ?", responsable: "ensemble", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a11", semaine: 6, etape: "Contrôle", titre: "Compter les tâches oubliées ou faites en double sur les 2 dernières semaines", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a12", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Tâches importantes qui ont un seul responsable nommé", unite: "%", sens: "hausse", cible: 100 },
+      { key: "r2", nom: "Tâches oubliées ou faites en double sur les 2 dernières semaines", unite: "tâches", sens: "baisse", cible: 0 },
+      { key: "r3", nom: "Personnes (employés, aides, prestataires) qui ont une mission écrite", unite: "%", sens: "hausse", cible: 100 },
+    ],
+    fiches: [
+      {
+        key: "qui-fait-quoi",
+        titre: "Tableau « qui fait quoi »",
+        consigne: "Une ligne par tâche qui revient. Un seul nom dans la colonne « Responsable ».",
+        colonnes: ["Tâche", "Quand (jour, semaine, mois)", "Responsable", "Remplaçant", "Vérifié par"],
+        lignes: 18,
+      },
+      {
+        key: "carnet-rates",
+        titre: "Carnet des ratés",
+        consigne: "Notez chaque tâche oubliée, faite en double ou disputée. On cherche la cause, pas un coupable.",
+        colonnes: ["Date", "Tâche", "Ce qui s'est passé (oubliée, en double, disputée)", "Qui pensait que c'était qui", "Décision prise"],
+        lignes: 14,
+      },
+      {
+        key: "fiche-mission",
+        titre: "Fiche de mission",
+        consigne: "À remplir avec la personne concernée, puis à lui remettre. Une fiche par personne.",
+        champs: ["Nom", "Poste ou mission", "Ce que je fais chaque jour", "Ce que je fais chaque semaine", "Ce que je fais chaque mois", "Ce que je décide seul", "Ce que je dois demander", "À qui je rends compte", "Qui me remplace"],
+        exemplaires: 2,
+      },
+      {
+        key: "decision-par-decision",
+        titre: "Décision par décision",
+        consigne: "Pour chaque décision courante : qui peut décider sans vous demander, jusqu'à quel montant, et qui il doit prévenir.",
+        grille: {
+          colonnes: ["Qui décide seul", "Jusqu'à quel montant", "Qui prévenir"],
+          lignes: [
+            { libelle: "Remise à un client" },
+            { libelle: "Achat de fournitures ou de marchandises" },
+            { libelle: "Réclamation d'un client" },
+            { libelle: "Retard d'un fournisseur" },
+            { libelle: "Absence d'une personne" },
+            { libelle: "Vente à crédit" },
+            { libelle: "Autre : ………" },
+          ],
+        },
+      },
+    ],
+    notes_profil: {
+      solo: "Pour un solo, le module porte sur les aides, les proches qui donnent un coup de main et les prestataires : ce que chacun fait, ce qui est inclus dans son travail, et qui peut dépanner en cas d'absence.",
+      entreprise: "Le tableau « qui fait quoi » est affiché : il évite les disputes et soulage le dirigeant, vers qui tout ne remonte plus.",
     },
   },
 ];
