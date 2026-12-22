@@ -432,6 +432,7 @@ export async function handleDossiers({ request, env, auth, path, method, h }) {
   // renvoyer la même saisie ne crée pas de doublon. Un seul chiffre par jour : le nouveau remplace l'ancien.
   m = path.match(/^\/api\/mesures\/([\w-]+)$/);
   if (m && method === "PUT") {
+    if (!auth) throw new HttpError(401, "Vous devez être connecté.");
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(m[1])) throw new HttpError(400, "Identifiant invalide.");
     const b = await readBody(request);
     if (typeof b.indicateur_id !== "string") throw new HttpError(400, "Repère manquant.");
