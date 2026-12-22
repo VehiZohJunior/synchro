@@ -16,6 +16,8 @@ import { FicheRemplir } from "../../components/suivi/FicheRemplir";
 import { resumeFiche } from "../../../shared/fiches.js";
 import { useFiches, relancerFichesEnAttente } from "../../lib/fichesStore";
 import { relancerPointEnAttente } from "../../lib/pointStore";
+import { relancerComptaEnAttente } from "../../lib/comptaStore";
+import { Comptabilite } from "../../components/compta/Comptabilite";
 import { PointSemaine, CartePoint } from "./PointSemaine";
 import { moduleParCle } from "../../../shared/modules.js";
 import { fetchModulesClient } from "../../lib/modulesApi";
@@ -34,6 +36,7 @@ const ECHELLE = { 1: "critique", 2: "fragile", 3: "moyen", 4: "solide", 5: "exce
 const SECTIONS = [
   { key: "accueil", icon: "◎", icone: "accueil", label: "Accueil" },
   { key: "point", icon: "◉", icone: "point", label: "Mon point de la semaine" },
+  { key: "compta", icon: "₣", icone: "compta", label: "Ma comptabilité" },
   { key: "plan", icon: "✓", icone: "taches", label: "Mon plan d'action" },
   { key: "seances", icon: "◷", icone: "seances", label: "Mes séances" },
   { key: "diagnostic", icon: "◫", icone: "diagnostic", label: "Mon diagnostic" },
@@ -45,7 +48,7 @@ const SECTIONS = [
 ];
 // Groupes de la barre en verre (le client) : l'accompagnement, puis le contact et le compte.
 const GROUPES = [
-  { titre: "Mon accompagnement", cles: ["accueil", "point", "plan", "seances", "diagnostic", "resultats", "outils", "leadership"] },
+  { titre: "Mon accompagnement", cles: ["accueil", "point", "compta", "plan", "seances", "diagnostic", "resultats", "outils", "leadership"] },
   { titre: "Contact et compte", cles: ["messages", "compte"] },
 ];
 
@@ -567,6 +570,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
   useEffect(() => {
     relancerFichesEnAttente();
     relancerPointEnAttente();
+    relancerComptaEnAttente();
   }, []);
 
   useEffect(() => {
@@ -692,6 +696,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
           <>
             {section === "accueil" && <Accueil client={client} clientId={clientId} actions={actions} seances={seances} indicateurs={indicateurs} taches={taches} setTaches={setTaches} lectureSeule={apercu} onStatut={changerStatut} aller={setSection} />}
             {section === "point" && <PointSemaine clientId={clientId} actions={actions} setActions={setActions} lectureSeule={apercu} />}
+            {section === "compta" && <Comptabilite clientId={clientId} cote="client" accent={VERT} lectureSeule={apercu} />}
             {section === "plan" && <Plan actions={actions} lectureSeule={apercu} onStatut={changerStatut} />}
             {section === "seances" && <Seances seances={seances} />}
             {section === "diagnostic" && <Diagnostic diagnostics={diagnostics} profil={client?.profil} />}

@@ -115,6 +115,7 @@ const TRACES = {
   accueil: "M3 11l9-7 9 7v9h-6v-6H9v6H3z",
   seances: "M4 5h16v15H4zM4 9h16M8 3v4M16 3v4",
   point: "M12 3a9 9 0 100 18 9 9 0 000-18zM8 12l3 3 5-6",
+  compta: "M4 4h16v16H4zM8 9h8M8 13h8M8 17h5",
   diagnostic: "M9 3h6v3H9zM15 5h3v16H6V5h3M9 12h6M9 16h4",
   outils: "M14.5 6.5a4 4 0 00-5 5L4 17l3 3 5.5-5.5a4 4 0 005-5l-2.5 2.5-2.5-.5-.5-2.5z",
   messages: "M4 5h16v11H9l-5 4z",

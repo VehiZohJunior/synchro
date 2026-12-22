@@ -11,6 +11,7 @@ import { DossierSeances } from "./dossier/DossierSeances";
 import { DossierResultats } from "./dossier/DossierResultats";
 import { DossierModules } from "./dossier/DossierModules";
 import { DossierPoints } from "./dossier/DossierPoints";
+import { Comptabilite } from "../../components/compta/Comptabilite";
 import { fetchModulesClient } from "../../lib/modulesApi";
 
 // Modification de la fiche (identité, profil, domaines).
@@ -349,6 +350,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
   const onglets = [
     { key: "synthese", label: "Synthèse" },
     { key: "points", label: "Points de la semaine", compte: points.length || null },
+    { key: "compta", label: "Comptabilité" },
     { key: "modules", label: "Modules", compte: modules.filter((x) => x.statut === "en_cours").length || null },
     { key: "diagnostic", label: "Diagnostic", compte: diagnostics.length || null },
     { key: "plan", label: "Plan d'action", compte: retard ? `${retard} en retard` : actions.length || null },
@@ -407,6 +409,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
         />
       )}
       {onglet === "points" && <DossierPoints client={client} points={points} setPoints={setPoints} semaine={semaine} />}
+      {onglet === "compta" && <Comptabilite clientId={client.id} cote="coach" accent={TOKENS.ember} titre={false} />}
       {onglet === "diagnostic" && <DossierDiagnostic client={client} diagnostics={diagnostics} setDiagnostics={setDiagnostics} />}
       {onglet === "plan" && <DossierPlan client={client} actions={actions} setActions={setActions} />}
       {onglet === "seances" && <DossierSeances client={client} seances={seances} setSeances={setSeances} onClientChange={rafraichirFiche} />}
