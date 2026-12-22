@@ -17,6 +17,7 @@ import { CoachDemandes } from "./CoachDemandes";
 import { CoachApercu } from "./CoachApercu";
 import { fetchDemandes } from "../../lib/demandesApi";
 import { fetchApercu } from "../../lib/dossiersApi";
+import { relancerFichesEnAttente } from "../../lib/fichesStore";
 
 const navCabinet = [
   { key: "apercu", icone: "tableau", label: "Tableau de bord" },
@@ -65,6 +66,8 @@ export function CoachWorkspace({ coachId, profil }) {
       .catch(() => {});
   useEffect(() => {
     compterDemandes();
+    // Les fiches complétées en séance sans réseau partent dès l'ouverture de la tour.
+    relancerFichesEnAttente();
   }, []);
 
   useEffect(() => {

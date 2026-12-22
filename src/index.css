@@ -28,8 +28,16 @@ button {
   font-family: inherit;
 }
 
+/* Feuille remplie préparée pour l'imprimante : invisible à l'écran. */
+.synchro-cache-ecran {
+  display: none;
+}
+
 /* Impression d'une fiche outil : seule la fiche marquée « synchro-impression » sort sur papier. */
 @media print {
+  .synchro-cache-ecran {
+    display: block;
+  }
   body {
     background: #fff;
     padding: 0;

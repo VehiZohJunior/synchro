@@ -2,7 +2,7 @@
 // Le consultant lance un module : ses actions entrent dans le plan d'action, datées à partir du lancement.
 // Il remplit le questionnaire avec le client : le résultat devient un diagnostic (note du domaine).
 // Il commence le suivi d'un repère : le repère devient un indicateur chiffré.
-// Le client lit ses modules (pour ses fiches outils) ; il ne peut rien y modifier.
+// Le client lit ses modules ; il remplit ses fiches outils (worker/fiches.js) mais ne modifie pas le module.
 
 import { moduleParCle, questionsPour, actionsPour, noterQuestionnaire, echeanceAction, REPONSES } from "../shared/modules.js";
 
@@ -84,12 +84,14 @@ export async function handleModules({ request, env, auth, path, method, h }) {
     const { row, mode, mod } = await charger(m[1]);
     coachOnly(mode);
     if (method === "DELETE") {
-      // Retirer un module lancé par erreur : ses actions, questionnaires et repères partent avec lui.
+      // Retirer un module lancé par erreur : ses actions, questionnaires, repères et fiches remplies partent avec lui.
       await env.DB.batch([
         env.DB.prepare("delete from actions where client_id = ? and module = ?").bind(row.client_id, mod.key),
         env.DB.prepare("delete from diagnostics where client_id = ? and module = ?").bind(row.client_id, mod.key),
         env.DB.prepare("delete from mesures where indicateur_id in (select id from indicateurs where client_id = ? and module = ?)").bind(row.client_id, mod.key),
         env.DB.prepare("delete from indicateurs where client_id = ? and module = ?").bind(row.client_id, mod.key),
+        env.DB.prepare("delete from fiches_lignes where client_id = ? and module = ?").bind(row.client_id, mod.key),
+        env.DB.prepare("delete from fiches_saisies where client_id = ? and module = ?").bind(row.client_id, mod.key),
         env.DB.prepare("delete from modules_client where id = ?").bind(row.id),
       ]);
       return json({ ok: true });

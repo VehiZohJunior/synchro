@@ -1,4 +1,5 @@
 import { http } from "./http";
+import { envoyerFichesEnAttente, oublierFiches } from "./fichesStore";
 
 // Petit système d'abonnement : quand la connexion change (connexion,
 // déconnexion, activation), useSession relit l'état depuis le serveur.
@@ -26,8 +27,14 @@ export async function signupCoach({ email, password, nom, code }) {
 }
 
 export async function logout() {
-  await http("POST", "/api/auth/logout");
-  notify();
+  // Les fiches remplies sans réseau partent d'abord ; puis la copie locale est effacée de l'appareil.
+  await envoyerFichesEnAttente();
+  try {
+    await http("POST", "/api/auth/logout");
+  } finally {
+    oublierFiches();
+    notify();
+  }
 }
 
 export const getInvitation = (token) => http("GET", `/api/auth/invitation?token=${encodeURIComponent(token)}`);

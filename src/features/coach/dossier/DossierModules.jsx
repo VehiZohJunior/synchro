@@ -8,7 +8,9 @@ import { lancerModule, changerStatutModule, retirerModule, enregistrerQuestionna
 import { Carte, Libelle, Puce, Erreur, champ, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtNombre } from "../../../components/suivi/ui";
 import { progressionIndicateur } from "../../../components/suivi/Courbe";
 import { FormQuestionnaire, ReponsesQuestionnaire } from "../../../components/suivi/Questionnaire";
-import { FicheOutil } from "../../../components/suivi/FicheOutil";
+import { FicheRemplir } from "../../../components/suivi/FicheRemplir";
+import { resumeFiche } from "../../../../shared/fiches.js";
+import { useFiches } from "../../../lib/fichesStore";
 
 const STATUT_ACTION = { a_faire: ["À faire", MUTED], en_cours: ["En cours", TOKENS.ember], fait: ["Fait", TOKENS.sageText] };
 
@@ -146,6 +148,7 @@ function ModuleLance({ lance, client, actions, diagnostics, indicateurs, onQuest
   const [fiche, setFiche] = useState(null);
   const [retrait, setRetrait] = useState(false);
   const [erreur, setErreur] = useState("");
+  const fiches = useFiches(client.id);
   if (!mod) return null;
 
   const mesActions = actions.filter((a) => a.module === mod.key);
@@ -272,15 +275,34 @@ function ModuleLance({ lance, client, actions, diagnostics, indicateurs, onQuest
       </div>
 
       <Carte>
-        <Libelle>Fiches outils remises au client</Libelle>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: fiche ? 16 : 0 }}>
-          {mod.fiches.map((f) => (
-            <button key={f.key} aria-pressed={fiche === f.key} onClick={() => setFiche(fiche === f.key ? null : f.key)} style={{ ...secondaryBtn, fontSize: 12.5, borderColor: fiche === f.key ? TOKENS.ember : "rgba(255,255,255,0.15)", color: fiche === f.key ? TOKENS.ember : TOKENS.paper }}>
-              {f.titre}
-            </button>
-          ))}
+        <Libelle>Fiches outils du client</Libelle>
+        <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.5, marginBottom: 12 }}>Le client les remplit dans son espace. Vous voyez ici ce qu'il a saisi, et vous pouvez compléter avec lui pendant une séance.</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {mod.fiches.map((f) => {
+            const on = fiche === f.key;
+            const cle = `${mod.key}:${f.key}`;
+            const lignes = Object.values(fiches.lignes).filter((l) => l.module === mod.key && l.fiche === f.key);
+            return (
+              <div key={f.key} style={{ border: on ? `1px solid ${TOKENS.ember}` : "1px solid rgba(255,255,255,0.1)", borderRadius: 12, padding: on ? "0 14px 14px" : 0 }}>
+                <button
+                  type="button"
+                  aria-expanded={on}
+                  onClick={() => setFiche(on ? null : f.key)}
+                  style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 52, padding: on ? "12px 0" : "12px 14px", background: "transparent", border: "none", color: TOKENS.paper, textAlign: "left", cursor: "pointer", fontFamily: "'Inter', sans-serif" }}
+                >
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: "block", fontSize: 14.5, fontWeight: 700 }}>{f.titre}</span>
+                    <span style={{ display: "block", fontSize: 12.5, color: MUTED, marginTop: 2 }}>{resumeFiche(f, fiches.saisies[cle], lignes)}</span>
+                  </span>
+                  <span aria-hidden="true" style={{ color: MUTED, fontSize: 18, transform: on ? "rotate(90deg)" : "none", transition: "transform .15s" }}>
+                    ›
+                  </span>
+                </button>
+                {on && <FicheRemplir clientId={client.id} mod={mod} fiche={f} nom={client.profil === "entreprise" ? client.entreprise : client.nom} accent={TOKENS.ember} cote="coach" />}
+              </div>
+            );
+          })}
         </div>
-        {fiche && <FicheOutil mod={mod} fiche={mod.fiches.find((f) => f.key === fiche)} nom={client.profil === "entreprise" ? client.entreprise : client.nom} />}
       </Carte>
 
       <Erreur texte={erreur} />

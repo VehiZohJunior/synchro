@@ -12,7 +12,9 @@ import { fetchActions, updateAction, fetchSeances, fetchDiagnostics, fetchIndica
 import { logout, changePassword } from "../../lib/auth";
 import { Carte, Libelle, Puce, Niveau, Erreur, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtSeance, fmtNombre, vueParDomaine } from "../../components/suivi/ui";
 import { ReponsesQuestionnaire } from "../../components/suivi/Questionnaire";
-import { FicheOutil } from "../../components/suivi/FicheOutil";
+import { FicheRemplir } from "../../components/suivi/FicheRemplir";
+import { resumeFiche } from "../../../shared/fiches.js";
+import { useFiches, relancerFichesEnAttente } from "../../lib/fichesStore";
 import { moduleParCle } from "../../../shared/modules.js";
 import { fetchModulesClient } from "../../lib/modulesApi";
 import { Courbe, progressionIndicateur } from "../../components/suivi/Courbe";
@@ -375,13 +377,18 @@ function Resultats({ indicateurs }) {
   );
 }
 
-function Outils({ modules, client }) {
+function Outils({ modules, client, clientId, lectureSeule }) {
   const [ouverte, setOuverte] = useState(null);
+  const fiches = useFiches(clientId);
   const liste = modules.map((x) => ({ lance: x, mod: moduleParCle(x.module) })).filter((x) => x.mod);
   const nom = client?.profil === "entreprise" && client?.entreprise ? client.entreprise : client?.nom;
   return (
     <div>
-      <Titre sur="Accompagnement" titre="Mes outils" texte="Les fiches remises par votre consultant. Imprimez-les ou recopiez-les dans un cahier : elles servent chaque jour." />
+      <Titre
+        sur="Accompagnement"
+        titre="Mes outils"
+        texte="Les fiches remises par votre consultant. Remplissez-les ici, sur votre téléphone ou votre ordinateur : tout s'enregistre tout seul, même sans réseau. Votre consultant les voit avant chaque séance."
+      />
       {liste.length === 0 ? (
         <EmptyState text="Votre consultant vous remettra ici vos fiches outils." />
       ) : (
@@ -400,22 +407,33 @@ function Outils({ modules, client }) {
                 ))}
               </ul>
               {mod.notes_profil[client?.profil] && <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.5, marginBottom: 14 }}>{mod.notes_profil[client.profil]}</div>}
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
+              <Libelle style={{ marginTop: 6 }}>Mes fiches à remplir</Libelle>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {mod.fiches.map((f) => {
                   const cle = `${mod.key}:${f.key}`;
                   const on = ouverte === cle;
+                  const lignes = Object.values(fiches.lignes).filter((l) => l.module === mod.key && l.fiche === f.key);
                   return (
-                    <button key={f.key} aria-pressed={on} onClick={() => setOuverte(on ? null : cle)} style={{ ...secondaryBtn, fontSize: 12.5, borderColor: on ? VERT : "rgba(255,255,255,0.15)", color: on ? TOKENS.sageText : TOKENS.paper }}>
-                      {f.titre}
-                    </button>
+                    <div key={f.key} style={{ border: on ? `1px solid ${VERT}` : "1px solid rgba(255,255,255,0.1)", borderRadius: 12, padding: on ? "0 14px 14px" : 0 }}>
+                      <button
+                        type="button"
+                        aria-expanded={on}
+                        onClick={() => setOuverte(on ? null : cle)}
+                        style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 56, padding: on ? "12px 0" : "12px 14px", background: "transparent", border: "none", color: TOKENS.paper, textAlign: "left", cursor: "pointer", fontFamily: "'Inter', sans-serif" }}
+                      >
+                        <span style={{ flex: 1, minWidth: 0 }}>
+                          <span style={{ display: "block", fontSize: 15, fontWeight: 700 }}>{f.titre}</span>
+                          <span style={{ display: "block", fontSize: 12.5, color: MUTED, marginTop: 2 }}>{resumeFiche(f, fiches.saisies[cle], lignes)}</span>
+                        </span>
+                        <span aria-hidden="true" style={{ color: MUTED, fontSize: 18, transform: on ? "rotate(90deg)" : "none", transition: "transform .15s" }}>
+                          ›
+                        </span>
+                      </button>
+                      {on && <FicheRemplir clientId={clientId} mod={mod} fiche={f} nom={nom} accent={VERT} cote="client" lectureSeule={lectureSeule} />}
+                    </div>
                   );
                 })}
               </div>
-              {mod.fiches
-                .filter((f) => ouverte === `${mod.key}:${f.key}`)
-                .map((f) => (
-                  <FicheOutil key={f.key} mod={mod} fiche={f} nom={nom} />
-                ))}
             </Carte>
           ))}
         </div>
@@ -539,6 +557,11 @@ export function EspacePerso({ clientId, client, apercu = false }) {
   const [modules, setModules] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
+
+  // Les fiches remplies sans réseau partent dès l'ouverture de l'espace.
+  useEffect(() => {
+    relancerFichesEnAttente();
+  }, []);
 
   useEffect(() => {
     let vivant = true;
@@ -666,7 +689,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
             {section === "seances" && <Seances seances={seances} />}
             {section === "diagnostic" && <Diagnostic diagnostics={diagnostics} profil={client?.profil} />}
             {section === "resultats" && <Resultats indicateurs={indicateurs} />}
-            {section === "outils" && <Outils modules={modules} client={client} />}
+            {section === "outils" && <Outils modules={modules} client={client} clientId={clientId} lectureSeule={apercu} />}
             {section === "leadership" && <ParcoursSpace clientId={clientId} clientNom={client?.nom} readOnly={apercu} />}
             {section === "messages" && <Messages clientId={clientId} lectureSeule={apercu} />}
             {section === "compte" && <Compte client={client} lectureSeule={apercu} />}
