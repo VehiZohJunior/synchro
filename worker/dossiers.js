@@ -13,6 +13,20 @@ const SENS = ["hausse", "baisse"];
 
 const toDiagnostic = (r) => ({ ...r, evaluations: JSON.parse(r.evaluations || "{}"), partage: !!r.partage });
 
+// Met à jour les libellés « prochaine / dernière séance » de la fiche client (affichés côté client).
+// Exporté : la console dev s'en sert aussi pour réparer un dossier.
+export async function recalculerSeances(env, clientId) {
+  const maintenant = new Date().toISOString().slice(0, 16);
+  const fmt = (s) =>
+    new Date(s + ":00Z").toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+  const next = await env.DB.prepare("select debut from seances where client_id = ? and statut = 'prevue' and debut >= ? order by debut asc limit 1").bind(clientId, maintenant).first();
+  const last = await env.DB.prepare("select debut from seances where client_id = ? and statut = 'faite' order by debut desc limit 1").bind(clientId).first();
+  const prochaine = next ? fmt(next.debut) : "Non planifiée";
+  const derniere = last ? fmt(last.debut) : "Jamais";
+  await env.DB.prepare("update clients set prochaine_seance = ?, derniere_seance = ? where id = ?").bind(prochaine, derniere, clientId).run();
+  return { prochaine_seance: prochaine, derniere_seance: derniere };
+}
+
 export async function handleDossiers({ request, env, auth, path, method, h }) {
   const { HttpError, json, readBody, str, requireCoach, nowIso, clientAccess } = h;
 
@@ -78,17 +92,7 @@ export async function handleDossiers({ request, env, auth, path, method, h }) {
     if (mode !== "coach") throw new HttpError(403, "Réservé au consultant.");
   };
 
-  // Met à jour les libellés « prochaine / dernière séance » de la fiche client (affichés côté client).
-  async function syncSeanceLabels(clientId) {
-    const maintenant = nowIso().slice(0, 16);
-    const fmt = (s) =>
-      new Date(s + ":00Z").toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
-    const next = await env.DB.prepare("select debut from seances where client_id = ? and statut = 'prevue' and debut >= ? order by debut asc limit 1").bind(clientId, maintenant).first();
-    const last = await env.DB.prepare("select debut from seances where client_id = ? and statut = 'faite' order by debut desc limit 1").bind(clientId).first();
-    await env.DB.prepare("update clients set prochaine_seance = ?, derniere_seance = ? where id = ?")
-      .bind(next ? fmt(next.debut) : "Non planifiée", last ? fmt(last.debut) : "Jamais", clientId)
-      .run();
-  }
+  const syncSeanceLabels = (clientId) => recalculerSeances(env, clientId);
 
   let m;
 
@@ -111,6 +115,55 @@ export async function handleDossiers({ request, env, auth, path, method, h }) {
     ).bind(auth.id, maintenant).all();
     const nouvelles = await env.DB.prepare("select count(*) as n from demandes where statut = 'nouvelle'").first();
     return json({ seances_a_venir: seances, actions_en_retard: retards, seances_a_cloturer: aRediger, demandes_nouvelles: nouvelles.n });
+  }
+
+  /* ---------- résultats de tous les clients (espace admin) ---------- */
+  if (path === "/api/console/resultats" && method === "GET") {
+    requireCoach(auth);
+    const today = nowIso().slice(0, 10);
+    const q = (sql) => env.DB.prepare(sql).bind(auth.id).all().then((r) => r.results);
+    const [clients, actions, seances, diags, inds, mes] = await Promise.all([
+      q("select id, nom, profil, entreprise, statut, en_veille, date_debut from clients where coach_id = ? order by created_at"),
+      q("select a.client_id, a.statut, a.echeance from actions a join clients c on c.id = a.client_id where c.coach_id = ?"),
+      q("select s.client_id, s.statut from seances s join clients c on c.id = s.client_id where c.coach_id = ?"),
+      q("select d.client_id, d.date, d.created_at, d.evaluations from diagnostics d join clients c on c.id = d.client_id where c.coach_id = ? order by d.date, d.created_at"),
+      q("select i.* from indicateurs i join clients c on c.id = i.client_id where c.coach_id = ? order by i.created_at"),
+      q("select m.indicateur_id, m.date, m.valeur from mesures m join indicateurs i on i.id = m.indicateur_id join clients c on c.id = i.client_id where c.coach_id = ? order by m.date, m.created_at"),
+    ]);
+    const moyenne = (evals) => {
+      const notes = Object.values(JSON.parse(evals || "{}")).map((e) => e?.note).filter((n) => Number.isInteger(n));
+      return notes.length ? Math.round((notes.reduce((a, b) => a + b, 0) / notes.length) * 10) / 10 : null;
+    };
+    return json(
+      clients.map((c) => {
+        const a = actions.filter((x) => x.client_id === c.id);
+        const d = diags.filter((x) => x.client_id === c.id);
+        const indicateurs = inds
+          .filter((i) => i.client_id === c.id)
+          .map((i) => {
+            const serie = mes.filter((m) => m.indicateur_id === i.id);
+            const actuelle = serie.length ? serie[serie.length - 1].valeur : i.valeur_depart;
+            const progression =
+              i.valeur_cible !== null && i.valeur_cible !== i.valeur_depart
+                ? Math.max(0, Math.min(100, Math.round(((actuelle - i.valeur_depart) / (i.valeur_cible - i.valeur_depart)) * 100)))
+                : null;
+            return { id: i.id, nom: i.nom, unite: i.unite, sens: i.sens, valeur_depart: i.valeur_depart, valeur_cible: i.valeur_cible, valeur_actuelle: actuelle, mesures: serie.length, progression };
+          });
+        return {
+          client_id: c.id,
+          nom: c.nom,
+          profil: c.profil,
+          entreprise: c.entreprise,
+          statut: c.statut,
+          en_veille: !!c.en_veille,
+          date_debut: c.date_debut,
+          actions: { total: a.length, faites: a.filter((x) => x.statut === "fait").length, en_retard: a.filter((x) => x.statut !== "fait" && x.echeance && x.echeance < today).length },
+          seances_faites: seances.filter((x) => x.client_id === c.id && x.statut === "faite").length,
+          diagnostic: d.length ? { points: d.length, moyenne_depart: moyenne(d[0].evaluations), moyenne_actuelle: moyenne(d[d.length - 1].evaluations) } : null,
+          indicateurs,
+        };
+      })
+    );
   }
 
   /* ---------- plan d'action ---------- */

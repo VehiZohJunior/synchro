@@ -1,6 +1,6 @@
 // Briques communes aux écrans du dossier client (console du cabinet).
-import { TOKENS, inputStyle } from "../../../styles/tokens";
-import { DOMAINES, OFFRE_LEADERSHIP } from "../../site/contenu";
+import { TOKENS, inputStyle } from "../../styles/tokens";
+import { DOMAINES, OFFRE_LEADERSHIP } from "../../features/site/contenu";
 
 export const DOMAINES_DOSSIER = [...DOMAINES, { key: OFFRE_LEADERSHIP.key || "leadership", titre: "Leadership" }];
 export const LIBELLE_DOMAINE = Object.fromEntries(DOMAINES_DOSSIER.map((d) => [d.key, d.titre]));

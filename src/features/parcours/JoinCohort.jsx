@@ -29,7 +29,7 @@ export function JoinCohort({ defaultName, onJoined }) {
       <SectionHeader
         eyebrow="Parcours"
         title="Bienvenue dans votre parcours de leadership"
-        subtitle="Quatre niveaux, des activités courtes et un profil personnel. Votre coach valide chaque niveau."
+        subtitle="Quatre niveaux, des activités courtes et un profil personnel. Votre consultant valide chaque niveau."
         accent={TOKENS.sage}
       />
       <Card style={{ maxWidth: 460 }}>
@@ -40,7 +40,7 @@ export function JoinCohort({ defaultName, onJoined }) {
             <input value={nom} onChange={(e) => setNom(e.target.value)} required maxLength={80} autoComplete="name" style={{ ...inputStyle, width: "100%", marginTop: 6 }} />
           </label>
           <label style={{ fontSize: 13, color: "rgba(246,244,239,0.7)" }}>
-            Code de votre cohorte (donné par votre coach)
+            Code de votre cohorte (donné par votre consultant)
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}

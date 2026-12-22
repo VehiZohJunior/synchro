@@ -11,8 +11,10 @@ const notify = () => listeners.forEach((fn) => fn());
 
 export const getMe = () => http("GET", "/api/auth/me");
 
-export async function login(email, password) {
-  const data = await http("POST", "/api/auth/login", { email, password });
+// espace : "client" (MON ESPACE PERSO) ou "tour" (tour de contrôle). Le serveur refuse un compte
+// qui n'appartient pas à l'espace demandé, avec le même message qu'un mauvais mot de passe.
+export async function login(email, password, espace) {
+  const data = await http("POST", "/api/auth/login", { email, password, espace });
   notify();
   return data;
 }

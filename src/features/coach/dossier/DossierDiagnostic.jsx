@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TOKENS, primaryBtn, secondaryBtn, ghostIconBtn } from "../../../styles/tokens";
 import { EmptyState } from "../../../components/Shared";
 import { addDiagnostic, updateDiagnostic, removeDiagnostic } from "../../../lib/dossiersApi";
-import { Carte, Libelle, Puce, Niveau, Erreur, champ, zone, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour } from "./ui";
+import { Carte, Libelle, Puce, Niveau, Erreur, champ, zone, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour } from "../../../components/suivi/ui";
 
 const ECHELLE = { 1: "Critique", 2: "Fragile", 3: "Moyen", 4: "Solide", 5: "Excellent" };
 

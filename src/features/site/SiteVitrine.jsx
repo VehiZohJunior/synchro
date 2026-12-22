@@ -40,7 +40,7 @@ export function SiteVitrine({ connecte }) {
           <a href="#methode">Méthode</a>
           <a href="#diagnostic">Diagnostic</a>
         </nav>
-        <a href="/espace" className="sv-btn sv-btn-clair">{connecte ? "Mon espace" : "Espace client"}</a>
+        <a href="/espace" className="sv-btn sv-btn-clair">Mon espace perso</a>
       </header>
 
       <main id="contenu">
@@ -178,8 +178,7 @@ export function SiteVitrine({ connecte }) {
         <img src={LOGO_SRC} alt="" />
         <p>Cabinet de structuration, d'organisation, de planification et de productivité.</p>
         <nav aria-label="Liens utiles">
-          <a href="/espace">Espace client</a>
-          <a href="/espace">Espace consultant</a>
+          <a href="/espace">Mon espace perso</a>
           <a href="/confidentialite">Confidentialité</a>
         </nav>
         <p className="sv-copyright">© {new Date().getFullYear()} SYNCHRO</p>

@@ -60,3 +60,10 @@ questionnaires, tests.
   - Dossier : Synthèse, Diagnostic (niveaux à bulle, avant / après), Plan d'action (à faire / en cours / fait, retards), Séances (compte rendu), Résultats (indicateurs, courbe, % vers la cible).
   - Tests : dossiers 74/74 + les 4 autres suites (210) au vert.
   - Reste pour l'étape 3 : l'espace client doit afficher le plan d'action, les séances, les diagnostics partagés et les indicateurs (aujourd'hui il montre encore les anciennes tâches et habitudes).
+- **Restructuration en deux mondes : construite le 22 décembre 2026**, vérifiée en local, PAS ENCORE EN LIGNE (demande du fondateur).
+  - **MON ESPACE PERSO** (`/espace`, le client seul) : Accueil, Mon plan d'action (le client fait avancer ses actions), Mes séances (comptes rendus), Mon diagnostic (seulement ce qui est partagé, avant / après), Mes résultats (repères chiffrés, courbe), Programme Leadership, Écrire à mon consultant, Mon compte (téléphone, accord de contact, mot de passe). Remplace l'ancien tableau de bord (tâches / habitudes).
+  - **TOUR DE CONTRÔLE** (`/tour-de-controle`, le fondateur seul, adresse affichée nulle part) : **Espace admin** (tableau de bord, demandes, dossiers, nouveau « Résultats clients », relances, Leadership, Mon organisation, voir l'espace d'un client en lecture seule) et **Console dev** (état du système ; fiche technique de chaque client : débloquer, déconnecter partout, réparer, modifier nom / email / téléphone, mettre en veille / sortir de veille, supprimer avec le nom exact).
+  - Secret : plus de carte « Espace consultant » ni de lien dans le pied du site ; écrans de la tour chargés à part (un client ne les télécharge jamais) ; un client qui tape l'adresse voit le site ; chaque porte refuse les comptes de l'autre espace ; `noindex` sur les espaces privés ; l'API dev répond 404 à un client.
+  - Migration 0006 : `en_veille`, `veille_motif`, `veille_depuis`, `derniere_connexion`.
+  - Tests : tour 51/51 + les 5 autres suites (284) = 335/335 au vert.
+

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { login, signupCoach } from "../../lib/auth";
-import { TOKENS, inputStyle, primaryBtn, ghostIconBtn } from "../../styles/tokens";
+import { TOKENS, inputStyle, primaryBtn } from "../../styles/tokens";
 import { SectionHeader, ErrorNote } from "../../components/Shared";
 
-export function CoachAuth({ onBack }) {
+export function CoachAuth() {
   const [mode, setMode] = useState("login"); // login | signup
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +22,7 @@ export function CoachAuth({ onBack }) {
       if (mode === "signup") {
         await signupCoach({ email, password, nom, code });
       } else {
-        await login(email, password);
+        await login(email, password, "tour");
       }
     } catch (err) {
       setError(err.message || "Une erreur est survenue.");
@@ -33,14 +33,11 @@ export function CoachAuth({ onBack }) {
 
   return (
     <div style={{ minHeight: 620, background: TOKENS.ink, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, position: "relative" }}>
-      <button onClick={onBack} style={{ ...ghostIconBtn, position: "absolute", top: 20, left: 24, fontSize: 12.5, color: "rgba(246,244,239,0.62)" }}>
-        ← Changer d'espace
-      </button>
       <div style={{ maxWidth: 400, width: "100%" }}>
         <SectionHeader
-          eyebrow="Espace consultant"
+          eyebrow="Tour de contrôle"
           title={mode === "login" ? "Connexion" : "Créer votre compte"}
-          subtitle="La console du cabinet : demandes reçues, dossiers clients et suivi."
+          subtitle="Accès réservé au fondateur de SYNCHRO."
         />
         <ErrorNote text={error} />
         {info && (

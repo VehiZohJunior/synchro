@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TOKENS, primaryBtn, ghostIconBtn, priorityColor } from "../../../styles/tokens";
 import { EmptyState } from "../../../components/Shared";
 import { addAction, updateAction, removeAction } from "../../../lib/dossiersApi";
-import { Carte, Libelle, Puce, Erreur, champ, zone, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour } from "./ui";
+import { Carte, Libelle, Puce, Erreur, champ, zone, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour } from "../../../components/suivi/ui";
 
 const COLONNES = [
   { key: "a_faire", label: "À faire" },

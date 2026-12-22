@@ -3,7 +3,7 @@ import { login } from "../../lib/auth";
 import { TOKENS, inputStyle, primaryBtn, ghostIconBtn } from "../../styles/tokens";
 import { SectionHeader, ErrorNote } from "../../components/Shared";
 
-export function ClientAuth({ onBack }) {
+export function ClientAuth() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -15,7 +15,7 @@ export function ClientAuth({ onBack }) {
     setError("");
     setBusy(true);
     try {
-      await login(email, password);
+      await login(email, password, "client");
     } catch (err) {
       setError(err.message || "Identifiants invalides.");
     } finally {
@@ -30,11 +30,11 @@ export function ClientAuth({ onBack }) {
 
   return (
     <div style={{ minHeight: 620, background: TOKENS.ink, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, position: "relative" }}>
-      <button onClick={onBack} style={{ ...ghostIconBtn, position: "absolute", top: 20, left: 24, fontSize: 12.5, color: "rgba(246,244,239,0.62)" }}>
-        ← Changer d'espace
-      </button>
+      <a href="/" style={{ ...ghostIconBtn, position: "absolute", top: 20, left: 24, fontSize: 12.5, color: "rgba(246,244,239,0.62)", textDecoration: "none" }}>
+        ← Retour au site SYNCHRO
+      </a>
       <div style={{ maxWidth: 400, width: "100%" }}>
-        <SectionHeader eyebrow="Espace client" title="Connexion" subtitle="Première visite ? Utilisez le lien d'activation que votre consultant SYNCHRO vous a envoyé." accent={TOKENS.sage} />
+        <SectionHeader eyebrow="Mon espace perso" title="Connexion" subtitle="Première visite ? Utilisez le lien d'activation que votre consultant SYNCHRO vous a envoyé." accent={TOKENS.sage} />
         <ErrorNote text={error} />
         {info && (
           <div style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(107,143,113,0.15)", border: "1px solid rgba(107,143,113,0.4)", color: TOKENS.sageText, fontSize: 13, marginBottom: 14 }}>

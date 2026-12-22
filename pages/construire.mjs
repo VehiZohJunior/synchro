@@ -27,6 +27,8 @@ export default {
       : await env.ASSETS.fetch(request);
     const r = new Response(reponse.body, reponse);
     for (const [k, v] of Object.entries(ENTETES)) if (!r.headers.has(k)) r.headers.set(k, v);
+    // Les espaces privés ne doivent jamais apparaître dans les moteurs de recherche.
+    if (/^\/(espace|activer|tour-de-controle)(\/|$)/.test(url.pathname)) r.headers.set("X-Robots-Tag", "noindex, nofollow");
     return r;
   },
 };

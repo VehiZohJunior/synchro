@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TOKENS, primaryBtn, secondaryBtn, ghostIconBtn } from "../../../styles/tokens";
 import { EmptyState } from "../../../components/Shared";
 import { addSeance, updateSeance, removeSeance } from "../../../lib/dossiersApi";
-import { Carte, Libelle, Puce, Erreur, champ, zone, MUTED, fmtSeance } from "./ui";
+import { Carte, Libelle, Puce, Erreur, champ, zone, MUTED, fmtSeance } from "../../../components/suivi/ui";
 
 const MODES = { presentiel: "Présentiel", visio: "Visio", telephone: "Téléphone" };
 const DUREES = { 30: "30 min", 45: "45 min", 60: "1 h", 90: "1 h 30", 120: "2 h", 180: "3 h" };

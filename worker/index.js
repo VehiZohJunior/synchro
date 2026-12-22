@@ -5,6 +5,7 @@
 import { handleParcours } from "./parcours.js";
 import { handleDemandes, DOMAINES } from "./demandes.js";
 import { handleDossiers } from "./dossiers.js";
+import { handleDev } from "./dev.js";
 
 const COOKIE = "synchro_session";
 const SESSION_DAYS = 30;
@@ -14,7 +15,10 @@ const MAX_FAILURES = 8;
 const FAILURE_WINDOW_MIN = 15;
 
 const CLIENT_COLS =
-  "id, coach_id, nom, email, telephone, focus, statut, prochaine_seance, derniere_seance, consent_auto_contact, invited_at, activated_at, created_at, profil, entreprise, fonction, secteur, domaines, date_debut, demande_id";
+  "id, coach_id, nom, email, telephone, focus, statut, prochaine_seance, derniere_seance, consent_auto_contact, invited_at, activated_at, created_at, profil, entreprise, fonction, secteur, domaines, date_debut, demande_id, en_veille, derniere_connexion";
+
+// Message neutre montré à un client dont le compte est en veille (ne révèle rien de la console).
+const ESPACE_SUSPENDU = "Votre espace est momentanément suspendu. Contactez votre consultant SYNCHRO.";
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -115,7 +119,7 @@ function sessionCookie(token, secure, maxAgeSeconds) {
   return `${COOKIE}=${token}; HttpOnly; ${secure ? "Secure; " : ""}SameSite=Lax; Path=/; Max-Age=${maxAgeSeconds}`;
 }
 
-const toClient = (row) => (row ? { ...row, consent_auto_contact: !!row.consent_auto_contact, domaines: JSON.parse(row.domaines || "[]") } : null);
+const toClient = (row) => (row ? { ...row, consent_auto_contact: !!row.consent_auto_contact, en_veille: !!row.en_veille, domaines: JSON.parse(row.domaines || "[]") } : null);
 const toTask = (row) => (row ? { ...row, fait: !!row.fait } : null);
 const toHabit = (row) => (row ? { ...row, fait_aujourd_hui: !!row.fait_aujourd_hui } : null);
 
@@ -133,7 +137,8 @@ async function getAuth(request, env) {
     return row ? { role: "coach", id: row.id, profile: row } : null;
   }
   const row = await env.DB.prepare(`select ${CLIENT_COLS} from clients where id = ?`).bind(session.account_id).first();
-  return row ? { role: "client", id: row.id, profile: toClient(row) } : null;
+  if (!row || row.en_veille) return null;
+  return { role: "client", id: row.id, profile: toClient(row) };
 }
 
 function requireAuth(auth) {
@@ -230,17 +235,23 @@ async function handleLogin(request, env) {
   let account = await env.DB.prepare("select id, password_hash from coaches where email = ?").bind(email).first();
   if (!account) {
     role = "client";
-    account = await env.DB.prepare("select id, password_hash from clients where email = ?").bind(email).first();
+    account = await env.DB.prepare("select id, password_hash, en_veille from clients where email = ?").bind(email).first();
   }
   // Même si le compte n'existe pas, on fait un calcul de hash (temps de réponse comparable).
   let ok = false;
   if (account?.password_hash && password.length <= 200) ok = await verifyPassword(password, account.password_hash);
   else await hashPassword(password.slice(0, 200));
+  // Chaque porte n'ouvre que son espace : un compte client ne passe pas par la tour de contrôle,
+  // et inversement. Réponse identique à un mauvais mot de passe, pour ne rien révéler.
+  const espaceAttendu = body.espace === "tour" ? "coach" : body.espace === "client" ? "client" : null;
+  if (ok && espaceAttendu && espaceAttendu !== role) ok = false;
   if (!ok) {
     await env.DB.prepare("insert into login_failures (email, at) values (?, ?)").bind(email, nowIso()).run();
     throw new HttpError(401, "Email ou mot de passe incorrect.");
   }
   await env.DB.prepare("delete from login_failures where email = ?").bind(email).run();
+  if (role === "client" && account.en_veille) throw new HttpError(403, ESPACE_SUSPENDU);
+  if (role === "client") await env.DB.prepare("update clients set derniere_connexion = ? where id = ?").bind(nowIso(), account.id).run();
   purgeExpired(env).catch(() => {});
   const headers = await startSession(env, request, role, account.id);
   const auth = await getAuthById(env, role, account.id);
@@ -281,7 +292,7 @@ async function findInvitation(env, token) {
   const inv = await env.DB.prepare("select token_hash, client_id, kind, expires_at from invitations where token_hash = ?")
     .bind(await sha256Hex(token))
     .first();
-  if (!inv || inv.expires_at < nowIso()) throw new HttpError(404, "Lien invalide ou expiré. Demandez à votre coach de vous en envoyer un nouveau.");
+  if (!inv || inv.expires_at < nowIso()) throw new HttpError(404, "Lien invalide ou expiré. Demandez à votre consultant de vous en envoyer un nouveau.");
   return inv;
 }
 
@@ -294,6 +305,8 @@ async function handleInvitationInfo(url, env) {
 async function handleActivate(request, env) {
   const body = await readBody(request);
   const inv = await findInvitation(env, body.token);
+  const veille = await env.DB.prepare("select en_veille from clients where id = ?").bind(inv.client_id).first();
+  if (veille?.en_veille) throw new HttpError(403, ESPACE_SUSPENDU);
   const password = validPassword(body.password);
   if (inv.kind === "invite" && body.consent !== true) {
     throw new HttpError(400, "Le consentement est requis pour activer votre compte.");
@@ -442,8 +455,9 @@ async function patchClient(request, env, auth, clientId) {
 
 async function inviteClient(request, env, auth, clientId) {
   requireCoach(auth);
-  const client = await env.DB.prepare("select id, nom, activated_at from clients where id = ? and coach_id = ?").bind(clientId, auth.id).first();
+  const client = await env.DB.prepare("select id, nom, activated_at, en_veille from clients where id = ? and coach_id = ?").bind(clientId, auth.id).first();
   if (!client) throw new HttpError(404, "Client introuvable.");
+  if (client.en_veille) throw new HttpError(409, "Ce client est en veille : sortez-le de veille (console dev) avant de lui envoyer un lien.");
   const token = randomToken();
   const kind = client.activated_at ? "reset" : "invite";
   const now = nowIso();
@@ -651,6 +665,8 @@ async function route(request, env) {
   if (demandes) return demandes;
   const dossiers = await handleDossiers({ request, env, auth, path, method, h });
   if (dossiers) return dossiers;
+  const dev = await handleDev({ request, env, auth, path, method, h: { ...h, emailTaken, validEmail, toClient, CLIENT_COLS } });
+  if (dev) return dev;
 
   const parcours = await handleParcours({
     request,

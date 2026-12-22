@@ -9,7 +9,9 @@ import { CoachHabits } from "./CoachHabits";
 import { CoachFocus } from "./CoachFocus";
 import { CoachClients } from "./CoachClients";
 import { CoachReminders } from "./CoachReminders";
-import { ClientDashboard } from "../client/ClientDashboard";
+import { EspacePerso } from "../client/EspacePerso";
+import { CoachResultats } from "./CoachResultats";
+import { ConsoleDev } from "../dev/ConsoleDev";
 import { CoachParcours } from "../parcours/CoachParcours";
 import { CoachDemandes } from "./CoachDemandes";
 import { CoachApercu } from "./CoachApercu";
@@ -19,8 +21,13 @@ const navCabinet = [
   { key: "apercu", icon: "◫", label: "Tableau de bord" },
   { key: "demandes", icon: "✉", label: "Demandes" },
   { key: "clients", icon: "◆", label: "Dossiers clients" },
+  { key: "resultats", icon: "↗", label: "Résultats clients" },
   { key: "reminders", icon: "☏", label: "Relances" },
   { key: "parcours", icon: "◈", label: "Programme Leadership" },
+];
+const navDev = [
+  { key: "etat", icon: "◉", label: "État du système" },
+  { key: "comptes", icon: "⚙", label: "Comptes clients" },
 ];
 const navPerso = [
   { key: "tasks", icon: "✓", label: "Mes tâches" },
@@ -28,16 +35,22 @@ const navPerso = [
   { key: "focus", icon: "◷", label: "Focus" },
 ];
 
+// TOUR DE CONTRÔLE : l'espace du fondateur, invisible des clients.
+// Deux espaces : ESPACE ADMIN (accompagnement des clients) et CONSOLE DEV (veille technique).
 export function CoachWorkspace({ coachId }) {
+  const [espace, setEspace] = useState("admin"); // admin | dev
   const [tab, setTab] = useState("apercu");
+  const [vueDev, setVueDev] = useState("etat");
   // Ouverture directe d'un dossier (depuis le tableau de bord) ou création depuis une demande du site.
   const [ouvrir, setOuvrir] = useState(null); // { n, id, onglet }
   const [brouillon, setBrouillon] = useState(null);
   const aller = (cle, clientId, onglet) => {
     setPreviewClientId(null);
     setOuvrir(clientId ? { n: Date.now(), id: clientId, onglet } : null);
+    setEspace("admin");
     setTab(cle);
   };
+  const rechargerRoster = () => fetchClients(coachId).then(setRoster);
   const [nouvelles, setNouvelles] = useState(0);
   const [roster, setRoster] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -90,12 +103,50 @@ export function CoachWorkspace({ coachId }) {
   return (
     <div className="synchro-coach-shell" style={{ display: "flex", minHeight: 640, borderRadius: 20, overflow: "hidden" }}>
       <div className="synchro-sidebar" style={{ width: 230, flexShrink: 0, background: TOKENS.ink, padding: "26px 16px", display: "flex", flexDirection: "column" }}>
-        <div style={{ padding: "0 6px", marginBottom: 6 }}>
-          <div style={{ fontSize: 11, color: TOKENS.ember, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>Espace consultant</div>
+        <div style={{ padding: "0 6px", marginBottom: 12 }}>
+          <div style={{ fontSize: 11, color: TOKENS.ember, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.8 }}>Tour de contrôle</div>
         </div>
-        <button onClick={() => logout()} style={{ ...ghostIconBtn, textAlign: "left", fontSize: 11.5, marginBottom: 24, color: "rgba(246,244,239,0.62)" }}>
+        <div role="tablist" aria-label="Espaces de la tour de contrôle" style={{ display: "flex", gap: 4, padding: 4, borderRadius: 12, background: "rgba(255,255,255,0.05)", marginBottom: 10 }}>
+          {[
+            ["admin", "Espace admin"],
+            ["dev", "Console dev"],
+          ].map(([k, l]) => (
+            <button
+              key={k}
+              role="tab"
+              aria-selected={espace === k}
+              onClick={() => {
+                setPreviewClientId(null);
+                setEspace(k);
+              }}
+              style={{
+                flex: 1,
+                padding: "8px 4px",
+                borderRadius: 9,
+                border: "none",
+                cursor: "pointer",
+                fontSize: 12,
+                fontWeight: 700,
+                background: espace === k ? TOKENS.ember : "transparent",
+                color: espace === k ? TOKENS.ink : "rgba(246,244,239,0.72)",
+              }}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        <button onClick={() => logout()} style={{ ...ghostIconBtn, textAlign: "left", fontSize: 11.5, marginBottom: 20, color: "rgba(246,244,239,0.62)" }}>
           ← Se déconnecter
         </button>
+        {espace === "dev" && (
+          <div className="synchro-nav-row" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 20 }}>
+            {navDev.map((n) => (
+              <NavItem key={n.key} active={vueDev === n.key} onClick={() => setVueDev(n.key)} icon={n.icon} label={n.label} />
+            ))}
+          </div>
+        )}
+        {espace === "admin" && (
+        <>
         <div className="synchro-nav-row" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
           {navCabinet.map((n) => (
             <NavItem
@@ -118,7 +169,7 @@ export function CoachWorkspace({ coachId }) {
 
         <div style={{ padding: "14px 12px", borderRadius: 12, background: "rgba(107,143,113,0.08)", border: "1px solid rgba(107,143,113,0.25)", marginBottom: 20 }}>
           <div style={{ fontSize: 11, color: TOKENS.sageText, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>
-            Prévisualiser un client
+            Voir l'espace d'un client
           </div>
           <select
             value={pickerValue}
@@ -140,6 +191,8 @@ export function CoachWorkspace({ coachId }) {
             Voir son espace
           </button>
         </div>
+        </>
+        )}
         <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: "18px 10px", borderRadius: 14, background: "rgba(255,255,255,0.04)" }}>
           <FocusRing size={70} stroke={7} progress={dayProgress} color={TOKENS.ember} label={`${Math.round(dayProgress * 100)}%`} />
           <div style={{ fontSize: 11.5, color: "rgba(246,244,239,0.62)", textAlign: "center", lineHeight: 1.4 }}>
@@ -167,7 +220,7 @@ export function CoachWorkspace({ coachId }) {
               }}
             >
               <span>
-                Vous consultez l'espace de <strong>{previewClient?.nom}</strong> en tant que consultant.
+                Vous voyez <strong>MON ESPACE PERSO</strong> de {previewClient?.nom} tel qu'il le voit (lecture seule).
               </span>
               <button
                 onClick={() => {
@@ -176,13 +229,18 @@ export function CoachWorkspace({ coachId }) {
                 }}
                 style={{ ...secondaryBtn, padding: "6px 14px", fontSize: 12 }}
               >
-                ← Retour à la console
+                ← Retour à l'espace admin
               </button>
             </div>
-            <ClientDashboard clientId={previewClientId} client={previewClient} previewBanner />
+            <div style={{ borderRadius: 16, overflow: "hidden", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <EspacePerso clientId={previewClientId} client={previewClient} apercu />
+            </div>
           </div>
+        ) : espace === "dev" ? (
+          <ConsoleDev vue={vueDev} onRosterChange={rechargerRoster} />
         ) : (
           <>
+            {tab === "resultats" && <CoachResultats onOuvrir={(id) => aller("clients", id, "synthese")} />}
             {tab === "apercu" && <CoachApercu roster={roster} onAller={aller} />}
             {tab === "demandes" && (
               <CoachDemandes

@@ -109,7 +109,7 @@ function Level({ niveau, readOnly, onBack, onOpenActivity, onSubmit, busy }) {
       <StatusPill statut={st} />
       {v?.commentaire && (
         <Card style={{ marginTop: 14, borderColor: st === "a_reprendre" ? TOKENS.clay : "rgba(255,255,255,0.06)" }}>
-          <b style={{ color: TOKENS.paper }}>Commentaire du coach :</b> <span style={{ color: "rgba(246,244,239,0.85)" }}>{v.commentaire}</span>
+          <b style={{ color: TOKENS.paper }}>Commentaire du consultant :</b> <span style={{ color: "rgba(246,244,239,0.85)" }}>{v.commentaire}</span>
         </Card>
       )}
       <div style={{ display: "flex", flexDirection: "column", gap: 8, margin: "18px 0" }}>
@@ -141,12 +141,12 @@ function Level({ niveau, readOnly, onBack, onOpenActivity, onSubmit, busy }) {
         <h3 style={{ margin: "0 0 6px", fontFamily: "'Fraunces', serif", color: TOKENS.paper }}>Valider le niveau</h3>
         <p style={{ margin: "0 0 12px", color: "rgba(246,244,239,0.65)", fontSize: 13.5, lineHeight: 1.5 }}>
           {st === "en_attente"
-            ? "Votre demande est chez le coach. Vous verrez sa décision ici."
+            ? "Votre demande est chez votre consultant. Vous verrez sa décision ici."
             : st === "validee"
               ? "Ce niveau est validé : votre badge est dans l'onglet Badges."
               : reste > 0
-                ? `Terminez les ${reste} activité${reste > 1 ? "s" : ""} restante${reste > 1 ? "s" : ""} pour soumettre ce niveau à votre coach.`
-                : "Toutes les activités sont faites : soumettez le niveau à votre coach."}
+                ? `Terminez les ${reste} activité${reste > 1 ? "s" : ""} restante${reste > 1 ? "s" : ""} pour soumettre ce niveau à votre consultant.`
+                : "Toutes les activités sont faites : soumettez le niveau à votre consultant."}
         </p>
         {!readOnly && (
           <button onClick={onSubmit} disabled={!canSubmit || busy} style={{ ...primaryBtn(TOKENS.sage), opacity: canSubmit && !busy ? 1 : 0.4 }}>
@@ -191,7 +191,7 @@ function Activity({ activite, niveau, readOnly, journal, onBack, onDone, busy })
       {back}
       <h1 style={{ fontFamily: "'Fraunces', serif", color: TOKENS.paper, fontSize: 26, marginTop: 0 }}>{activite.titre}</h1>
       <p style={{ color: "rgba(246,244,239,0.6)", fontSize: 13.5 }}>
-        Vos réponses restent privées : votre coach voit seulement que l'activité est faite, jamais ce que vous écrivez.
+        Vos réponses restent privées : votre consultant voit seulement que l'activité est faite, jamais ce que vous écrivez.
       </p>
       {readOnly ? (
         <EmptyState text="Les réflexions du client sont privées : vous ne pouvez pas les consulter." />
@@ -276,7 +276,7 @@ function Badges({ etat }) {
             </a>
           </Card>
         ) : (
-          <p style={{ color: "rgba(246,244,239,0.62)" }}>Votre attestation apparaîtra ici quand les {etat.niveaux.length} niveaux seront validés par votre coach.</p>
+          <p style={{ color: "rgba(246,244,239,0.62)" }}>Votre attestation apparaîtra ici quand les {etat.niveaux.length} niveaux seront validés par votre consultant.</p>
         )}
       </div>
     </div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { TOKENS, secondaryBtn } from "../../styles/tokens";
 import { SectionHeader, EmptyState } from "../../components/Shared";
 import { fetchApercu } from "../../lib/dossiersApi";
-import { Carte, Libelle, Erreur, MUTED, fmtSeance, fmtJour } from "./dossier/ui";
+import { Carte, Libelle, Erreur, MUTED, fmtSeance, fmtJour } from "../../components/suivi/ui";
 
 // Tableau de bord du cabinet : ce qui demande une action aujourd'hui.
 export function CoachApercu({ roster, onAller }) {

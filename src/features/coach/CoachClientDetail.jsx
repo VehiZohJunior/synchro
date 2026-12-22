@@ -4,7 +4,7 @@ import { fetchClientNote, fetchCoachPrivateNote, upsertCoachPrivateNote, updateC
 import { fetchActions, fetchSeances, fetchDiagnostics, fetchIndicateurs } from "../../lib/dossiersApi";
 import { InviteLinkBox } from "./InviteLinkBox";
 import { waLink, smsLink, telLink, buildReminderMessage } from "../../lib/reminders";
-import { Onglets, Carte, Libelle, Puce, ProfilPuce, ChoixDomaines, Erreur, champ, zone, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtSeance } from "./dossier/ui";
+import { Onglets, Carte, Libelle, Puce, ProfilPuce, ChoixDomaines, Erreur, champ, zone, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtSeance } from "../../components/suivi/ui";
 import { DossierDiagnostic } from "./dossier/DossierDiagnostic";
 import { DossierPlan } from "./dossier/DossierPlan";
 import { DossierSeances } from "./dossier/DossierSeances";

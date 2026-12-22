@@ -4,7 +4,7 @@ import { SectionHeader, EmptyState } from "../../components/Shared";
 import { addClient, inviteClient } from "../../lib/api";
 import { CoachClientDetail } from "./CoachClientDetail";
 import { InviteLinkBox } from "./InviteLinkBox";
-import { Carte, Libelle, Puce, ProfilPuce, ChoixDomaines, Erreur, champ, MUTED, LIBELLE_DOMAINE, aujourdhui } from "./dossier/ui";
+import { Carte, Libelle, Puce, ProfilPuce, ChoixDomaines, Erreur, champ, MUTED, LIBELLE_DOMAINE, aujourdhui } from "../../components/suivi/ui";
 
 const statusColor = { actif: TOKENS.sage, attention: TOKENS.clay, pause: "rgba(246,244,239,0.4)" };
 const FILTRES = [

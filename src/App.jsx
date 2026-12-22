@@ -1,16 +1,28 @@
-import { useState } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { TOKENS } from "./styles/tokens";
 import { useFonts, useResponsiveStyles } from "./styles/useGlobalStyles";
 import { LOGO_SRC } from "./assets/logo";
 import { useSession } from "./hooks/useSession";
-import { RoleGate } from "./features/auth/RoleGate";
-import { CoachAuth } from "./features/auth/CoachAuth";
 import { ClientAuth } from "./features/auth/ClientAuth";
 import { ActivateAccount } from "./features/auth/ActivateAccount";
-import { CoachWorkspace } from "./features/coach/CoachWorkspace";
-import { ClientDashboard } from "./features/client/ClientDashboard";
+import { EspacePerso } from "./features/client/EspacePerso";
 import { VerifyAttestation } from "./features/parcours/VerifyAttestation";
 import { SiteVitrine } from "./features/site/SiteVitrine";
+
+// La tour de contrôle (et sa porte d'entrée) est chargée à part : un client ne télécharge jamais
+// ses écrans. Son adresse n'est affichée nulle part sur le site ni dans l'espace client.
+export const ADRESSE_TOUR = "/tour-de-controle";
+const TourDeControle = lazy(() => import("./features/coach/CoachWorkspace").then((m) => ({ default: m.CoachWorkspace })));
+const PorteTour = lazy(() => import("./features/auth/CoachAuth").then((m) => ({ default: m.CoachAuth })));
+
+const Attente = () => <div style={{ padding: 60, textAlign: "center", color: "rgba(246,244,239,0.62)" }}>Chargement…</div>;
+
+function Redirection({ vers }) {
+  useEffect(() => {
+    window.location.replace(vers);
+  }, [vers]);
+  return <Attente />;
+}
 
 function Shell({ children }) {
   return (
@@ -54,13 +66,6 @@ function Shell({ children }) {
   );
 }
 
-function AuthGate() {
-  const [space, setSpace] = useState("gate"); // gate | coach | client
-  if (space === "gate") return <RoleGate onChooseCoach={() => setSpace("coach")} onChooseClient={() => setSpace("client")} />;
-  if (space === "coach") return <CoachAuth onBack={() => setSpace("gate")} />;
-  return <ClientAuth onBack={() => setSpace("gate")} />;
-}
-
 export default function App() {
   useFonts();
   useResponsiveStyles();
@@ -68,11 +73,13 @@ export default function App() {
   const path = window.location.pathname;
   const isActivationRoute = path.startsWith("/activer");
   const verifyMatch = path.match(/^\/verifier\/([\w-]{4,40})\/?$/);
-  const isAppRoute = path === "/espace" || path.startsWith("/espace/");
+  const isEspace = path === "/espace" || path.startsWith("/espace/");
+  const isTour = path === ADRESSE_TOUR || path.startsWith(ADRESSE_TOUR + "/");
   const { status, profile } = useSession();
 
-  // Le site public du cabinet : toute adresse qui n'est pas l'application.
-  if (!isAppRoute && !isActivationRoute && !verifyMatch) {
+  // Le site public du cabinet : toute adresse qui n'est pas un espace privé.
+  // Un client qui tape l'adresse de la tour de contrôle voit simplement le site, comme pour une page inconnue.
+  if ((!isEspace && !isTour && !isActivationRoute && !verifyMatch) || (isTour && status === "client")) {
     return <SiteVitrine connecte={status === "coach" || status === "client"} />;
   }
 
@@ -82,13 +89,16 @@ export default function App() {
   } else if (isActivationRoute) {
     content = <ActivateAccount />;
   } else if (status === "loading") {
-    content = <div style={{ padding: 60, textAlign: "center", color: "rgba(246,244,239,0.62)" }}>Chargement…</div>;
+    content = <Attente />;
+  } else if (isTour) {
+    content = <Suspense fallback={<Attente />}>{status === "coach" ? <TourDeControle coachId={profile.id} /> : <PorteTour />}</Suspense>;
   } else if (status === "coach") {
-    content = <CoachWorkspace coachId={profile.id} />;
+    // Le fondateur connecté qui passe par /espace retourne dans sa tour de contrôle.
+    content = <Redirection vers={ADRESSE_TOUR} />;
   } else if (status === "client") {
-    content = <ClientDashboard clientId={profile.id} client={profile} />;
+    content = <EspacePerso clientId={profile.id} client={profile} />;
   } else {
-    content = <AuthGate />;
+    content = <ClientAuth />;
   }
 
   return <Shell>{content}</Shell>;
