@@ -7,7 +7,8 @@
 // integration/modules/04-obligations-oubliees.md, integration/modules/05-depenses-mal-choisies.md,
 // integration/modules/06-dirigeant-fait-tout.md, integration/modules/07-pilotage-jour-le-jour.md,
 // integration/modules/08-pression-entourage.md, integration/modules/09-roles-flous.md,
-// integration/modules/10-tout-dans-les-tetes.md, integration/modules/11-information-circule-mal.md.
+// integration/modules/10-tout-dans-les-tetes.md, integration/modules/11-information-circule-mal.md,
+// integration/modules/12-offre-depassee.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -1159,6 +1160,107 @@ export const MODULES = [
     notes_profil: {
       solo: "L'information circule entre vous, vos clients, vos fournisseurs et vos aides : le module range les commandes et les promesses à un seul endroit, sépare l'activité du personnel, et installe un court tri quotidien des messages.",
       entreprise: "Un seul groupe pour les consignes, la relève à chaque fin de service, et des règles affichées : vous n'avez plus à tout répéter.",
+    },
+  },
+  {
+    key: "offre-depassee",
+    numero: 12,
+    famille: "Le marché",
+    titre: "L'offre dépassée",
+    domaine: "repositionnement",
+    duree_semaines: 6,
+    conseil: "On ne change pas tout d'un coup : on écoute les clients, on garde ce qui marche, on teste en petit avant d'investir. Les chiffres viennent de vos ventes et de ce que disent vos clients, jamais de suppositions.",
+    probleme:
+      "L'activité propose toujours la même chose, de la même façon, alors que les clients, les habitudes et les concurrents ont changé. Les ventes baissent doucement sans qu'on sache pourquoi. Des clients partent ailleurs sans rien dire. On garde des produits ou services qui ne se vendent presque plus, par habitude, pendant que les demandes nouvelles restent sans réponse. Et quand on veut réagir, on se lance dans une nouveauté coûteuse sans l'avoir testée.",
+    buts: [
+      "Savoir quelles offres montent, stagnent ou baissent, à partir de vos propres ventes.",
+      "Écouter au moins 10 clients et observer 3 concurrents.",
+      "Décider, offre par offre : garder, améliorer, arrêter ou créer.",
+      "Savoir dire en une phrase pourquoi un client doit vous choisir.",
+      "Tester une amélioration ou une nouvelle offre en petit, avant d'investir.",
+    ],
+    questions: [
+      { key: "q1", texte: "Vos ventes sont-elles stables ou en hausse sur les 12 derniers mois ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Savez-vous quels produits ou services se vendent le plus, et lesquels se vendent de moins en moins ?", bonne: "oui", profils: TOUS },
+      { key: "q3", texte: "Demandez-vous régulièrement à vos clients ce qu'ils pensent de votre offre et ce qui leur manque ?", bonne: "oui", profils: TOUS },
+      { key: "q4", texte: "Des clients partent-ils chez un concurrent sans que vous sachiez pourquoi ?", bonne: "non", profils: TOUS },
+      { key: "q5", texte: "Savez-vous ce que proposent vos principaux concurrents, et à quel prix ?", bonne: "oui", profils: TOUS },
+      { key: "q6", texte: "Votre offre est-elle la même qu'il y a 3 ans ou plus ?", bonne: "non", profils: TOUS },
+      { key: "q7", texte: "Savez-vous dire en une phrase pourquoi un client devrait vous choisir plutôt qu'un autre ?", bonne: "oui", profils: TOUS },
+      { key: "q8", texte: "Gardez-vous des produits ou services qui ne se vendent presque plus, par habitude ?", bonne: "non", profils: TOUS },
+      { key: "q9", texte: "Avant de lancer quelque chose de nouveau, le testez-vous en petit auprès de quelques clients ?", bonne: "oui", profils: TOUS },
+      { key: "q10", texte: "Vos employés au contact des clients font-ils remonter ce que les clients demandent ou critiquent ?", bonne: "oui", profils: ["entreprise"] },
+      { key: "q11", texte: "Prenez-vous du temps chaque mois pour voir ce qui se fait de nouveau dans votre métier (autres professionnels, réseaux sociaux, salons, formations) ?", bonne: "oui", profils: ["solo"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Voir clair", titre: "Classer ensemble les ventes des 12 derniers mois par produit ou service : ce qui monte, ce qui stagne, ce qui baisse", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Voir clair", titre: "Lister les clients partis ou devenus rares depuis un an", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a3", semaine: 2, etape: "Écouter", titre: "Interroger au moins 10 clients (fidèles, nouveaux et partis) avec la fiche d'entretien", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Écouter", titre: "Demander à l'équipe au contact des clients de noter pendant 2 semaines les demandes et critiques entendues", responsable: "ensemble", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a5", semaine: 3, etape: "Observer", titre: "Observer 3 concurrents : ce qu'ils proposent, leurs prix, ce que les clients disent d'eux", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a5s", semaine: 3, etape: "Observer", titre: "Repérer 3 nouveautés de votre métier : nouveau produit, nouvelle façon de servir, nouvel outil", responsable: "client", priorite: "moyenne", profils: ["solo"] },
+      { key: "a6", semaine: 4, etape: "Décider", titre: "Décider ensemble, offre par offre : garder, améliorer, arrêter ou créer", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a7", semaine: 4, etape: "Décider", titre: "Écrire ensemble en une phrase pourquoi un client doit vous choisir", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a8", semaine: 5, etape: "Tester", titre: "Tester une amélioration ou une nouvelle offre en petit, auprès de 5 à 10 clients, avant d'investir", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a9", semaine: 5, etape: "Tester", titre: "Arrêter ou réduire une offre qui ne se vend plus", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a10", semaine: 6, etape: "Contrôle", titre: "Comparer les ventes et les avis du test avec le départ, puis décider : étendre, corriger ou abandonner", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a11", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Clients interrogés sur ce qu'ils veulent", unite: "clients", sens: "hausse", cible: 10 },
+      { key: "r2", nom: "Chiffre d'affaires du mois", unite: "FCFA", sens: "hausse", cible: null },
+      { key: "r3", nom: "Clients du test qui rachètent ou recommandent", unite: "%", sens: "hausse", cible: null },
+    ],
+    fiches: [
+      {
+        key: "ventes-par-offre",
+        titre: "Mes ventes offre par offre",
+        consigne: "Partez de vos cahiers, factures ou relevés : vos propres chiffres, pas des impressions.",
+        colonnes: ["Produit ou service", "Ventes il y a 12 mois", "Ventes des 3 derniers mois", "Tendance (monte, stable, baisse)", "Ce qu'en disent les clients"],
+        lignes: 12,
+      },
+      {
+        key: "entretien-client",
+        titre: "Entretien client",
+        consigne: "Posez les questions, écoutez sans vous défendre, notez les mots du client. Interrogez des clients fidèles, nouveaux et partis.",
+        champs: ["Client (fidèle, nouveau, parti)", "Pourquoi achetez-vous chez nous", "Ce que vous aimez le plus", "Ce qui vous manque ou vous dérange", "Où achetez-vous ailleurs, et pourquoi", "Ce que vous aimeriez qu'on propose", "Combien seriez-vous prêt à payer pour cela"],
+        exemplaires: 3,
+      },
+      {
+        key: "moi-et-concurrents",
+        titre: "Moi et 3 concurrents",
+        consigne: "Observez comme un client : visitez, demandez un prix, lisez ce que les clients disent. Soyez aussi honnête sur vous que sur eux.",
+        grille: {
+          colonnes: ["Moi", "Concurrent 1", "Concurrent 2", "Concurrent 3"],
+          lignes: [
+            { libelle: "Ce qui est proposé" },
+            { libelle: "Prix" },
+            { libelle: "Qualité" },
+            { libelle: "Délai et disponibilité" },
+            { libelle: "Accueil et service" },
+            { libelle: "Ce que les clients en disent" },
+            { libelle: "Point fort", fort: true },
+            { libelle: "Point faible", fort: true },
+          ],
+        },
+      },
+      {
+        key: "tester-avant-lancer",
+        titre: "Tester avant de lancer",
+        consigne: "Un test se fait en petit : peu de clients, peu de dépenses, et une règle de réussite fixée à l'avance.",
+        etapes: [
+          "Décrire l'offre en une phrase : pour qui, quoi, à quel prix.",
+          "Choisir 5 à 10 clients pour la tester.",
+          "Fixer avant le test ce qui dira que ça marche (par exemple : 6 clients sur 10 rachètent).",
+          "Tester en petite quantité, sans gros achat. Si une grosse dépense est nécessaire, passer d'abord par la fiche « Avant d'investir » du module 5.",
+          "Noter les ventes et les réactions des clients.",
+          "Décider : étendre, corriger ou abandonner.",
+        ],
+      },
+    ],
+    notes_profil: {
+      solo: "Seul face au marché, vous avez besoin d'un rendez-vous mensuel avec les nouveautés de votre métier, en plus de l'écoute de vos clients.",
+      entreprise: "L'équipe au contact des clients entend chaque jour ce qu'ils demandent et critiquent : le module fait remonter ces informations jusqu'à vous.",
     },
   },
 ];

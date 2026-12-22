@@ -92,7 +92,7 @@ export function FicheOutil({ mod, fiche, nom }) {
                 <tr>
                   <th style={{ border: TRAIT, padding: "6px", textAlign: "left", background: "rgba(28,35,33,0.06)", width: "38%" }} />
                   {fiche.grille.colonnes.map((c) => (
-                    <th key={c} style={{ border: TRAIT, padding: "6px", textAlign: "center", background: "rgba(28,35,33,0.06)", fontWeight: 700 }}>
+                    <th key={c} style={{ border: TRAIT, padding: "6px", textAlign: "center", background: "rgba(28,35,33,0.06)", fontWeight: 700, width: `${62 / fiche.grille.colonnes.length}%` }}>
                       {c}
                     </th>
                   ))}
