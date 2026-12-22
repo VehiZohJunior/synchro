@@ -8,7 +8,7 @@
 // integration/modules/06-dirigeant-fait-tout.md, integration/modules/07-pilotage-jour-le-jour.md,
 // integration/modules/08-pression-entourage.md, integration/modules/09-roles-flous.md,
 // integration/modules/10-tout-dans-les-tetes.md, integration/modules/11-information-circule-mal.md,
-// integration/modules/12-offre-depassee.md.
+// integration/modules/12-offre-depassee.md, integration/modules/13-dependance-client-fournisseur.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -1261,6 +1261,92 @@ export const MODULES = [
     notes_profil: {
       solo: "Seul face au marché, vous avez besoin d'un rendez-vous mensuel avec les nouveautés de votre métier, en plus de l'écoute de vos clients.",
       entreprise: "L'équipe au contact des clients entend chaque jour ce qu'ils demandent et critiquent : le module fait remonter ces informations jusqu'à vous.",
+    },
+  },
+  {
+    key: "dependance-client-fournisseur",
+    numero: 13,
+    famille: "Le marché",
+    titre: "La dépendance à un seul client ou fournisseur",
+    domaine: "gestion",
+    duree_semaines: 6,
+    conseil: "On ne lâche pas le gros client : on le garde bien et on construit à côté. La part maximale qu'un seul client peut peser dans les ventes se fixe avec le client, selon son métier.",
+    probleme:
+      "Une grosse part des ventes vient d'un seul client, ou de deux ou trois. Ce client impose ses prix, paie en retard, change ses commandes au dernier moment, et on accepte tout par peur de le perdre. Le jour où il part, réduit ses achats ou ne paie plus, l'activité s'effondre. C'est la même chose du côté des achats : un seul fournisseur pour une matière ou un produit essentiel, et une rupture, une hausse de prix ou un retard suffisent à tout arrêter.",
+    buts: [
+      "Connaître le poids de chaque client dans les ventes, et le nombre de fournisseurs possibles pour chaque achat essentiel.",
+      "Sécuriser la relation avec les gros clients par un accord écrit simple.",
+      "Avoir un fournisseur de secours pour chaque achat essentiel.",
+      "Gagner de nouveaux clients pas à pas, sans attendre que le gros client parte.",
+      "Avoir un plan B écrit si le plus gros client ou le fournisseur principal s'arrête.",
+    ],
+    questions: [
+      { key: "q1", texte: "Savez-vous quelle part de vos ventes fait chacun de vos 5 plus gros clients ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Un seul client pèse-t-il tellement dans vos ventes que son départ mettrait l'activité en danger ?", bonne: "non", profils: TOUS },
+      { key: "q3", texte: "Acceptez-vous d'un client des conditions qui vous gênent (prix trop bas, paiements en retard) par peur de le perdre ?", bonne: "non", profils: TOUS },
+      { key: "q4", texte: "Les accords avec vos gros clients sont-ils écrits (prix, délais de paiement, durée) ?", bonne: "oui", profils: TOUS },
+      { key: "q5", texte: "Cherchez-vous de nouveaux clients régulièrement, même quand le carnet de commandes est plein ?", bonne: "oui", profils: TOUS },
+      { key: "q6", texte: "Pour chaque achat essentiel, avez-vous au moins un deuxième fournisseur possible ?", bonne: "oui", profils: TOUS },
+      { key: "q7", texte: "Un seul fournisseur pourrait-il arrêter votre activité en cas de rupture, de hausse de prix ou de retard ?", bonne: "non", profils: TOUS },
+      { key: "q8", texte: "Savez-vous ce que vous feriez si votre plus gros client partait demain ?", bonne: "oui", profils: TOUS },
+      { key: "q9", texte: "Avez-vous une réserve pour tenir quelques mois si un gros client s'arrête ?", bonne: "oui", profils: TOUS },
+      { key: "q10", texte: "La relation avec chaque gros client repose-t-elle sur plusieurs personnes de l'équipe, et pas sur une seule ?", bonne: "oui", profils: ["entreprise"] },
+      { key: "q11", texte: "Avez-vous au moins 3 clients réguliers, et pas un seul donneur d'ordre ?", bonne: "oui", profils: ["solo"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Mesurer", titre: "Calculer ensemble la part de chaque client dans les ventes des 12 derniers mois", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Mesurer", titre: "Lister les achats essentiels et, pour chacun, le nombre de fournisseurs possibles", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a3", semaine: 2, etape: "Sécuriser", titre: "Proposer à chaque gros client un accord écrit simple : prix, délais de paiement, durée, préavis", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Sécuriser", titre: "Fixer ensemble la part maximale qu'un seul client peut peser dans les ventes", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a5", semaine: 2, etape: "Sécuriser", titre: "Mettre une deuxième personne de l'équipe en contact avec chaque gros client", responsable: "ensemble", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a5s", semaine: 2, etape: "Sécuriser", titre: "Fixer le prix et les conditions minimum en dessous desquels vous refusez une mission", responsable: "ensemble", priorite: "moyenne", profils: ["solo"] },
+      { key: "a6", semaine: 3, etape: "Fournisseurs", titre: "Trouver et contacter un fournisseur de secours pour chaque achat essentiel", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a7", semaine: 3, etape: "Fournisseurs", titre: "Passer une petite commande d'essai chez le fournisseur de secours", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a8", semaine: 4, etape: "Nouveaux clients", titre: "Lister 20 clients possibles qui ressemblent à vos meilleurs clients", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a9", semaine: 4, etape: "Nouveaux clients", titre: "Contacter chaque semaine au moins 5 de ces clients possibles", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a10", semaine: 5, etape: "Plan B", titre: "Écrire ensemble le plan B : ce que vous faites si le plus gros client ou le fournisseur principal s'arrête", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a11", semaine: 5, etape: "Plan B", titre: "Calculer combien de mois l'activité tiendrait sans le plus gros client", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a12", semaine: 6, etape: "Contrôle", titre: "Recalculer la part du plus gros client et le nombre de clients des 3 derniers mois", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a13", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Part du plus gros client dans les ventes", unite: "%", sens: "baisse", cible: null },
+      { key: "r2", nom: "Clients qui ont acheté ces 3 derniers mois", unite: "clients", sens: "hausse", cible: null },
+      { key: "r3", nom: "Achats essentiels qui ont au moins 2 fournisseurs", unite: "%", sens: "hausse", cible: 100 },
+    ],
+    fiches: [
+      {
+        key: "poids-clients",
+        titre: "Le poids de mes clients",
+        consigne: "Part d'un client = ses ventes ÷ total des ventes × 100. Partez de vos cahiers, factures ou relevés.",
+        colonnes: ["Client", "Ventes des 12 derniers mois", "Part des ventes (%)", "Paie à l'heure ?", "Accord écrit ?"],
+        lignes: 12,
+      },
+      {
+        key: "fournisseurs-essentiels",
+        titre: "Mes fournisseurs essentiels",
+        consigne: "Un achat est essentiel si son absence arrête l'activité. Pour chacun, trouvez un fournisseur de secours et faites un essai.",
+        colonnes: ["Achat essentiel", "Fournisseur actuel", "Fournisseur de secours", "Prix et délai du secours", "Essai fait le"],
+        lignes: 10,
+      },
+      {
+        key: "accord-gros-client",
+        titre: "Accord avec un gros client",
+        consigne: "À remplir et signer avec le client. Ce modèle simple ne remplace pas un contrat rédigé par un professionnel du droit pour les gros montants.",
+        champs: ["Client", "Ce qui est fourni", "Prix", "Délai de paiement", "En cas de retard de paiement", "Durée de l'accord", "Préavis avant d'arrêter", "Date et signatures"],
+        exemplaires: 1,
+      },
+      {
+        key: "plan-b",
+        titre: "Mon plan B",
+        consigne: "À écrire à froid, quand tout va bien. Le jour où il servira, vous n'aurez pas le temps d'y réfléchir.",
+        champs: ["Si mon plus gros client s'arrête : ce que je fais la première semaine", "Les clients que je contacte en premier", "Les dépenses que je réduis", "Combien de mois ma réserve me laisse", "Si mon fournisseur principal s'arrête : à qui je commande", "Ce que je dis à mes clients"],
+        exemplaires: 1,
+      },
+    ],
+    notes_profil: {
+      solo: "Le risque est souvent un seul donneur d'ordre : fixez vos conditions minimum et construisez au moins 3 clients réguliers.",
+      entreprise: "Un gros client ne doit pas dépendre d'une seule personne de l'équipe : si elle part, le client peut partir avec elle. Une deuxième personne le connaît et le suit.",
     },
   },
 ];
