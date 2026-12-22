@@ -1,0 +1,240 @@
+import { useEffect, useState } from "react";
+
+// Barre de menu « en verre » repliable (tour de contrôle, puis Mon espace perso).
+// Dépliée : icônes + noms, sections, compteurs. Repliée : une colonne d'icônes, le nom apparaît
+// dans une bulle au survol ou au clavier. Sur téléphone, elle reste dépliée en haut de l'écran.
+
+const CSS_BARRE = `
+.tb { --paper:#F6F4EF; --ember:#E2711D; --ink:#1C2321; --sage:#6B8F71;
+  position:relative; z-index:3; flex-shrink:0; width:258px; margin:14px 0 14px 14px; padding:16px 12px 14px;
+  display:flex; flex-direction:column; border-radius:22px; color:var(--paper); font-family:'Inter',sans-serif;
+  background:linear-gradient(165deg, rgba(246,244,239,0.11), rgba(246,244,239,0.035));
+  border:1px solid rgba(246,244,239,0.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 18px 44px rgba(0,0,0,0.38);
+  backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%);
+  transition:width .38s cubic-bezier(.4,0,.2,1); }
+.tb-replie { width:78px; }
+.tb button { font-family:inherit; }
+.tb-tete { display:flex; align-items:center; gap:11px; padding:2px 6px 14px; min-height:50px; }
+.tb-logo { width:38px; height:38px; flex-shrink:0; border-radius:12px; background:var(--ember); color:var(--ink);
+  display:flex; align-items:center; justify-content:center; font:700 19px 'Fraunces',serif; box-shadow:0 6px 14px rgba(226,113,29,0.35); }
+.tb-marque b { display:block; font-size:13.5px; letter-spacing:.2px; }
+.tb-marque span { display:block; font-size:11.5px; color:rgba(246,244,239,0.6); }
+.tb-replier { position:absolute; top:22px; right:-13px; width:26px; height:26px; border-radius:50%; cursor:pointer; padding:0;
+  display:flex; align-items:center; justify-content:center; color:var(--paper);
+  background:rgba(40,48,46,0.92); border:1px solid rgba(246,244,239,0.22); box-shadow:0 4px 10px rgba(0,0,0,0.35); }
+.tb-replier svg { transition:transform .38s ease; }
+.tb-replie .tb-replier svg { transform:rotate(180deg); }
+.tb-texte { white-space:nowrap; overflow:hidden; min-width:0; transition:opacity .2s ease .14s; }
+.tb-replie .tb-texte { opacity:0; width:0; flex:0 0 0; transition-delay:0s; }
+
+.tb-bascule { display:flex; gap:4px; padding:4px; border-radius:13px; background:rgba(0,0,0,0.22); margin-bottom:6px; }
+.tb-replie .tb-bascule { flex-direction:column; }
+.tb-bascule button { position:relative; flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:8px 6px; border:none;
+  border-radius:10px; background:transparent; color:rgba(246,244,239,0.72); font-size:12px; font-weight:700; cursor:pointer; }
+.tb-bascule button[aria-selected="true"] { background:var(--ember); color:var(--ink); }
+
+.tb-section { display:flex; flex-direction:column; gap:3px; }
+.tb-titre-section { padding:14px 12px 6px; font-size:10.5px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:rgba(246,244,239,0.48);
+  white-space:nowrap; overflow:hidden; }
+.tb-replie .tb-titre-section { font-size:0; padding:12px 0 8px; }
+.tb-replie .tb-titre-section::before { content:""; display:block; height:1px; margin:0 16px; background:rgba(246,244,239,0.16); }
+.tb-item { position:relative; display:flex; align-items:center; gap:12px; width:100%; padding:10px 12px; border-radius:12px;
+  border:1px solid transparent; background:none; color:rgba(246,244,239,0.76); font-size:13.5px; font-weight:600; text-align:left; cursor:pointer;
+  transition:background .2s, color .2s; }
+.tb-replie .tb-item, .tb-replie .tb-bascule button { justify-content:center; padding-left:0; padding-right:0; }
+.tb-item:hover { background:rgba(246,244,239,0.07); color:var(--paper); }
+.tb-item[aria-current="page"] { color:#fff; border-color:rgba(246,244,239,0.22);
+  background:linear-gradient(180deg, rgba(246,244,239,0.17), rgba(246,244,239,0.07));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.18), 0 6px 16px rgba(0,0,0,0.25); }
+.tb-item[aria-current="page"] .tb-icone { color:var(--ember); }
+.tb-icone { width:20px; height:20px; flex-shrink:0; }
+.tb-badge { margin-left:auto; min-width:22px; height:20px; padding:0 7px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; background:rgba(246,244,239,0.13); color:var(--paper); }
+.tb-badge-alerte { background:var(--ember); color:var(--ink); }
+.tb-replie .tb-badge { position:absolute; top:4px; left:calc(50% + 4px); min-width:16px; height:16px; padding:0 4px; margin:0; font-size:9.5px; }
+.tb-replie .tb-badge:not(.tb-badge-alerte) { display:none; }
+
+.tb-replie .tb-item::after, .tb-replie .tb-bascule button::after { content:attr(data-label); position:absolute; left:calc(100% + 16px); top:50%;
+  transform:translate(-4px,-50%); padding:6px 11px; border-radius:9px; white-space:nowrap; pointer-events:none; opacity:0; z-index:5;
+  background:rgba(28,35,33,0.95); border:1px solid rgba(246,244,239,0.18); color:var(--paper); font-size:12px; font-weight:600;
+  box-shadow:0 6px 16px rgba(0,0,0,0.35); transition:opacity .15s, transform .15s; }
+.tb-replie .tb-item:hover::after, .tb-replie .tb-item:focus-visible::after,
+.tb-replie .tb-bascule button:hover::after, .tb-replie .tb-bascule button:focus-visible::after { opacity:1; transform:translate(0,-50%); }
+
+.tb-bloc { margin:16px 2px 4px; }
+.tb-replie .tb-bloc { display:none; }
+.tb-bloc-replie { display:none; }
+.tb-replie .tb-bloc-replie { display:flex; margin-top:6px; }
+.tb-extra { margin-top:auto; padding-top:16px; }
+.tb-replie .tb-extra { display:none; }
+.tb-pied { display:flex; align-items:center; gap:10px; margin-top:14px; padding:10px; border-radius:14px; background:rgba(0,0,0,0.2);
+  border:1px solid rgba(246,244,239,0.08); }
+.tb-replie .tb-pied { flex-direction:column; padding:10px 0; margin-top:auto; }
+.tb-avatar { width:34px; height:34px; flex-shrink:0; border-radius:50%; background:var(--sage); color:var(--ink); display:flex; align-items:center;
+  justify-content:center; font-weight:700; font-size:13px; position:relative; }
+.tb-avatar::after { content:""; position:absolute; right:-1px; bottom:-1px; width:10px; height:10px; border-radius:50%; background:#86AD8C;
+  border:2px solid #232a28; }
+.tb-pied .tb-texte { flex:1; }
+.tb-replie .tb-pied .tb-texte { display:none; }
+.tb-pied .tb-texte b { display:block; font-size:13px; overflow:hidden; text-overflow:ellipsis; }
+.tb-pied .tb-texte span { display:block; font-size:11.5px; color:rgba(246,244,239,0.58); }
+.tb-pied .tb-item { width:auto; padding:8px; }
+.tb a:focus-visible, .tb button:focus-visible, .tb select:focus-visible { outline:3px solid var(--ember); outline-offset:2px; }
+
+@media (max-width: 760px) {
+  .tb { width:auto; margin:12px 12px 0; padding:12px; }
+  .tb-replier { display:none; }
+  .tb-section { flex-direction:row; flex-wrap:wrap; gap:6px; }
+  .tb-titre-section { width:100%; padding:10px 4px 2px; }
+  .tb-item { width:auto; flex:1 1 auto; padding:9px 12px; }
+  .tb-extra { display:none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb, .tb-texte, .tb-replier svg { transition:none; }
+}
+`;
+
+const TRACES = {
+  tableau: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  demandes: "M3 6h18v12H3zM3 7l9 6 9-6",
+  dossiers: "M3 7h7l2 2h9v10H3z",
+  resultats: "M3 17l6-6 4 4 8-8M15 7h6v6",
+  relances: "M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20h4",
+  programme: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
+  taches: "M4 4h16v16H4zM8 12l3 3 5-6",
+  habitudes: "M20 12a8 8 0 11-3-6.2M20 4v5h-5",
+  focus: "M12 21a9 9 0 110-18 9 9 0 010 18zM12 16a4 4 0 110-8 4 4 0 010 8z",
+  etat: "M3 12h4l3-7 4 14 3-7h4",
+  comptes: "M9 11a4 4 0 110-8 4 4 0 010 8zM2 21v-1a6 6 0 0112 0v1M16 3.5a4 4 0 010 7M18 14a6 6 0 014 6v1",
+  admin: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z",
+  dev: "M4 5h16v14H4zM8 10l3 2-3 2M13 15h4",
+  voir: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 110-6 3 3 0 010 6z",
+  sortie: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
+  chevron: "M15 6l-6 6 6 6",
+};
+
+export function Icone({ nom, taille }) {
+  return (
+    <svg className="tb-icone" style={taille ? { width: taille, height: taille } : undefined} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={TRACES[nom] || TRACES.tableau} />
+    </svg>
+  );
+}
+
+function useEstTelephone() {
+  const requete = "(max-width: 760px)";
+  const [tel, setTel] = useState(() => typeof window !== "undefined" && window.matchMedia(requete).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(requete);
+    const maj = () => setTel(mq.matches);
+    mq.addEventListener("change", maj);
+    return () => mq.removeEventListener("change", maj);
+  }, []);
+  return tel;
+}
+
+function Badge({ badge }) {
+  if (!badge || !badge.n) return null;
+  return <span className={"tb-badge" + (badge.alerte ? " tb-badge-alerte" : "")}>{badge.n > 99 ? "99+" : badge.n}</span>;
+}
+
+/**
+ * cleMemoire : clé localStorage pour garder la barre repliée ou dépliée d'une visite à l'autre.
+ * marque : { initiale, titre, sousTitre }
+ * bascules : [{ key, label, icone, actif, onClick }] (facultatif : choix d'espace en haut)
+ * sections : [{ titre?, items: [{ key, label, icone, actif, onClick, badge?: { n, alerte } }] }]
+ * bloc : contenu affiché seulement barre dépliée ; blocReplie : { label, icone } montré barre repliée (déplie la barre)
+ * extra : contenu en bas, barre dépliée seulement ; pied : { nom, detail, onSortir }
+ */
+export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocReplie, extra, pied, label }) {
+  const tel = useEstTelephone();
+  const [replieChoix, setReplieChoix] = useState(() => {
+    try {
+      return localStorage.getItem(cleMemoire) === "repliee";
+    } catch {
+      return false;
+    }
+  });
+  const replie = replieChoix && !tel;
+  const basculer = (valeur) => {
+    setReplieChoix(valeur);
+    try {
+      localStorage.setItem(cleMemoire, valeur ? "repliee" : "depliee");
+    } catch {
+      /* stockage indisponible : la barre garde son état pour cette visite seulement */
+    }
+  };
+
+  return (
+    <nav className={"tb" + (replie ? " tb-replie" : "")} aria-label={label}>
+      <style>{CSS_BARRE}</style>
+      <div className="tb-tete">
+        <span className="tb-logo" aria-hidden="true">{marque.initiale}</span>
+        <span className="tb-marque tb-texte">
+          <b>{marque.titre}</b>
+          <span>{marque.sousTitre}</span>
+        </span>
+      </div>
+      {!tel && (
+        <button type="button" className="tb-replier" onClick={() => basculer(!replie)} aria-expanded={!replie} aria-label={replie ? "Déplier le menu" : "Replier le menu"}>
+          <Icone nom="chevron" taille={14} />
+        </button>
+      )}
+
+      {bascules && (
+        <div className="tb-bascule" role="tablist" aria-label="Espaces">
+          {bascules.map((b) => (
+            <button key={b.key} type="button" role="tab" aria-selected={b.actif} data-label={b.label} onClick={b.onClick}>
+              {replie && <Icone nom={b.icone} taille={18} />}
+              <span className="tb-texte">{b.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {sections.map((s, i) => (
+        <div className="tb-section" key={s.titre || i}>
+          {s.titre && <div className="tb-titre-section">{s.titre}</div>}
+          {s.items.map((it) => (
+            <button key={it.key} type="button" className="tb-item" data-label={it.label} aria-current={it.actif ? "page" : undefined} onClick={it.onClick}>
+              <Icone nom={it.icone} />
+              <span className="tb-texte">{it.label}</span>
+              <Badge badge={it.badge} />
+            </button>
+          ))}
+        </div>
+      ))}
+
+      {bloc && <div className="tb-bloc">{bloc}</div>}
+      {bloc && blocReplie && (
+        <div className="tb-section tb-bloc-replie">
+          <button type="button" className="tb-item" data-label={blocReplie.label} onClick={() => basculer(false)}>
+            <Icone nom={blocReplie.icone} />
+            <span className="tb-texte">{blocReplie.label}</span>
+          </button>
+        </div>
+      )}
+
+      {extra && <div className="tb-extra">{extra}</div>}
+
+      {pied && (
+        <div className="tb-pied">
+          <span className="tb-avatar" aria-hidden="true">
+            {(pied.nom || "?").trim().charAt(0).toUpperCase()}
+          </span>
+          <span className="tb-texte">
+            <b>{pied.nom}</b>
+            <span>{pied.detail}</span>
+          </span>
+          {pied.onSortir && (
+            <button type="button" className="tb-item" data-label="Se déconnecter" aria-label="Se déconnecter" title={replie ? undefined : "Se déconnecter"} onClick={pied.onSortir}>
+              <Icone nom="sortie" taille={18} />
+            </button>
+          )}
+        </div>
+      )}
+    </nav>
+  );
+}

@@ -91,7 +91,7 @@ export default function App() {
   } else if (status === "loading") {
     content = <Attente />;
   } else if (isTour) {
-    content = <Suspense fallback={<Attente />}>{status === "coach" ? <TourDeControle coachId={profile.id} /> : <PorteTour />}</Suspense>;
+    content = <Suspense fallback={<Attente />}>{status === "coach" ? <TourDeControle coachId={profile.id} profil={profile} /> : <PorteTour />}</Suspense>;
   } else if (status === "coach") {
     // Le fondateur connecté qui passe par /espace retourne dans sa tour de contrôle.
     content = <Redirection vers={ADRESSE_TOUR} />;

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { logout } from "../../lib/auth";
-import { TOKENS, inputStyle, primaryBtn, secondaryBtn, ghostIconBtn } from "../../styles/tokens";
-import { NavItem } from "../../components/Shared";
+import { TOKENS, inputStyle, primaryBtn, secondaryBtn } from "../../styles/tokens";
+import { BarreVerre } from "../../components/BarreVerre";
 import { FocusRing } from "../../components/FocusRing";
 import { fetchClients, fetchTasks, fetchHabits, fetchTodaySessionCount } from "../../lib/api";
 import { CoachTasks } from "./CoachTasks";
@@ -16,28 +16,29 @@ import { CoachParcours } from "../parcours/CoachParcours";
 import { CoachDemandes } from "./CoachDemandes";
 import { CoachApercu } from "./CoachApercu";
 import { fetchDemandes } from "../../lib/demandesApi";
+import { fetchApercu } from "../../lib/dossiersApi";
 
 const navCabinet = [
-  { key: "apercu", icon: "◫", label: "Tableau de bord" },
-  { key: "demandes", icon: "✉", label: "Demandes" },
-  { key: "clients", icon: "◆", label: "Dossiers clients" },
-  { key: "resultats", icon: "↗", label: "Résultats clients" },
-  { key: "reminders", icon: "☏", label: "Relances" },
-  { key: "parcours", icon: "◈", label: "Programme Leadership" },
+  { key: "apercu", icone: "tableau", label: "Tableau de bord" },
+  { key: "demandes", icone: "demandes", label: "Demandes" },
+  { key: "clients", icone: "dossiers", label: "Dossiers clients" },
+  { key: "resultats", icone: "resultats", label: "Résultats clients" },
+  { key: "reminders", icone: "relances", label: "Relances" },
+  { key: "parcours", icone: "programme", label: "Programme Leadership" },
 ];
 const navDev = [
-  { key: "etat", icon: "◉", label: "État du système" },
-  { key: "comptes", icon: "⚙", label: "Comptes clients" },
+  { key: "etat", icone: "etat", label: "État du système" },
+  { key: "comptes", icone: "comptes", label: "Comptes clients" },
 ];
 const navPerso = [
-  { key: "tasks", icon: "✓", label: "Mes tâches" },
-  { key: "habits", icon: "◎", label: "Mes habitudes" },
-  { key: "focus", icon: "◷", label: "Focus" },
+  { key: "tasks", icone: "taches", label: "Mes tâches" },
+  { key: "habits", icone: "habitudes", label: "Mes habitudes" },
+  { key: "focus", icone: "focus", label: "Focus" },
 ];
 
 // TOUR DE CONTRÔLE : l'espace du fondateur, invisible des clients.
 // Deux espaces : ESPACE ADMIN (accompagnement des clients) et CONSOLE DEV (veille technique).
-export function CoachWorkspace({ coachId }) {
+export function CoachWorkspace({ coachId, profil }) {
   const [espace, setEspace] = useState("admin"); // admin | dev
   const [tab, setTab] = useState("apercu");
   const [vueDev, setVueDev] = useState("etat");
@@ -99,110 +100,107 @@ export function CoachWorkspace({ coachId }) {
   );
 
   const previewClient = roster.find((c) => c.id === previewClientId);
+  // Compteurs de la barre : demandes nouvelles, actions en retard, dossiers, clients à relancer.
+  const [enRetard, setEnRetard] = useState(0);
+  useEffect(() => {
+    fetchApercu()
+      .then((d) => setEnRetard(d.actions_en_retard?.length || 0))
+      .catch(() => {});
+  }, [tab]);
+  const aRelancer = roster.filter((c) => c.statut === "attention").length;
+  const badges = {
+    apercu: { n: enRetard, alerte: true },
+    demandes: { n: nouvelles, alerte: true },
+    clients: { n: roster.length },
+    reminders: { n: aRelancer, alerte: true },
+  };
 
   return (
-    <div className="synchro-coach-shell" style={{ display: "flex", minHeight: 640, borderRadius: 20, overflow: "hidden" }}>
-      <div className="synchro-sidebar" style={{ width: 230, flexShrink: 0, background: TOKENS.ink, padding: "26px 16px", display: "flex", flexDirection: "column" }}>
-        <div style={{ padding: "0 6px", marginBottom: 12 }}>
-          <div style={{ fontSize: 11, color: TOKENS.ember, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.8 }}>Tour de contrôle</div>
-        </div>
-        <div role="tablist" aria-label="Espaces de la tour de contrôle" style={{ display: "flex", gap: 4, padding: 4, borderRadius: 12, background: "rgba(255,255,255,0.05)", marginBottom: 10 }}>
-          {[
-            ["admin", "Espace admin"],
-            ["dev", "Console dev"],
-          ].map(([k, l]) => (
-            <button
-              key={k}
-              role="tab"
-              aria-selected={espace === k}
-              onClick={() => {
-                setPreviewClientId(null);
-                setEspace(k);
-              }}
-              style={{
-                flex: 1,
-                padding: "8px 4px",
-                borderRadius: 9,
-                border: "none",
-                cursor: "pointer",
-                fontSize: 12,
-                fontWeight: 700,
-                background: espace === k ? TOKENS.ember : "transparent",
-                color: espace === k ? TOKENS.ink : "rgba(246,244,239,0.72)",
-              }}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-        <button onClick={() => logout()} style={{ ...ghostIconBtn, textAlign: "left", fontSize: 11.5, marginBottom: 20, color: "rgba(246,244,239,0.62)" }}>
-          ← Se déconnecter
-        </button>
-        {espace === "dev" && (
-          <div className="synchro-nav-row" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 20 }}>
-            {navDev.map((n) => (
-              <NavItem key={n.key} active={vueDev === n.key} onClick={() => setVueDev(n.key)} icon={n.icon} label={n.label} />
-            ))}
+    <div
+      className="synchro-coach-shell"
+      style={{
+        display: "flex",
+        minHeight: 640,
+        backgroundColor: TOKENS.ink,
+        backgroundImage:
+          "radial-gradient(420px 360px at 8% 6%, rgba(226,113,29,0.22), transparent 70%), radial-gradient(420px 420px at 4% 96%, rgba(107,143,113,0.26), transparent 70%), linear-gradient(rgba(246,244,239,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(246,244,239,0.035) 1px, transparent 1px)",
+        backgroundSize: "auto, auto, 30px 30px, 30px 30px",
+      }}
+    >
+      <BarreVerre
+        cleMemoire="synchro-barre-tour"
+        label="Menu de la tour de contrôle"
+        marque={{ initiale: "S", titre: "Tour de contrôle", sousTitre: "SYNCHRO · cabinet" }}
+        bascules={[
+          ["admin", "Espace admin", "admin"],
+          ["dev", "Console dev", "dev"],
+        ].map(([k, l, ic]) => ({
+          key: k,
+          label: l,
+          icone: ic,
+          actif: espace === k,
+          onClick: () => {
+            setPreviewClientId(null);
+            setEspace(k);
+          },
+        }))}
+        sections={
+          espace === "dev"
+            ? [{ items: navDev.map((n) => ({ ...n, actif: vueDev === n.key, onClick: () => setVueDev(n.key) })) }]
+            : [
+                {
+                  titre: "Cabinet",
+                  items: navCabinet.map((n) => ({ ...n, actif: !previewClientId && tab === n.key, onClick: () => aller(n.key), badge: badges[n.key] })),
+                },
+                {
+                  titre: "Mon organisation",
+                  items: navPerso.map((n) => ({ ...n, actif: !previewClientId && tab === n.key, onClick: () => aller(n.key) })),
+                },
+              ]
+        }
+        bloc={
+          espace === "admin" && (
+            <div style={{ padding: "12px", borderRadius: 14, background: "rgba(107,143,113,0.1)", border: "1px solid rgba(107,143,113,0.28)" }}>
+              <div style={{ fontSize: 10.5, color: TOKENS.sageText, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 8 }}>
+                Voir l'espace d'un client
+              </div>
+              <select
+                aria-label="Choisir un client"
+                value={pickerValue}
+                onChange={(e) => setPickerValue(e.target.value)}
+                style={{ ...inputStyle, width: "100%", fontSize: 12.5, padding: "8px 10px", marginBottom: 8, background: "rgba(0,0,0,0.25)" }}
+              >
+                <option value="">Choisir un client…</option>
+                {roster.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.profil === "entreprise" && c.entreprise ? `${c.entreprise} (${c.nom})` : c.nom}
+                  </option>
+                ))}
+              </select>
+              <button
+                disabled={!pickerValue}
+                onClick={() => setPreviewClientId(pickerValue)}
+                style={{ ...primaryBtn(TOKENS.sage), width: "100%", padding: "8px 0", fontSize: 12.5, opacity: pickerValue ? 1 : 0.4 }}
+              >
+                Voir son espace
+              </button>
+            </div>
+          )
+        }
+        blocReplie={{ label: "Voir l'espace d'un client", icone: "voir" }}
+        extra={
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px", borderRadius: 14, background: "rgba(0,0,0,0.18)" }}>
+            <FocusRing size={50} stroke={6} progress={dayProgress} color={TOKENS.ember} label={`${Math.round(dayProgress * 100)}%`} />
+            <div style={{ fontSize: 11.5, color: "rgba(246,244,239,0.62)", lineHeight: 1.4 }}>
+              Anneau du jour
+              <br />
+              privé, non visible des clients
+            </div>
           </div>
-        )}
-        {espace === "admin" && (
-        <>
-        <div className="synchro-nav-row" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
-          {navCabinet.map((n) => (
-            <NavItem
-              key={n.key}
-              active={!previewClientId && tab === n.key}
-              onClick={() => aller(n.key)}
-              icon={n.icon}
-              label={n.key === "demandes" && nouvelles > 0 ? `${n.label} (${nouvelles})` : n.label}
-            />
-          ))}
-        </div>
-        <div className="synchro-nav-titre" style={{ padding: "0 14px", fontSize: 10.5, color: "rgba(246,244,239,0.45)", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 6 }}>
-          Mon organisation
-        </div>
-        <div className="synchro-nav-row" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 20 }}>
-          {navPerso.map((n) => (
-            <NavItem key={n.key} active={!previewClientId && tab === n.key} onClick={() => aller(n.key)} icon={n.icon} label={n.label} />
-          ))}
-        </div>
-
-        <div style={{ padding: "14px 12px", borderRadius: 12, background: "rgba(107,143,113,0.08)", border: "1px solid rgba(107,143,113,0.25)", marginBottom: 20 }}>
-          <div style={{ fontSize: 11, color: TOKENS.sageText, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>
-            Voir l'espace d'un client
-          </div>
-          <select
-            value={pickerValue}
-            onChange={(e) => setPickerValue(e.target.value)}
-            style={{ ...inputStyle, width: "100%", fontSize: 12.5, padding: "8px 10px", marginBottom: 8 }}
-          >
-            <option value="">Choisir un client…</option>
-            {roster.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.profil === "entreprise" && c.entreprise ? `${c.entreprise} (${c.nom})` : c.nom}
-              </option>
-            ))}
-          </select>
-          <button
-            disabled={!pickerValue}
-            onClick={() => setPreviewClientId(pickerValue)}
-            style={{ ...primaryBtn(TOKENS.sage), width: "100%", padding: "8px 0", fontSize: 12.5, opacity: pickerValue ? 1 : 0.4 }}
-          >
-            Voir son espace
-          </button>
-        </div>
-        </>
-        )}
-        <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: "18px 10px", borderRadius: 14, background: "rgba(255,255,255,0.04)" }}>
-          <FocusRing size={70} stroke={7} progress={dayProgress} color={TOKENS.ember} label={`${Math.round(dayProgress * 100)}%`} />
-          <div style={{ fontSize: 11.5, color: "rgba(246,244,239,0.62)", textAlign: "center", lineHeight: 1.4 }}>
-            Anneau du jour
-            <br />
-            privé — non visible des clients
-          </div>
-        </div>
-      </div>
-      <div className="synchro-content" style={{ flex: 1, background: TOKENS.ink, padding: "34px 38px", overflowY: "auto" }}>
+        }
+        pied={{ nom: profil?.nom || "Fondateur", detail: "Fondateur", onSortir: () => logout() }}
+      />
+      <div className="synchro-content" style={{ flex: 1, minWidth: 0, padding: "34px 38px", overflowY: "auto" }}>
         {previewClientId ? (
           <div>
             <div
