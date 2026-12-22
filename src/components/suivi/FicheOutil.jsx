@@ -75,7 +75,7 @@ export function FicheOutil({ mod, fiche, nom }) {
         {fiche.champs &&
           Array.from({ length: fiche.exemplaires }, (_, i) => (
             <div key={i} style={{ border: TRAIT, borderStyle: "dashed", borderRadius: 4, padding: "12px 14px", marginBottom: 12, breakInside: "avoid" }}>
-              <div style={{ fontWeight: 700, fontSize: 12, marginBottom: 8 }}>{fiche.titre} n° ……</div>
+              {fiche.exemplaires > 1 && <div style={{ fontWeight: 700, fontSize: 12, marginBottom: 8 }}>{fiche.titre} n° ……</div>}
               {fiche.champs.map((c) => (
                 <div key={c} style={{ display: "flex", gap: 8, alignItems: "flex-end", fontSize: 12.5, marginBottom: 9 }}>
                   <span style={{ whiteSpace: "nowrap" }}>{c} :</span>

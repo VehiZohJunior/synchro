@@ -5,7 +5,7 @@
 // Contenu validé par le fondateur (2026-12-22) : integration/modules/01-caisse-melangee.md,
 // integration/modules/02-tresorerie-aveugle.md, integration/modules/03-prix-mal-calcules.md,
 // integration/modules/04-obligations-oubliees.md, integration/modules/05-depenses-mal-choisies.md,
-// integration/modules/06-dirigeant-fait-tout.md.
+// integration/modules/06-dirigeant-fait-tout.md, integration/modules/07-pilotage-jour-le-jour.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -661,6 +661,100 @@ export const MODULES = [
     notes_profil: {
       solo: "Sans équipe, déléguer veut dire confier à un prestataire, un apprenti, un proche formé, ou laisser un outil faire. Le but reste le même : garder pour vous ce que vous seul savez faire.",
       entreprise: "On confie un résultat avec des limites claires, pas seulement une liste de gestes. Acceptez que ce soit fait autrement que vous, tant que le résultat est là.",
+    },
+  },
+  {
+    key: "pilotage-jour-le-jour",
+    numero: 7,
+    famille: "Le dirigeant",
+    titre: "Le pilotage au jour le jour",
+    domaine: "leadership",
+    duree_semaines: 6,
+    conseil: "Plus facile après le module 6 : les 2 heures de pilotage protégées chaque semaine servent ici. Les chiffres du tableau de bord viennent des modules 1 et 2 s'ils ont été faits.",
+    probleme:
+      "Le dirigeant passe ses journées à éteindre des incendies. Il n'a pas d'objectifs écrits, ne regarde aucun chiffre de façon régulière, décide selon l'urgence du jour, et ne prévoit rien au-delà de la semaine. Les mêmes problèmes reviennent, les nouvelles idées s'empilent sans être terminées, et l'activité avance au hasard. Quand une difficulté arrive, il la voit trop tard.",
+    buts: [
+      "Avoir une vision à 3 ans et 3 objectifs chiffrés pour les 12 prochains mois, découpés par trimestre.",
+      "Remplir chaque semaine un tableau de bord de 5 chiffres.",
+      "Tenir chaque semaine une heure de pilotage, et chaque mois un point « prévu contre réel ».",
+      "Régler à la source les urgences qui reviennent le plus.",
+    ],
+    questions: [
+      { key: "q1", texte: "Avez-vous des objectifs écrits pour les 12 prochains mois ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Connaissez-vous chaque semaine les quelques chiffres qui montrent si l'activité va bien ?", bonne: "oui", profils: TOUS },
+      { key: "q3", texte: "Vos journées sont-elles surtout faites d'urgences imprévues ?", bonne: "non", profils: TOUS },
+      { key: "q4", texte: "Préparez-vous votre semaine à l'avance, avec vos priorités ?", bonne: "oui", profils: TOUS },
+      { key: "q5", texte: "Prenez-vous vos décisions importantes après avoir regardé les chiffres ?", bonne: "oui", profils: TOUS },
+      { key: "q6", texte: "Comparez-vous chaque mois ce qui était prévu avec ce qui s'est réellement passé ?", bonne: "oui", profils: TOUS },
+      { key: "q7", texte: "Les mêmes problèmes reviennent-ils sans être réglés à la source ?", bonne: "non", profils: TOUS },
+      { key: "q8", texte: "Avez-vous une idée claire de ce que sera votre activité dans 3 ans ?", bonne: "oui", profils: TOUS },
+      { key: "q9", texte: "Lancez-vous souvent de nouvelles idées avant d'avoir terminé les précédentes ?", bonne: "non", profils: TOUS },
+      { key: "q10", texte: "Votre équipe connaît-elle les objectifs de l'année et sa part dans ces objectifs ?", bonne: "oui", profils: ["entreprise"] },
+      { key: "q11", texte: "Avez-vous un moment fixe chaque semaine pour faire le point, seul ou avec quelqu'un ?", bonne: "oui", profils: ["solo"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Voir clair", titre: "Noter pendant 2 semaines chaque urgence : ce qui s'est passé, d'où ça venait, le temps perdu", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Voir clair", titre: "Repérer ensemble les 3 urgences qui reviennent le plus, et leur cause", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a3", semaine: 2, etape: "Choisir le cap", titre: "Écrire ensemble, en quelques phrases, ce que sera l'activité dans 3 ans", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Choisir le cap", titre: "Fixer ensemble 3 objectifs chiffrés pour les 12 prochains mois", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a5", semaine: 2, etape: "Choisir le cap", titre: "Découper chaque objectif en étapes, trimestre par trimestre", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a6", semaine: 3, etape: "Tableau de bord", titre: "Choisir ensemble les 5 chiffres à suivre chaque semaine", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a7", semaine: 3, etape: "Tableau de bord", titre: "Remplir le tableau de bord chaque semaine, le même jour", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a8", semaine: 4, etape: "Rituels", titre: "Tenir chaque semaine une heure de pilotage : chiffres, problèmes, décisions", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a9", semaine: 4, etape: "Rituels", titre: "Tenir chaque semaine une courte réunion d'équipe : objectifs, chiffres, qui fait quoi", responsable: "client", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a10", semaine: 4, etape: "Rituels", titre: "Fixer chaque semaine les 3 priorités de la semaine suivante", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a11", semaine: 5, etape: "Régler à la source", titre: "Traiter la cause des 3 urgences qui reviennent le plus", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a12", semaine: 5, etape: "Régler à la source", titre: "Noter les nouvelles idées dans une liste d'attente, revue au point mensuel", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a13", semaine: 6, etape: "Contrôle", titre: "Faire ensemble le premier point mensuel : prévu contre réel, objectifs, décisions", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a14", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Heures par semaine passées sur des urgences imprévues", unite: "heures", sens: "baisse", cible: null },
+      { key: "r2", nom: "Semaines où le tableau de bord a été rempli", unite: "%", sens: "hausse", cible: 100 },
+      { key: "r3", nom: "Priorités de la semaine réellement faites", unite: "%", sens: "hausse", cible: 100 },
+    ],
+    fiches: [
+      {
+        key: "journal-urgences",
+        titre: "Journal des urgences",
+        consigne: "Notez chaque urgence pendant 2 semaines, même les petites. On cherche ce qui revient.",
+        colonnes: ["Date", "Ce qui s'est passé", "D'où ça vient", "Temps perdu", "Ça revient souvent ?"],
+        lignes: 16,
+      },
+      {
+        key: "mon-cap",
+        titre: "Mon cap",
+        consigne: "Un objectif se mesure et a une date : « vendre 40 commandes par mois d'ici décembre », pas « vendre plus ».",
+        champs: ["Ma vision à 3 ans", "Objectif 1 (chiffré, avec une date)", "Objectif 2 (chiffré, avec une date)", "Objectif 3 (chiffré, avec une date)"],
+        exemplaires: 1,
+        grille: {
+          colonnes: ["Trimestre 1", "Trimestre 2", "Trimestre 3", "Trimestre 4"],
+          lignes: [{ libelle: "Étapes de l'objectif 1" }, { libelle: "Étapes de l'objectif 2" }, { libelle: "Étapes de l'objectif 3" }],
+        },
+      },
+      {
+        key: "tableau-de-bord",
+        titre: "Mon tableau de bord",
+        consigne: "5 chiffres au plus, remplis chaque semaine le même jour. Exemples : ventes, argent encaissé, argent disponible, argent dû par les clients, commandes en attente.",
+        colonnes: ["Chiffre suivi", "But", "Semaine 1", "Semaine 2", "Semaine 3", "Semaine 4"],
+        lignes: 5,
+      },
+      {
+        key: "heure-pilotage",
+        titre: "Mon heure de pilotage",
+        consigne: "Chaque semaine, même jour, même heure, téléphone coupé.",
+        etapes: [
+          "10 min : les chiffres de la semaine, sur le tableau de bord.",
+          "10 min : ce qui était prévu — fait, pas fait, pourquoi.",
+          "15 min : les problèmes — chercher la cause, pas seulement le symptôme.",
+          "15 min : les décisions, et les 3 priorités de la semaine suivante.",
+          "10 min : mettre à jour le plan d'action et l'agenda.",
+        ],
+      },
+    ],
+    notes_profil: {
+      solo: "Seul, le risque est de ne jamais s'arrêter pour regarder. L'heure de pilotage peut se faire avec votre consultant ou une personne de confiance.",
+      entreprise: "Le tableau de bord se partage avec l'équipe : chacun sait quels chiffres comptent et où en sont les objectifs.",
     },
   },
 ];
