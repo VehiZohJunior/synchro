@@ -5,7 +5,8 @@
 // Contenu validé par le fondateur (2026-12-22) : integration/modules/01-caisse-melangee.md,
 // integration/modules/02-tresorerie-aveugle.md, integration/modules/03-prix-mal-calcules.md,
 // integration/modules/04-obligations-oubliees.md, integration/modules/05-depenses-mal-choisies.md,
-// integration/modules/06-dirigeant-fait-tout.md, integration/modules/07-pilotage-jour-le-jour.md.
+// integration/modules/06-dirigeant-fait-tout.md, integration/modules/07-pilotage-jour-le-jour.md,
+// integration/modules/08-pression-entourage.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -755,6 +756,123 @@ export const MODULES = [
     notes_profil: {
       solo: "Seul, le risque est de ne jamais s'arrêter pour regarder. L'heure de pilotage peut se faire avec votre consultant ou une personne de confiance.",
       entreprise: "Le tableau de bord se partage avec l'équipe : chacun sait quels chiffres comptent et où en sont les objectifs.",
+    },
+  },
+  {
+    key: "pression-entourage",
+    numero: 8,
+    famille: "Le dirigeant",
+    titre: "La pression de l'entourage",
+    domaine: "leadership",
+    duree_semaines: 6,
+    conseil: "À mener après le module 1 : la rémunération fixe du dirigeant est la base du budget solidarité. Le but n'est pas d'arrêter d'aider, mais d'aider sans mettre l'activité en danger.",
+    probleme:
+      "La solidarité envers la famille et les proches est une valeur forte, et c'est une bonne chose. Le problème commence quand l'argent de l'activité sert à répondre à toutes les demandes : dons et prêts pris dans la caisse, crédits ou prix réduits accordés aux proches qui ne paient pas, personnes embauchées par obligation, décisions prises pour faire plaisir. Il devient difficile de dire non sans culpabiliser. L'activité s'affaiblit en silence, et le jour où elle ferme, le dirigeant ne peut plus aider personne.",
+    buts: [
+      "Savoir combien l'entourage coûte réellement à l'activité chaque mois.",
+      "Aider à partir de votre propre rémunération, avec un budget « solidarité » fixé à l'avance, et plus jamais depuis la caisse de l'activité.",
+      "Avoir des règles claires et annoncées pour les prêts, le crédit, les prix et les embauches.",
+      "Savoir dire non avec respect, sans abîmer vos relations.",
+    ],
+    questions: [
+      { key: "q1", texte: "Savez-vous combien vous donnez ou prêtez chaque mois à la famille et aux proches ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Cet argent sort-il parfois de la caisse ou du compte de l'activité ?", bonne: "non", profils: TOUS },
+      { key: "q3", texte: "Avez-vous un montant fixé à l'avance pour aider vos proches chaque mois ?", bonne: "oui", profils: TOUS },
+      { key: "q4", texte: "Vendez-vous à crédit ou à prix réduit à des proches qui ne paient pas, ou paient très en retard ?", bonne: "non", profils: TOUS },
+      { key: "q5", texte: "Vous arrive-t-il de prendre une décision pour l'activité surtout pour faire plaisir à quelqu'un de l'entourage ?", bonne: "non", profils: TOUS },
+      { key: "q6", texte: "Savez-vous dire non à une demande d'argent sans vous sentir coupable pendant des jours ?", bonne: "oui", profils: TOUS },
+      { key: "q7", texte: "Les prêts accordés aux proches sont-ils notés, avec un montant et une date de remboursement ?", bonne: "oui", profils: TOUS },
+      { key: "q8", texte: "Votre entourage sait-il que l'argent de l'activité n'est pas votre argent personnel ?", bonne: "oui", profils: TOUS },
+      { key: "q9", texte: "Avez-vous déjà retardé un paiement important (fournisseur, loyer, impôt) parce que vous aviez aidé un proche ?", bonne: "non", profils: TOUS },
+      { key: "q10", texte: "Avez-vous des employés embauchés surtout parce qu'ils sont de la famille ou recommandés, sans que leur poste corresponde à un vrai besoin ?", bonne: "non", profils: ["entreprise"] },
+      { key: "q11", texte: "Des proches se servent-ils dans votre stock ou utilisent-ils votre matériel sans payer ?", bonne: "non", profils: ["solo"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Voir clair", titre: "Noter pendant un mois chaque demande reçue : qui, combien, pour quoi, votre réponse", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Voir clair", titre: "Calculer ensemble ce que l'entourage a coûté à l'activité sur 3 mois : dons, prêts, crédits non payés, remises", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a3", semaine: 2, etape: "Séparer", titre: "Fixer ensemble un budget « solidarité » mensuel, pris sur votre rémunération et non sur la caisse", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a3b", semaine: 2, etape: "Séparer", titre: "Garder dans ce budget une part pour les vraies urgences (santé, décès)", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Séparer", titre: "Ne plus jamais donner ni prêter depuis la caisse de l'activité", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a5", semaine: 3, etape: "Règles", titre: "Écrire ensemble vos règles pour les prêts, le crédit et les prix accordés aux proches", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a6", semaine: 3, etape: "Règles", titre: "Écrire la règle d'embauche : un poste seulement pour un vrai besoin, et le même essai pour tous", responsable: "ensemble", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a6s", semaine: 3, etape: "Règles", titre: "Écrire la règle du stock et du matériel : rien ne sort sans être payé ou noté", responsable: "ensemble", priorite: "moyenne", profils: ["solo"] },
+      { key: "a7", semaine: 4, etape: "Dire non", titre: "Préparer ensemble vos phrases pour dire non avec respect", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a8", semaine: 4, etape: "Dire non", titre: "Annoncer calmement vos règles aux proches concernés, avec une personne de confiance si besoin", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a9", semaine: 5, etape: "Régulariser", titre: "Lister les prêts et crédits en cours, et proposer à chacun un remboursement simple", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a10", semaine: 5, etape: "Régulariser", titre: "Faire le point sur chaque poste occupé par un proche : utile, à adapter ou à revoir", responsable: "ensemble", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a11", semaine: 6, etape: "Contrôle", titre: "Comparer les aides du mois avec le budget « solidarité »", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a12", semaine: 6, etape: "Contrôle", titre: "Faire le point : demandes reçues, refus, relations, ce qui a été difficile", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a13", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Argent de l'activité sorti pour l'entourage ce mois-ci", unite: "FCFA", sens: "baisse", cible: 0 },
+      { key: "r2", nom: "Aides du mois, comparées au budget « solidarité »", unite: "%", sens: "baisse", cible: 100 },
+      { key: "r3", nom: "Argent prêté aux proches et pas encore remboursé", unite: "FCFA", sens: "baisse", cible: 0 },
+    ],
+    fiches: [
+      {
+        key: "carnet-demandes",
+        titre: "Carnet des demandes",
+        consigne: "Notez chaque demande pendant un mois, sans vous juger. On cherche seulement à voir clair.",
+        colonnes: ["Date", "Qui", "Combien", "Pour quoi", "Ma réponse", "Pris sur : caisse ou ma rémunération"],
+        lignes: 16,
+      },
+      {
+        key: "budget-solidarite",
+        titre: "Mon budget solidarité",
+        consigne: "Le budget se prend sur votre rémunération. Quand il est épuisé, on attend le mois suivant, sauf vraie urgence.",
+        grille: {
+          colonnes: ["Mois 1", "Mois 2", "Mois 3"],
+          lignes: [
+            { libelle: "Ma rémunération du mois" },
+            { libelle: "Budget solidarité fixé", fort: true },
+            { libelle: "dont part pour les vraies urgences" },
+            { libelle: "Aides données" },
+            { libelle: "Prêts accordés" },
+            { libelle: "Reste du budget", fort: true },
+          ],
+        },
+      },
+      {
+        key: "regles-entourage",
+        titre: "Mes règles avec l'entourage",
+        consigne: "À écrire avec votre consultant, puis à annoncer calmement. Une règle connue de tous répond à votre place.",
+        etapes: [
+          "L'argent de l'activité n'est pas mon argent : j'aide seulement avec ma rémunération.",
+          "Budget solidarité du mois : ……… FCFA. Quand il est épuisé, j'attends le mois suivant, sauf vraie urgence.",
+          "Un prêt est noté : montant, date de remboursement, signature.",
+          "Le crédit suit la même règle pour tous les clients, proches compris.",
+          "Prix « famille » : ……… (ou aucun).",
+          "Une place dans l'activité seulement pour un vrai besoin, avec le même essai pour tous.",
+        ],
+      },
+      {
+        key: "dire-non",
+        titre: "Dire non avec respect",
+        consigne: "Dire non à la demande, pas à la personne. Remplacez les pointillés, adaptez les mots à votre façon de parler.",
+        messages: [
+          {
+            titre: "1. Une demande d'argent",
+            texte: "Je comprends ta situation et tu comptes pour moi. Ce mois-ci, ce que j'avais prévu pour aider la famille est déjà utilisé. Je pourrai t'aider à partir du ………, ou je peux t'aider autrement : ………",
+          },
+          {
+            titre: "2. Une demande de crédit",
+            texte: "Ça me fait plaisir de te servir. Pour tout le monde, même la famille, la règle est la même : ……… (paiement à la livraison, ou en deux fois maximum). C'est ce qui permet à l'activité de tenir, et donc de continuer à aider.",
+          },
+          {
+            titre: "3. Une demande d'embauche",
+            texte: "Merci d'avoir pensé à moi. Pour l'instant, il n'y a pas de poste ouvert. Quand il y en aura un, ……… pourra se présenter et passer l'essai, comme tous les candidats.",
+          },
+          {
+            titre: "4. Le rappel d'un prêt",
+            texte: "J'espère que tu vas bien. Comme convenu, le remboursement de ……… FCFA était prévu le ………. Peux-tu me dire quand tu pourras le faire ? On peut aussi le faire en plusieurs fois.",
+          },
+        ],
+      },
+    ],
+    notes_profil: {
+      solo: "Pour un solo, la limite entre l'activité et la maison est souvent floue : le module 1 aide à la tracer d'abord.",
+      entreprise: "Une règle connue de tous vous protège : ce n'est plus vous qui refusez, c'est la règle qui répond. Le point sur les postes occupés par des proches se fait avec tact : il s'agit d'adapter, pas de punir.",
     },
   },
 ];
