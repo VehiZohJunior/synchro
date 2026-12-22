@@ -4,7 +4,8 @@
 // à partir du lancement, des repères chiffrés et des fiches outils remises au client.
 // Contenu validé par le fondateur (2026-12-22) : integration/modules/01-caisse-melangee.md,
 // integration/modules/02-tresorerie-aveugle.md, integration/modules/03-prix-mal-calcules.md,
-// integration/modules/04-obligations-oubliees.md, integration/modules/05-depenses-mal-choisies.md.
+// integration/modules/04-obligations-oubliees.md, integration/modules/05-depenses-mal-choisies.md,
+// integration/modules/06-dirigeant-fait-tout.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -556,6 +557,110 @@ export const MODULES = [
     notes_profil: {
       solo: "Vos dépenses personnelles restent hors du tri : elles relèvent de la rémunération fixée au module 1.",
       entreprise: "Chaque responsable peut recevoir son budget de poste, mais les dépenses au-delà du seuil restent validées par vous.",
+    },
+  },
+  {
+    key: "dirigeant-fait-tout",
+    numero: 6,
+    famille: "Le dirigeant",
+    titre: "Le dirigeant qui fait tout",
+    domaine: "leadership",
+    duree_semaines: 6,
+    conseil: "On confie d'abord des tâches simples, puis des tâches plus importantes. Déléguer n'est pas abandonner : on confie un résultat, on fixe des limites, on fait le point à date fixe.",
+    probleme:
+      "Le dirigeant fait tout lui-même : vendre, produire, encaisser, acheter, répondre au téléphone, régler chaque petit problème. Tout passe par lui, tout attend son accord. Il est interrompu sans cesse, n'a plus de temps pour réfléchir à l'avenir, s'épuise, et l'activité ne peut pas grandir au-delà de ses propres heures. S'il tombe malade, tout s'arrête.",
+    buts: [
+      "Savoir où part votre temps, tâche par tâche.",
+      "Confier ou supprimer au moins 6 tâches qui ne demandaient pas votre savoir-faire.",
+      "Avoir 2 heures protégées chaque semaine pour piloter l'activité, et un jour de repos.",
+      "Pouvoir vous absenter quelques jours sans que l'activité s'arrête.",
+    ],
+    questions: [
+      { key: "q1", texte: "Savez-vous combien d'heures vous travaillez chaque semaine ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Pouvez-vous vous absenter une semaine sans que l'activité s'arrête ?", bonne: "oui", profils: TOUS },
+      { key: "q3", texte: "Faites-vous vous-même des tâches qu'une autre personne ou un outil pourrait faire ?", bonne: "non", profils: TOUS },
+      { key: "q4", texte: "Êtes-vous interrompu plusieurs fois par heure pour des questions ou des décisions ?", bonne: "non", profils: TOUS },
+      { key: "q5", texte: "Avez-vous chaque semaine un moment réservé pour réfléchir à l'avenir de l'activité ?", bonne: "oui", profils: TOUS },
+      { key: "q6", texte: "Les façons de faire importantes sont-elles écrites, et pas seulement dans votre tête ?", bonne: "oui", profils: TOUS },
+      { key: "q7", texte: "Reprenez-vous le travail confié à d'autres parce que « c'est plus rapide de le faire soi-même » ?", bonne: "non", profils: TOUS },
+      { key: "q8", texte: "Prenez-vous au moins un jour de repos complet par semaine ?", bonne: "oui", profils: TOUS },
+      { key: "q9", texte: "Savez-vous dire non aux demandes qui ne servent pas l'activité ?", bonne: "oui", profils: TOUS },
+      { key: "q10", texte: "Vos employés attendent-ils votre accord pour presque toutes les décisions, même petites ?", bonne: "non", profils: ["entreprise"] },
+      { key: "q11", texte: "Faites-vous appel à une aide extérieure (prestataire, apprenti, outil) pour les tâches qui ne demandent pas votre savoir-faire ?", bonne: "oui", profils: ["solo"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Voir clair", titre: "Noter pendant 7 jours tout ce que vous faites, heure par heure", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Voir clair", titre: "Classer ensemble chaque tâche : seulement moi, un autre pourrait, à supprimer", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a3", semaine: 2, etape: "Choisir", titre: "Choisir ensemble les 3 premières tâches à confier ou à supprimer", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Choisir", titre: "Choisir pour chacune la personne qui la reprendra", responsable: "client", priorite: "haute", profils: ["entreprise"] },
+      { key: "a4s", semaine: 2, etape: "Choisir", titre: "Choisir pour chacune comment la confier : prestataire, apprenti, proche formé ou outil", responsable: "client", priorite: "haute", profils: ["solo"] },
+      { key: "a5", semaine: 3, etape: "Transmettre", titre: "Écrire ensemble la fiche de passation de chaque tâche", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a6", semaine: 3, etape: "Transmettre", titre: "Montrer la tâche une fois, puis la faire faire devant vous", responsable: "client", priorite: "haute", profils: ["entreprise"] },
+      { key: "a6s", semaine: 3, etape: "Transmettre", titre: "Mettre en place l'aide choisie pour la première tâche", responsable: "client", priorite: "haute", profils: ["solo"] },
+      { key: "a7", semaine: 4, etape: "Lâcher prise", titre: "Fixer par écrit les décisions que chacun prend seul, et jusqu'à quel montant", responsable: "ensemble", priorite: "haute", profils: ["entreprise"] },
+      { key: "a8", semaine: 4, etape: "Lâcher prise", titre: "Bloquer chaque semaine 2 heures sans interruption pour piloter l'activité", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a9", semaine: 5, etape: "Protéger son temps", titre: "Fixer des moments pour répondre aux messages et questions, au lieu d'être interrompu toute la journée", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a10", semaine: 5, etape: "Protéger son temps", titre: "Prendre un jour de repos complet par semaine, et le tenir", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a11", semaine: 5, etape: "Protéger son temps", titre: "Confier ou supprimer 3 nouvelles tâches", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a12", semaine: 6, etape: "Contrôle", titre: "Refaire le relevé de 7 jours et comparer avec le départ", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a13", semaine: 6, etape: "Contrôle", titre: "Faire le point : ce qui est bien repris, ce qui doit être corrigé", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a14", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Heures travaillées par semaine", unite: "heures", sens: "baisse", cible: null },
+      { key: "r2", nom: "Tâches confiées ou supprimées depuis le début du module", unite: "", sens: "hausse", cible: 6 },
+      { key: "r3", nom: "Heures par semaine consacrées à piloter l'activité", unite: "heures", sens: "hausse", cible: 2 },
+    ],
+    fiches: [
+      {
+        key: "releve-temps",
+        titre: "Relevé de mon temps sur 7 jours",
+        consigne: "Notez tout, même les petites tâches. Pour chaque ligne, cochez une seule case.",
+        colonnes: ["Jour", "De … à …", "Ce que je fais", "Seulement moi", "Un autre pourrait", "À supprimer"],
+        lignes: 18,
+      },
+      {
+        key: "passation",
+        titre: "Fiche de passation d'une tâche",
+        consigne: "On confie un résultat, avec des limites claires, et une date pour faire le point.",
+        champs: [
+          "Tâche",
+          "Confiée à",
+          "Résultat attendu",
+          "Étapes",
+          "Ce que la personne décide seule",
+          "Ce qu'elle doit me demander",
+          "En cas de doute, appeler",
+          "Date de démarrage",
+          "Date du premier point",
+        ],
+        exemplaires: 2,
+      },
+      {
+        key: "qui-decide",
+        titre: "Qui décide quoi",
+        consigne: "Une ligne par personne ou prestataire. Ce qui n'est pas écrit ici vous est soumis.",
+        colonnes: ["Personne ou prestataire", "Décisions prises seule", "Montant maximum", "Ce qu'elle me soumet"],
+        lignes: 8,
+      },
+      {
+        key: "semaine-protegee",
+        titre: "Ma semaine protégée",
+        consigne: "Notez l'heure de chaque moment, puis tenez-vous-y comme à un rendez-vous client.",
+        grille: {
+          colonnes: ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"],
+          lignes: [
+            { libelle: "Pilotage de l'activité (2 h)" },
+            { libelle: "Réponses aux messages et questions" },
+            { libelle: "Travail sans interruption" },
+            { libelle: "Repos", fort: true },
+          ],
+        },
+      },
+    ],
+    notes_profil: {
+      solo: "Sans équipe, déléguer veut dire confier à un prestataire, un apprenti, un proche formé, ou laisser un outil faire. Le but reste le même : garder pour vous ce que vous seul savez faire.",
+      entreprise: "On confie un résultat avec des limites claires, pas seulement une liste de gestes. Acceptez que ce soit fait autrement que vous, tant que le résultat est là.",
     },
   },
 ];

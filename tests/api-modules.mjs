@@ -259,7 +259,38 @@ check("dépenses / budget : cible 100 %, doit baisser", r.status === 201 && r.da
 r = await CA.call("POST", `/api/modules-client/${mid5}/reperes`, { repere: "r1", valeur_depart: 0 });
 check("module 5 : le client ne peut pas créer de repère", r.status === 403);
 
-console.log("\n11. Nettoyage");
+console.log("\n11. Module 6 « Le dirigeant qui fait tout »");
+const MOD6 = "dirigeant-fait-tout";
+r = await A.call("POST", `/api/clients/${cid}/modules`, { module: MOD6, lance_le: "2027-02-01" });
+check("module 6 lancé pour une entreprise : 14 actions", r.status === 201 && r.data.actions_creees === 14, JSON.stringify(r.data));
+const mid6 = r.data.id;
+r = await A.call("POST", `/api/clients/${soloId}/modules`, { module: MOD6, lance_le: "2027-02-01" });
+check("module 6 pour un solo : 13 actions", r.status === 201 && r.data.actions_creees === 13);
+const mid6Solo = r.data.id;
+actions = (await A.call("GET", `/api/clients/${cid}/actions`)).data.filter((a) => a.module === MOD6);
+check("actions du module 6 en Leadership, semaine 4 au 2027-02-28", actions.length === 14 && actions.every((a) => a.domaine === "leadership") && actions.find((a) => a.titre.startsWith("Bloquer chaque semaine"))?.echeance === "2027-02-28");
+check("entreprise : actions « personne qui la reprendra », pas « comment la confier »", actions.some((a) => a.titre.startsWith("Choisir pour chacune la personne")) && !actions.some((a) => a.titre.startsWith("Choisir pour chacune comment")));
+let actionsSolo = (await A.call("GET", `/api/clients/${soloId}/actions`)).data.filter((a) => a.module === MOD6);
+check("solo : actions « comment la confier » et « aide choisie », sans « qui décide »", actionsSolo.some((a) => a.titre.startsWith("Choisir pour chacune comment")) && actionsSolo.some((a) => a.titre.startsWith("Mettre en place l'aide")) && !actionsSolo.some((a) => a.titre.startsWith("Fixer par écrit les décisions")));
+const bon6 = { q1: "oui", q2: "oui", q3: "non", q4: "non", q5: "oui", q6: "oui", q7: "non", q8: "oui", q9: "oui" };
+r = await A.call("POST", `/api/modules-client/${mid6}/questionnaire`, { reponses: bon6 });
+check("module 6, entreprise : la question 10 est obligatoire", r.status === 400);
+r = await A.call("POST", `/api/modules-client/${mid6}/questionnaire`, { reponses: { ...bon6, q10: "oui", q2: "non", q3: "oui", q4: "oui", q8: "parfois" } });
+check("module 6, entreprise : 11 points sur 20 (55 %) → note 3 en Leadership", r.status === 201 && r.data.score.points === 11 && r.data.score.max === 20 && r.data.evaluations.leadership.note === 3 && r.data.titre === "Le dirigeant qui fait tout — diagnostic de départ", JSON.stringify(r.data?.score));
+r = await A.call("POST", `/api/modules-client/${mid6Solo}/questionnaire`, { reponses: { ...bon6, q10: "non" } });
+check("module 6, solo : la question 11 est obligatoire", r.status === 400);
+r = await A.call("POST", `/api/modules-client/${mid6Solo}/questionnaire`, { reponses: { ...bon6, q11: "oui" } });
+check("module 6, solo : 10 questions, 20 sur 20 → note 5", r.status === 201 && r.data.score.max === 20 && r.data.score.points === 20 && r.data.evaluations.leadership.note === 5, JSON.stringify(r.data?.score));
+r = await A.call("POST", `/api/modules-client/${mid6}/reperes`, { repere: "r1", valeur_depart: 70 });
+check("heures travaillées : sans but fixé → refusé", r.status === 400);
+r = await A.call("POST", `/api/modules-client/${mid6}/reperes`, { repere: "r1", valeur_depart: 70, valeur_cible: 50 });
+check("heures travaillées : but fixé, doit baisser", r.status === 201 && r.data.valeur_cible === 50 && r.data.sens === "baisse" && r.data.unite === "heures");
+r = await A.call("POST", `/api/modules-client/${mid6}/reperes`, { repere: "r2", valeur_depart: 0 });
+check("tâches confiées : cible 6", r.status === 201 && r.data.valeur_cible === 6);
+r = await A.call("POST", `/api/modules-client/${mid6}/reperes`, { repere: "r3", valeur_depart: 0 });
+check("heures de pilotage : cible 2", r.status === 201 && r.data.valeur_cible === 2);
+
+console.log("\n12. Nettoyage");
 for (const [id, nom] of [[cid, "Client mod-ent"], [soloId, "Client mod-solo"]]) {
   r = await A.call("DELETE", `/api/dev/clients/${id}`, { confirmation: nom });
   check(`dossier de test supprimé (${nom})`, r.status === 200, JSON.stringify(r.data));
