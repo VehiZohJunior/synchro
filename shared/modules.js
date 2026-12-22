@@ -4,7 +4,7 @@
 // à partir du lancement, des repères chiffrés et des fiches outils remises au client.
 // Contenu validé par le fondateur (2026-12-22) : integration/modules/01-caisse-melangee.md,
 // integration/modules/02-tresorerie-aveugle.md, integration/modules/03-prix-mal-calcules.md,
-// integration/modules/04-obligations-oubliees.md.
+// integration/modules/04-obligations-oubliees.md, integration/modules/05-depenses-mal-choisies.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -443,6 +443,119 @@ export const MODULES = [
     notes_profil: {
       solo: "Listez séparément vos obligations personnelles et celles de l'activité (voir le module 1).",
       entreprise: "Le suivi peut être confié à une personne, mais vous relisez le calendrier chaque mois, et un remplaçant connaît les échéances.",
+    },
+  },
+  {
+    key: "depenses-mal-choisies",
+    numero: 5,
+    famille: "L'argent",
+    titre: "Les dépenses mal choisies",
+    domaine: "gestion",
+    duree_semaines: 6,
+    conseil: "Plus facile après le module 1 : les dépenses de l'activité doivent déjà être séparées des dépenses personnelles.",
+    probleme:
+      "On achète sans priorité : du matériel qui ne sert presque pas, du stock qui dort, des abonnements oubliés, un local ou un véhicule trop chers pour ce que l'activité gagne, des dépenses d'image faites trop tôt. On emprunte parfois pour une dépense qui ne rapporte rien. Chaque dépense paraît petite ou justifiée, mais ensemble elles mangent l'argent qui manquera ensuite pour l'essentiel.",
+    buts: [
+      "Savoir où part votre argent, poste par poste.",
+      "Supprimer ou réduire les dépenses qui ne servent pas l'activité.",
+      "Avoir une règle d'achat écrite et un budget mensuel.",
+      "Ne plus décider un investissement ou un emprunt sans savoir ce qu'il rapporte.",
+    ],
+    questions: [
+      { key: "q1", texte: "Avant une grosse dépense, vous demandez-vous ce qu'elle va rapporter ou faire économiser ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Avez-vous la liste écrite de toutes vos dépenses régulières (loyer, téléphone, transport, abonnements) ?", bonne: "oui", profils: TOUS },
+      { key: "q3", texte: "Payez-vous des abonnements ou des services que vous n'utilisez presque plus ?", bonne: "non", profils: TOUS },
+      { key: "q4", texte: "Avez-vous acheté ces 12 derniers mois du matériel ou du stock qui sert peu ou pas ?", bonne: "non", profils: TOUS },
+      { key: "q5", texte: "Comparez-vous au moins deux devis ou deux fournisseurs avant un achat important ?", bonne: "oui", profils: TOUS },
+      { key: "q6", texte: "Avez-vous déjà emprunté pour une dépense qui ne rapporte rien à l'activité ?", bonne: "non", profils: TOUS },
+      { key: "q7", texte: "Vos dépenses d'image (local, véhicule, décoration, réceptions) sont-elles en rapport avec ce que l'activité gagne ?", bonne: "oui", profils: TOUS },
+      { key: "q8", texte: "Avez-vous fixé un montant au-delà duquel une dépense attend 48 heures avant d'être décidée ?", bonne: "oui", profils: TOUS },
+      { key: "q9", texte: "Faites-vous le point sur vos dépenses au moins une fois par mois ?", bonne: "oui", profils: TOUS },
+      { key: "q10", texte: "Des employés peuvent-ils engager des dépenses sans accord ni limite écrite ?", bonne: "non", profils: ["entreprise"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Voir clair", titre: "Relever toutes les dépenses de l'activité des 3 derniers mois", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Voir clair", titre: "Classer ensemble chaque dépense : indispensable, utile ou évitable", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a3", semaine: 2, etape: "Trier", titre: "Lister les abonnements, services et contrats en cours, et repérer ceux qui ne servent plus", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Trier", titre: "Repérer le matériel et le stock qui dorment, et décider : utiliser, vendre ou louer", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a5", semaine: 3, etape: "Couper", titre: "Résilier ou réduire les dépenses classées évitables", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a6", semaine: 3, etape: "Couper", titre: "Comparer ou renégocier les 3 plus grosses dépenses régulières", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a7", semaine: 4, etape: "Règles", titre: "Écrire ensemble la règle d'achat : seuil, délai de 48 heures, deux devis, ce que la dépense rapporte", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a8", semaine: 4, etape: "Règles", titre: "Fixer ensemble un budget mensuel par grand poste de dépenses", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a9", semaine: 4, etape: "Règles", titre: "Fixer par écrit qui peut engager une dépense, et jusqu'à quel montant", responsable: "client", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a10", semaine: 5, etape: "Investir mieux", titre: "Lister les investissements prévus et calculer pour chacun ce qu'il rapporte et en combien de mois il se rembourse", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a11", semaine: 5, etape: "Investir mieux", titre: "Revoir les dettes en cours et prévoir de rembourser d'abord les plus chères", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a12", semaine: 6, etape: "Contrôle", titre: "Comparer les dépenses du mois avec le budget", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a13", semaine: 6, etape: "Contrôle", titre: "Calculer ce que les coupes font économiser chaque mois", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a14", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Dépenses évitables payées ce mois-ci", unite: "FCFA", sens: "baisse", cible: 0 },
+      { key: "r2", nom: "Économies obtenues chaque mois grâce au module", unite: "FCFA", sens: "hausse", cible: null },
+      { key: "r3", nom: "Dépenses du mois, comparées au budget fixé", unite: "%", sens: "baisse", cible: 100 },
+    ],
+    fiches: [
+      {
+        key: "tri-depenses",
+        titre: "Tri de mes dépenses",
+        consigne: "Une ligne par dépense. Cochez une seule case par ligne, puis décidez : garder, réduire ou arrêter.",
+        colonnes: ["Dépense", "Montant par mois", "Indispensable", "Utile", "Évitable", "Décision"],
+        lignes: 16,
+      },
+      {
+        key: "regle-achat",
+        titre: "Ma règle d'achat",
+        consigne: "À écrire avec votre consultant, puis à afficher là où vous décidez vos achats.",
+        etapes: [
+          "Au-delà de ……… FCFA, j'attends 48 heures avant de décider.",
+          "Je demande au moins deux devis.",
+          "Je réponds par écrit : que va rapporter ou faire économiser cette dépense, et en combien de mois ?",
+          "Si je dois emprunter, la dépense doit rapporter plus que ce que coûte le crédit.",
+          "Pas de dépense d'image tant que l'essentiel n'est pas payé.",
+        ],
+      },
+      {
+        key: "budget-mois",
+        titre: "Mon budget du mois",
+        consigne: "Remplissez le budget en début de mois, le réel en fin de mois. Écart = réel − budget.",
+        grille: {
+          colonnes: ["Budget", "Réel", "Écart"],
+          lignes: [
+            { libelle: "Achats et stock" },
+            { libelle: "Local et charges" },
+            { libelle: "Transport" },
+            { libelle: "Téléphone et internet" },
+            { libelle: "Salaires et rémunération" },
+            { libelle: "Abonnements et services" },
+            { libelle: "Entretien et réparations" },
+            { libelle: "Publicité" },
+            { libelle: "Remboursements de dettes" },
+            { libelle: "Autres" },
+            { libelle: "Total", fort: true },
+          ],
+        },
+      },
+      {
+        key: "avant-investir",
+        titre: "Avant d'investir",
+        consigne: "Nombre de mois pour se rembourser = coût total ÷ ce que l'investissement rapporte ou fait économiser chaque mois.",
+        grille: {
+          colonnes: ["Investissement 1", "Investissement 2"],
+          lignes: [
+            { libelle: "Ce que c'est" },
+            { libelle: "Coût total" },
+            { libelle: "Ce qu'il rapporte ou fait économiser chaque mois" },
+            { libelle: "Nombre de mois pour se rembourser", fort: true },
+            { libelle: "Coût du crédit, s'il faut emprunter" },
+            { libelle: "Ce qui se passe si ça ne marche pas" },
+            { libelle: "Décision", fort: true },
+          ],
+        },
+      },
+    ],
+    notes_profil: {
+      solo: "Vos dépenses personnelles restent hors du tri : elles relèvent de la rémunération fixée au module 1.",
+      entreprise: "Chaque responsable peut recevoir son budget de poste, mais les dépenses au-delà du seuil restent validées par vous.",
     },
   },
 ];
