@@ -9,7 +9,7 @@
 // integration/modules/08-pression-entourage.md, integration/modules/09-roles-flous.md,
 // integration/modules/10-tout-dans-les-tetes.md, integration/modules/11-information-circule-mal.md,
 // integration/modules/12-offre-depassee.md, integration/modules/13-dependance-client-fournisseur.md,
-// integration/modules/14-ventes-au-hasard.md.
+// integration/modules/14-ventes-au-hasard.md, integration/modules/15-conflits-recrutements.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -1455,6 +1455,100 @@ export const MODULES = [
     notes_profil: {
       solo: "Le piège est de vendre seulement quand le travail manque : 2 heures fixes chaque semaine pour vendre, même quand vous êtes occupé.",
       entreprise: "Chaque vendeur a son objectif et un court point chaque semaine, et le tableau des ventes est partagé avec l'équipe.",
+    },
+  },
+  {
+    key: "conflits-recrutements",
+    numero: 15,
+    famille: "Les personnes",
+    titre: "Conflits et mauvais recrutements",
+    domaine: "crise",
+    duree_semaines: 6,
+    conseil: "Un désaccord se règle vite, en tête-à-tête et avec des faits, avant qu'il devienne un conflit. Une personne se choisit sur ce qu'elle sait faire, vérifié par un essai, jamais dans l'urgence. Pour une sanction, une rupture de contrat ou un licenciement, on demande conseil à un professionnel du droit avant d'agir : ce module ne remplace pas ce conseil.",
+    probleme:
+      "Des tensions s'installent entre deux personnes, ou entre le dirigeant et un employé, et personne n'en parle : l'ambiance se dégrade, le travail ralentit, les bons éléments partent. Les recrutements se font dans l'urgence, sur la confiance ou la recommandation, sans écrire ce que la personne devra faire ni vérifier ce qu'elle sait faire. Le nouvel arrivant est lâché sans accompagnement, et on découvre trop tard qu'il ne convient pas. Quand quelqu'un part, on ne sait pas vraiment pourquoi, et la même erreur se répète.",
+    buts: [
+      "Régler les désaccords vite, en tête-à-tête, avec des faits.",
+      "Écrire le profil recherché et vérifier les compétences par un essai avant de choisir quelqu'un.",
+      "Accompagner chaque nouvel arrivant pendant ses premières semaines.",
+      "Comprendre pourquoi les gens partent, et demander conseil avant toute séparation.",
+    ],
+    questions: [
+      { key: "q1", texte: "Les désaccords sont-ils dits et réglés rapidement, plutôt que laissés traîner ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Y a-t-il en ce moment une tension entre personnes qui dure depuis plus d'un mois ?", bonne: "non", profils: TOUS },
+      { key: "q3", texte: "Avant de prendre quelqu'un, écrivez-vous ce qu'il devra faire et ce qu'il doit savoir faire ?", bonne: "oui", profils: TOUS },
+      { key: "q4", texte: "Vérifiez-vous les compétences par un essai pratique ou des références, et pas seulement sur la confiance ?", bonne: "oui", profils: TOUS },
+      { key: "q5", texte: "Vous arrive-t-il de prendre quelqu'un dans l'urgence, faute de temps pour bien choisir ?", bonne: "non", profils: TOUS },
+      { key: "q6", texte: "Les nouveaux arrivants (ou nouveaux partenaires) sont-ils suivis de près pendant leurs premières semaines ?", bonne: "oui", profils: TOUS },
+      { key: "q7", texte: "Les engagements avec les personnes qui travaillent avec vous (employés, associés, sous-traitants) sont-ils écrits ?", bonne: "oui", profils: TOUS },
+      { key: "q8", texte: "Quand quelqu'un s'en va, savez-vous vraiment pourquoi ?", bonne: "oui", profils: TOUS },
+      { key: "q9", texte: "Avez-vous perdu ces 12 derniers mois une personne ou un partenaire important à cause d'un conflit ou d'un mauvais choix ?", bonne: "non", profils: TOUS },
+      { key: "q10", texte: "Chaque employé a-t-il au moins un entretien par an pour parler de son travail, de ce qui va et de ce qui ne va pas ?", bonne: "oui", profils: ["entreprise"] },
+      { key: "q11", texte: "Avec un associé ou un sous-traitant régulier, avez-vous convenu à l'avance comment régler un désaccord ?", bonne: "oui", profils: ["solo"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Voir clair", titre: "Faire ensemble la liste des tensions en cours : entre qui, depuis quand, à propos de quoi", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Voir clair", titre: "Faire le bilan des 3 dernières personnes prises (employés ou partenaires) : ce qui a marché, ce qui n'a pas marché", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a3", semaine: 2, etape: "Apaiser", titre: "Écrire la règle des désaccords : on en parle en tête-à-tête dans la semaine, calmement, avec des faits", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Apaiser", titre: "Tenir un entretien de mise au point avec chaque personne en tension, avec la fiche", responsable: "client", priorite: "haute", profils: ["entreprise"] },
+      { key: "a4s", semaine: 2, etape: "Apaiser", titre: "Convenir par écrit avec chaque associé ou sous-traitant régulier de qui fait quoi, du prix et de la façon de régler un désaccord", responsable: "client", priorite: "haute", profils: ["solo"] },
+      { key: "a5", semaine: 3, etape: "Bien choisir", titre: "Écrire le profil recherché avant de prendre quelqu'un : ce qu'il fera et ce qu'il doit savoir faire", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a6", semaine: 3, etape: "Bien choisir", titre: "Comparer chaque candidat avec la grille d'entretien, le même essai pratique et au moins une référence vérifiée", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a7", semaine: 4, etape: "Accueillir", titre: "Préparer le programme des premières semaines d'un nouvel arrivant : qui l'accompagne, ce qu'il doit savoir faire chaque semaine", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a8", semaine: 4, etape: "Accueillir", titre: "Planifier un entretien individuel avec chaque employé dans l'année", responsable: "client", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a9", semaine: 5, etape: "Départs", titre: "Tenir un entretien avec chaque personne qui s'en va, pour comprendre pourquoi", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a10", semaine: 5, etape: "Départs", titre: "Avant toute sanction ou séparation, demander conseil à un professionnel du droit", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a11", semaine: 6, etape: "Contrôle", titre: "Refaire la liste des tensions et comparer avec la semaine 1", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a12", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Tensions en cours entre personnes", unite: "tensions", sens: "baisse", cible: 0 },
+      { key: "r2", nom: "Désaccords réglés dans la semaine", unite: "%", sens: "hausse", cible: null },
+      { key: "r3", nom: "Personnes prises ces 12 derniers mois qui conviennent", unite: "%", sens: "hausse", cible: null },
+    ],
+    fiches: [
+      {
+        key: "mise-au-point",
+        titre: "Entretien de mise au point",
+        consigne: "En tête-à-tête, au calme, avec des faits. Ce n'est pas une sanction : pour une sanction, demandez d'abord conseil à un professionnel du droit.",
+        champs: ["Personne", "Date", "Les faits (ce qui s'est passé, sans jugement)", "Ce que cela a causé", "Ce que la personne en dit", "Ce qu'on décide ensemble", "Date du prochain point"],
+        exemplaires: 2,
+      },
+      {
+        key: "profil-poste",
+        titre: "Profil du poste recherché",
+        consigne: "À écrire avant de chercher quelqu'un. Si vous ne pouvez pas remplir « ce qu'elle doit savoir faire », vous n'êtes pas prêt à choisir.",
+        champs: ["Poste ou mission", "Ce que la personne fera chaque jour", "Ce qu'elle doit savoir faire (indispensable)", "Ce qui serait un plus", "Essai pratique prévu", "Rémunération proposée", "Date d'arrivée souhaitée"],
+        exemplaires: 1,
+      },
+      {
+        key: "grille-embauche",
+        titre: "Grille d'entretien d'embauche",
+        consigne: "Mêmes questions et même essai pour tous. Notez chaque ligne de 1 à 5. Un proche passe la même grille que les autres.",
+        grille: {
+          colonnes: ["Candidat 1", "Candidat 2", "Candidat 3"],
+          lignes: [
+            { libelle: "Expérience utile pour le poste" },
+            { libelle: "Résultat de l'essai pratique" },
+            { libelle: "Ce que disent les références" },
+            { libelle: "Sérieux et ponctualité" },
+            { libelle: "Comprend ce qu'on attend de lui" },
+            { libelle: "Disponibilité" },
+            { libelle: "Total", fort: true },
+          ],
+        },
+      },
+      {
+        key: "premieres-semaines",
+        titre: "Les premières semaines d'un nouvel arrivant",
+        consigne: "Une ligne par semaine. À la fin de chaque semaine, faites le point avec lui : ce qui va, ce qui reste à apprendre.",
+        colonnes: ["Semaine", "Ce qu'il doit apprendre", "Qui l'accompagne", "Ce qu'il doit savoir faire à la fin", "Point fait le"],
+        lignes: 6,
+      },
+    ],
+    notes_profil: {
+      solo: "Les « personnes » sont surtout les associés, les sous-traitants et le premier employé : tout se convient par écrit à l'avance, y compris la façon de régler un désaccord.",
+      entreprise: "Entretien de mise au point avec chaque personne en tension, et un entretien individuel par an avec chaque employé.",
     },
   },
 ];
