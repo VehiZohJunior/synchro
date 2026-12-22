@@ -134,7 +134,7 @@ export function SiteVitrine({ connecte }) {
               ))}
             </ol>
             <p className="sv-espace-note">
-              Entre les séances, chaque client dispose d'un <strong>espace SYNCHRO personnel</strong> pour suivre ses actions et ses progrès.
+              Entre les séances, chaque client dispose de <strong>Mon espace perso</strong> pour suivre ses actions et ses progrès.
             </p>
           </div>
         </section>
@@ -142,10 +142,13 @@ export function SiteVitrine({ connecte }) {
         <section className="sv-bande sv-confiance" aria-labelledby="t-confiance">
           <div className="sv-cadre sv-confiance-grille">
             <h2 id="t-confiance">Ce que vous nous confiez reste entre nous.</h2>
-            <p>
-              Chaque client ne voit que son propre espace. Vos informations servent uniquement à votre accompagnement :
-              elles ne sont ni vendues, ni utilisées pour de la publicité.
-            </p>
+            <div>
+              <p>
+                Chaque client ne voit que son propre espace. Vos informations servent uniquement à votre accompagnement :
+                elles ne sont ni vendues, ni utilisées pour de la publicité.
+              </p>
+              <a href="/confidentialite" className="sv-lien sv-confiance-lien">Lire notre page Confidentialité →</a>
+            </div>
           </div>
         </section>
 

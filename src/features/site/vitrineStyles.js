@@ -79,6 +79,7 @@ body:has(.sv) { padding:0; display:block; background:#1C2321; }
 .sv-confiance-grille { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; }
 .sv-confiance h2 { margin:0; }
 .sv-confiance p { margin:0; font-size:17px; color:var(--gris); }
+.sv-confiance-lien { display:inline-block; margin-top:14px; }
 
 .sv-diag { display:grid; grid-template-columns:0.9fr 1.1fr; gap:48px; align-items:start; }
 .sv-diag > div:first-child > p { color:rgba(246,244,239,0.85); }
