@@ -6,7 +6,8 @@
 // integration/modules/02-tresorerie-aveugle.md, integration/modules/03-prix-mal-calcules.md,
 // integration/modules/04-obligations-oubliees.md, integration/modules/05-depenses-mal-choisies.md,
 // integration/modules/06-dirigeant-fait-tout.md, integration/modules/07-pilotage-jour-le-jour.md,
-// integration/modules/08-pression-entourage.md, integration/modules/09-roles-flous.md.
+// integration/modules/08-pression-entourage.md, integration/modules/09-roles-flous.md,
+// integration/modules/10-tout-dans-les-tetes.md.
 
 const TOUS = ["entreprise", "solo"];
 
@@ -969,6 +970,91 @@ export const MODULES = [
     notes_profil: {
       solo: "Pour un solo, le module porte sur les aides, les proches qui donnent un coup de main et les prestataires : ce que chacun fait, ce qui est inclus dans son travail, et qui peut dépanner en cas d'absence.",
       entreprise: "Le tableau « qui fait quoi » est affiché : il évite les disputes et soulage le dirigeant, vers qui tout ne remonte plus.",
+    },
+  },
+  {
+    key: "tout-dans-les-tetes",
+    numero: 10,
+    famille: "L'organisation",
+    titre: "Tout dans les têtes",
+    domaine: "structuration",
+    duree_semaines: 6,
+    conseil: "On n'écrit pas tout : seulement les 10 façons de faire qui coûtent le plus cher quand elles sont oubliées ou mal faites. Une fiche tient sur une page, avec des mots simples ou des photos prises au téléphone.",
+    probleme:
+      "Le savoir-faire de l'activité n'est écrit nulle part : il est dans la tête du dirigeant ou d'une personne clé. Les prix, les recettes ou les étapes de fabrication, les contacts des fournisseurs, les habitudes des bons clients, la façon de régler une machine : tout passe de bouche à oreille. Quand cette personne est absente, malade ou s'en va, l'activité ralentit ou s'arrête. Chaque nouveau doit tout réapprendre, les mêmes erreurs reviennent parce que chacun fait à sa façon, et le dirigeant est appelé à tout moment pour expliquer.",
+    buts: [
+      "Savoir ce qui serait perdu si une personne partait demain.",
+      "Écrire et tester les 10 façons de faire les plus importantes, une page chacune.",
+      "Réunir les contacts importants dans un seul carnet, et ranger les accès en lieu sûr.",
+      "Pouvoir s'absenter sans que tout s'arrête.",
+    ],
+    questions: [
+      { key: "q1", texte: "Si vous ou une personne clé êtes absent une semaine, l'activité continue-t-elle normalement ?", bonne: "oui", profils: TOUS },
+      { key: "q2", texte: "Les façons de faire importantes (vendre, préparer, livrer, encaisser, entretenir) sont-elles écrites quelque part ?", bonne: "oui", profils: TOUS },
+      { key: "q3", texte: "Les prix, recettes ou étapes de fabrication sont-ils seulement dans la tête d'une personne ?", bonne: "non", profils: TOUS },
+      { key: "q4", texte: "Les contacts des fournisseurs, des clients importants et des dépanneurs sont-ils notés dans un seul endroit connu ?", bonne: "oui", profils: TOUS },
+      { key: "q5", texte: "Arrive-t-il que la même erreur revienne parce que chacun fait à sa façon ?", bonne: "non", profils: TOUS },
+      { key: "q6", texte: "Les accès importants (comptes, codes, clés) sont-ils rangés en lieu sûr, avec une personne de confiance qui sait comment y accéder en cas d'urgence ?", bonne: "oui", profils: TOUS },
+      { key: "q7", texte: "Faut-il souvent vous appeler pour savoir comment faire quelque chose ?", bonne: "non", profils: TOUS },
+      { key: "q8", texte: "Quand vous trouvez une meilleure façon de faire, la notez-vous pour qu'elle reste ?", bonne: "oui", profils: TOUS },
+      { key: "q9", texte: "Savez-vous ce qui serait perdu si une personne partait demain ?", bonne: "oui", profils: TOUS },
+      { key: "q10", texte: "Un nouvel employé peut-il apprendre son travail avec un document, sans dépendre d'une seule personne ?", bonne: "oui", profils: ["entreprise"] },
+      { key: "q11", texte: "Si vous tombiez malade, quelqu'un pourrait-il prévenir vos clients ou reprendre une commande en cours ?", bonne: "oui", profils: ["solo"] },
+    ],
+    actions: [
+      { key: "a1", semaine: 1, etape: "Repérer", titre: "Lister ensemble ce qui est seulement dans les têtes : façons de faire, prix, contacts, accès", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a2", semaine: 1, etape: "Repérer", titre: "Choisir les 10 façons de faire qui coûtent le plus cher quand elles sont oubliées ou mal faites", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a3", semaine: 2, etape: "Mémoire de base", titre: "Réunir dans un seul carnet les contacts importants : fournisseurs, clients clés, dépanneurs", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a4", semaine: 2, etape: "Mémoire de base", titre: "Ranger les accès importants en lieu sûr et désigner une personne de confiance pour les urgences", responsable: "client", priorite: "haute", profils: TOUS },
+      { key: "a5", semaine: 3, etape: "Écrire", titre: "Écrire les 3 premières fiches « comment faire », une page chacune, avec des mots simples ou des photos", responsable: "ensemble", priorite: "haute", profils: TOUS },
+      { key: "a6", semaine: 3, etape: "Écrire", titre: "Faire tester chaque fiche par une autre personne : arrive-t-elle à faire la tâche en la lisant ?", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a7", semaine: 4, etape: "Compléter", titre: "Écrire les 7 autres fiches, au rythme de 2 par semaine", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a8", semaine: 4, etape: "Compléter", titre: "Ranger toutes les fiches dans un classeur ou un dossier sur le téléphone, connu de tous", responsable: "client", priorite: "moyenne", profils: TOUS },
+      { key: "a9", semaine: 5, etape: "Transmettre", titre: "Préparer avec les fiches le livret d'accueil d'un nouvel employé", responsable: "ensemble", priorite: "moyenne", profils: ["entreprise"] },
+      { key: "a10", semaine: 5, etape: "Transmettre", titre: "Former un deuxième employé sur chaque savoir-faire tenu par une seule personne", responsable: "ensemble", priorite: "haute", profils: ["entreprise"] },
+      { key: "a9s", semaine: 5, etape: "Transmettre", titre: "Remplir la fiche « si je suis absent » et la confier à la personne de confiance", responsable: "ensemble", priorite: "haute", profils: ["solo"] },
+      { key: "a11", semaine: 6, etape: "Contrôle", titre: "Passer une journée sans être appelé, et noter chaque question posée et la fiche qui manquait", responsable: "client", priorite: "haute", profils: ["entreprise"] },
+      { key: "a12", semaine: 6, etape: "Contrôle", titre: "Faire le point : quelles fiches ont servi, lesquelles manquent encore", responsable: "ensemble", priorite: "moyenne", profils: TOUS },
+      { key: "a13", semaine: 6, etape: "Contrôle", titre: "Refaire le diagnostic et comparer avec le départ", responsable: "consultant", priorite: "moyenne", profils: TOUS },
+    ],
+    reperes: [
+      { key: "r1", nom: "Façons de faire importantes écrites et testées", unite: "fiches", sens: "hausse", cible: 10 },
+      { key: "r2", nom: "Erreurs qui se répètent, par mois", unite: "erreurs", sens: "baisse", cible: null },
+      { key: "r3", nom: "Contacts et accès importants notés en lieu sûr", unite: "%", sens: "hausse", cible: 100 },
+    ],
+    fiches: [
+      {
+        key: "dans-les-tetes",
+        titre: "Ce qui est dans les têtes",
+        consigne: "Une ligne par savoir-faire, prix, contact ou accès que personne d'autre ne connaît. Commencez par ce qui coûterait le plus cher.",
+        colonnes: ["Savoir-faire, prix, contact ou accès", "Qui le sait", "Ce qui se passe si cette personne est absente", "Coût si c'est oublié (faible, moyen, fort)", "À écrire avant le"],
+        lignes: 16,
+      },
+      {
+        key: "comment-faire",
+        titre: "Comment faire",
+        consigne: "Une page par tâche. Des mots simples, ou une photo par étape. Faites-la tester par une autre personne avant de la ranger.",
+        champs: ["Nom de la tâche", "Quand la faire", "Ce qu'il faut (matériel, produits)", "Étape 1", "Étape 2", "Étape 3", "Étape 4", "Étape 5", "Les erreurs à éviter", "Comment savoir que c'est bien fait", "Écrit par, testé par, date"],
+        exemplaires: 2,
+      },
+      {
+        key: "carnet-contacts",
+        titre: "Carnet des contacts importants",
+        consigne: "Tous les contacts utiles au même endroit, pour que quelqu'un d'autre puisse les trouver.",
+        colonnes: ["Nom", "Pour quoi (fournisseur, client, dépanneur, administration)", "Téléphone", "Ce qu'il faut savoir"],
+        lignes: 16,
+      },
+      {
+        key: "si-absent",
+        titre: "Si je suis absent",
+        consigne: "À confier à la personne de confiance. N'écrivez jamais vos codes ni vos mots de passe sur cette fiche : seulement l'endroit où ils sont rangés.",
+        champs: ["Où trouver les commandes en cours", "Qui prévenir en premier", "Ce qu'on dit aux clients", "Qui peut encaisser", "Ce qui doit attendre mon retour", "Où sont les fiches « comment faire »", "Où sont rangés les accès"],
+        exemplaires: 1,
+      },
+    ],
+    notes_profil: {
+      solo: "Tout repose sur une seule mémoire : le module crée une mémoire de secours (contacts, fiches importantes, fiche « si je suis absent ») confiée à une personne de confiance.",
+      entreprise: "Chaque fiche s'écrit avec la personne qui sait faire, pas à sa place. Les fiches deviennent le livret d'accueil des nouveaux, et chaque savoir-faire est connu d'au moins deux personnes.",
     },
   },
 ];

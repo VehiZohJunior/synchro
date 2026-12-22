@@ -366,7 +366,33 @@ check("responsable nommé : cible 100 %, doit monter", r.status === 201 && r.dat
 r = await B.call("GET", `/api/clients/${cid}/modules`);
 check("module 9 : un autre consultant ne voit pas ce dossier", r.status === 404);
 
-console.log("\n15. Nettoyage");
+console.log("\n15. Module 10 « Tout dans les têtes »");
+const MOD10 = "tout-dans-les-tetes";
+r = await A.call("POST", `/api/clients/${cid}/modules`, { module: MOD10, lance_le: "2027-03-01" });
+check("module 10 lancé pour une entreprise : 13 actions", r.status === 201 && r.data.actions_creees === 13, JSON.stringify(r.data));
+const mid10 = r.data.id;
+r = await A.call("POST", `/api/clients/${soloId}/modules`, { module: MOD10, lance_le: "2027-03-01" });
+check("module 10 pour un solo : 11 actions", r.status === 201 && r.data.actions_creees === 11);
+const mid10Solo = r.data.id;
+actions = (await A.call("GET", `/api/clients/${cid}/actions`)).data.filter((a) => a.module === MOD10);
+check("actions du module 10 en Structuration, semaine 2 au 2027-03-14", actions.length === 13 && actions.every((a) => a.domaine === "structuration") && actions.find((a) => a.titre.startsWith("Réunir dans un seul carnet"))?.echeance === "2027-03-14");
+actionsSolo = (await A.call("GET", `/api/clients/${soloId}/actions`)).data.filter((a) => a.module === MOD10);
+check("solo : fiche « si je suis absent », sans livret d'accueil ni journée sans être appelé", actionsSolo.some((a) => a.titre.startsWith("Remplir la fiche « si je suis absent »")) && !actionsSolo.some((a) => a.titre.includes("employé")) && !actionsSolo.some((a) => a.titre.startsWith("Passer une journée")));
+const bon10 = { q1: "oui", q2: "oui", q3: "non", q4: "oui", q5: "non", q6: "oui", q7: "non", q8: "oui", q9: "oui" };
+r = await A.call("POST", `/api/modules-client/${mid10}/questionnaire`, { reponses: { ...bon10, q11: "oui" } });
+check("module 10, entreprise : la question 10 est obligatoire", r.status === 400);
+r = await A.call("POST", `/api/modules-client/${mid10}/questionnaire`, { reponses: { ...bon10, q10: "non", q1: "non", q2: "non", q3: "oui", q7: "parfois" } });
+check("module 10, entreprise : 11 points sur 20 (55 %) → note 3", r.status === 201 && r.data.score.points === 11 && r.data.evaluations.structuration.note === 3 && r.data.titre === "Tout dans les têtes — diagnostic de départ", JSON.stringify(r.data?.score));
+r = await A.call("POST", `/api/modules-client/${mid10Solo}/questionnaire`, { reponses: { ...bon10, q11: "oui", q5: "parfois", q8: "non" } });
+check("module 10, solo : 10 questions, 17 sur 20 (85 %) → note 5", r.status === 201 && r.data.score.max === 20 && r.data.score.points === 17 && r.data.evaluations.structuration.note === 5, JSON.stringify(r.data?.score));
+r = await A.call("POST", `/api/modules-client/${mid10}/reperes`, { repere: "r2", valeur_depart: 6 });
+check("erreurs répétées : sans but fixé → refusé", r.status === 400);
+r = await A.call("POST", `/api/modules-client/${mid10}/reperes`, { repere: "r2", valeur_depart: 6, valeur_cible: 1 });
+check("erreurs répétées : but fixé avec le client, doit baisser", r.status === 201 && r.data.valeur_cible === 1 && r.data.unite === "erreurs" && r.data.sens === "baisse");
+r = await A.call("POST", `/api/modules-client/${mid10}/reperes`, { repere: "r1", valeur_depart: 0 });
+check("fiches écrites : cible 10 fiches, doit monter", r.status === 201 && r.data.valeur_cible === 10 && r.data.unite === "fiches" && r.data.sens === "hausse");
+
+console.log("\n16. Nettoyage");
 for (const [id, nom] of [[cid, "Client mod-ent"], [soloId, "Client mod-solo"]]) {
   r = await A.call("DELETE", `/api/dev/clients/${id}`, { confirmation: nom });
   check(`dossier de test supprimé (${nom})`, r.status === 200, JSON.stringify(r.data));
