@@ -3,8 +3,8 @@
 
 // Coordonnées du cabinet : laisser vide tant que le fondateur ne les a pas données (le bloc ne s'affiche pas).
 export const CONTACT = {
-  whatsapp: "", // ex. "+225 07 00 00 00 00"
-  email: "",
+  whatsapp: "+225 07 49 66 06 43",
+  email: "zohjunior@gmail.com",
 };
 
 // Mêmes clés que worker/demandes.js (DOMAINES).
