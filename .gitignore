@@ -23,6 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 dev-server.bat
+preview-server.bat
 
 # Cloudflare
 .wrangler
@@ -30,3 +31,9 @@ dev-server.bat
 
 # Construction Cloudflare Pages
 pages/dist
+
+# Appli Android : fichiers de fabrication
+android/.gradle
+android/build
+android/app/build
+android/local.properties

@@ -20,6 +20,7 @@ import { relancerComptaEnAttente } from "../../lib/comptaStore";
 import { useReperes, relancerReperesEnAttente } from "../../lib/reperesStore";
 import { useMessages, relancerMessagesEnAttente } from "../../lib/messagesStore";
 import { Conversation } from "../../components/messages/Conversation";
+import { garderEspace, espaceGarde } from "../../lib/horsLigne";
 import { MesResultats, RappelReperes } from "../../components/suivi/ReperesClient";
 import { Comptabilite } from "../../components/compta/Comptabilite";
 import { PointSemaine, CartePoint } from "./PointSemaine";
@@ -526,6 +527,8 @@ export function EspacePerso({ clientId, client, apercu = false }) {
   const [modules, setModules] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
+  const [gardeLe, setGardeLe] = useState("");
+  const [rechargement, setRechargement] = useState(0); // sans réseau : date des informations gardées sur l'appareil
 
   // Les fiches remplies sans réseau partent dès l'ouverture de l'espace.
   useEffect(() => {
@@ -548,8 +551,19 @@ export function EspacePerso({ clientId, client, apercu = false }) {
         setDiagnostics(d.filter((x) => x.partage));
         setTaches(t);
         setModules(mo);
+        setGardeLe("");
+        if (!apercu) garderEspace(clientId, { actions: a, seances: s, diagnostics: d.filter((x) => x.partage), taches: t, modules: mo });
       } catch (e) {
-        if (vivant) setErreur(e.message || "Impossible de charger votre espace.");
+        if (!vivant) return;
+        const g = !e.status && !apercu ? espaceGarde(clientId) : null;
+        if (g) {
+          setActions(g.actions || []);
+          setSeances(g.seances || []);
+          setDiagnostics(g.diagnostics || []);
+          setTaches(g.taches || []);
+          setModules(g.modules || []);
+          setGardeLe(g.garde_le || "");
+        } else setErreur(e.message || "Impossible de charger votre espace.");
       } finally {
         if (vivant) setChargement(false);
       }
@@ -557,7 +571,19 @@ export function EspacePerso({ clientId, client, apercu = false }) {
     return () => {
       vivant = false;
     };
-  }, [clientId]);
+  }, [clientId, apercu, rechargement]);
+
+  // Retour du réseau après une ouverture hors ligne : on recharge les informations.
+  useEffect(() => {
+    if (!gardeLe) return;
+    const surOnline = () => setRechargement((n) => n + 1);
+    window.addEventListener("online", surOnline);
+    const essai = setInterval(surOnline, 30000); // le réseau peut revenir sans signal du téléphone
+    return () => {
+      window.removeEventListener("online", surOnline);
+      clearInterval(essai);
+    };
+  }, [gardeLe]);
 
   const changerStatut = async (a, statut) => {
     try {
@@ -652,6 +678,11 @@ export function EspacePerso({ clientId, client, apercu = false }) {
       )}
       <main className="synchro-content" style={{ flex: 1, background: apercu ? TOKENS.ink : "transparent", padding: apercu ? "26px 24px" : "34px 38px", minWidth: 0 }}>
         <Erreur texte={erreur} />
+        {gardeLe && (
+          <div role="status" style={{ fontSize: 13, color: TOKENS.ember, background: "rgba(226,113,29,0.1)", border: "1px solid rgba(226,113,29,0.3)", borderRadius: 10, padding: "8px 12px", marginBottom: 16, lineHeight: 1.45 }}>
+            Sans réseau : vous voyez les informations gardées sur cet appareil le {fmtJour(gardeLe)}. Ce que vous notez partira dès le retour du réseau.
+          </div>
+        )}
         {chargement ? (
           <div style={{ color: MUTED }}>Chargement de votre espace…</div>
         ) : (

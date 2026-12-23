@@ -28,6 +28,8 @@ const CSS_PORTE = `
 .pd-btn:disabled { opacity:0.6; cursor:wait; }
 .pd-btn-contour { background:transparent; border:1.5px solid rgba(28,35,33,0.35); }
 .pd-bas { margin-top:20px; font-size:13.5px; color:var(--gris); text-align:center; }
+.pd-android { margin-top:22px; padding-top:18px; border-top:1px solid rgba(28,35,33,0.12); }
+.pd-android .pd-bas { font-size:12.5px; line-height:1.5; }
 .pd-lien { background:none; border:none; padding:0; color:var(--ember-fonce); font:600 13.5px 'Inter',sans-serif; text-decoration:underline;
   text-underline-offset:3px; cursor:pointer; }
 .pd-etapes { margin:0 0 20px; padding:0; list-style:none; display:flex; flex-direction:column; gap:14px; }

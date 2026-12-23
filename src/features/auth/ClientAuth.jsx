@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { login } from "../../lib/auth";
 import { CONTACT } from "../site/contenu";
 import { PorteDouble, MessageErreur } from "./PorteDouble";
@@ -15,6 +15,31 @@ const PANNEAUX = {
     texte: "Votre accès se crée à partir du lien que votre consultant SYNCHRO vous envoie.",
   },
 };
+
+// Bouton « Installer l'appli Android » : visible seulement quand l'APK est publié (android-version.json)
+// et jamais à l'intérieur de l'appli elle-même.
+function InstallerAndroid() {
+  const [appli, setAppli] = useState(null);
+  useEffect(() => {
+    const dansAppli = window.matchMedia?.("(display-mode: standalone)").matches || document.referrer.startsWith("android-app://");
+    if (dansAppli || /iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+    fetch("/android-version.json", { cache: "no-store" })
+      .then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? r.json() : null))
+      .then((v) => v?.fichier && setAppli(v))
+      .catch(() => {});
+  }, []);
+  if (!appli) return null;
+  return (
+    <div className="pd-android">
+      <a className="pd-btn pd-btn-contour" href={appli.fichier} download>
+        Installer l'appli Android
+      </a>
+      <p className="pd-bas" style={{ marginTop: 8 }}>
+        Après le téléchargement, ouvrez le fichier puis appuyez sur « Installer ». Si Android le demande, autorisez votre navigateur à installer cette appli : elle vient du cabinet SYNCHRO, pas du Play Store.
+      </p>
+    </div>
+  );
+}
 
 export function ClientAuth() {
   const [cote, setCote] = useState("principal"); // principal = connexion | second = première visite / mot de passe oublié
@@ -69,6 +94,7 @@ export function ClientAuth() {
           Voir comment faire
         </button>
       </p>
+      <InstallerAndroid />
     </>
   );
 

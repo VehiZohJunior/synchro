@@ -4,6 +4,7 @@ import { envoyerPointEnAttente, oublierPoint } from "./pointStore";
 import { envoyerComptaEnAttente, oublierCompta } from "./comptaStore";
 import { envoyerReperesEnAttente, oublierReperes } from "./reperesStore";
 import { envoyerMessagesEnAttente, oublierMessages } from "./messagesStore";
+import { oublierHorsLigne } from "./horsLigne";
 
 // Petit système d'abonnement : quand la connexion change (connexion,
 // déconnexion, activation), useSession relit l'état depuis le serveur.
@@ -41,6 +42,7 @@ export async function logout() {
     oublierCompta();
     oublierReperes();
     oublierMessages();
+    oublierHorsLigne();
     notify();
   }
 }
