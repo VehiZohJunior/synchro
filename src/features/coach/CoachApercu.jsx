@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { TOKENS, secondaryBtn } from "../../styles/tokens";
 import { SectionHeader, EmptyState } from "../../components/Shared";
-import { fetchApercu, fetchPointsSemaine } from "../../lib/dossiersApi";
+import { fetchApercu, fetchPointsSemaine, fetchMessagesCoach } from "../../lib/dossiersApi";
 import { waLink } from "../../lib/reminders";
 import { libelleSemaine } from "../../../shared/points.js";
 import { Carte, Libelle, Erreur, MUTED, fmtSeance, fmtJour } from "../../components/suivi/ui";
@@ -11,6 +11,7 @@ export function CoachApercu({ roster, onAller }) {
   const [data, setData] = useState(null);
   const [erreur, setErreur] = useState("");
   const [points, setPoints] = useState(null);
+  const [messages, setMessages] = useState(null);
 
   useEffect(() => {
     fetchApercu()
@@ -19,6 +20,9 @@ export function CoachApercu({ roster, onAller }) {
     fetchPointsSemaine()
       .then(setPoints)
       .catch(() => setPoints(null));
+    fetchMessagesCoach()
+      .then(setMessages)
+      .catch(() => setMessages(null));
   }, []);
 
   const entreprises = roster.filter((c) => c.profil === "entreprise").length;
@@ -50,6 +54,7 @@ export function CoachApercu({ roster, onAller }) {
         <Chiffre valeur={aRelancer} label="client(s) à relancer" alerte={aRelancer > 0} onClick={() => onAller("reminders")} />
       </div>
 
+      {messages && messages.length > 0 && <Messages conversations={messages} onAller={onAller} />}
       {points && <PointsSemaine points={points} onAller={onAller} />}
 
       {!data ? (
@@ -148,6 +153,37 @@ function PointsSemaine({ points, onAller }) {
           ))}
         </Carte>
       )}
+    </div>
+  );
+}
+
+// Encadré « Messages » : les conversations, les non lus d'abord ; un clic ouvre l'onglet Messages du dossier.
+function Messages({ conversations, onAller }) {
+  const total = conversations.reduce((s, c) => s + c.non_lus, 0);
+  const liste = [...conversations].sort((a, b) => (b.non_lus > 0) - (a.non_lus > 0)).slice(0, 6);
+  const nom = (c) => (c.profil === "entreprise" && c.entreprise ? `${c.entreprise} · ${c.nom}` : c.nom);
+  return (
+    <div style={{ marginBottom: 26 }}>
+      <Libelle color={total ? TOKENS.ember : MUTED}>Messages · {total ? `${total} non lu${total > 1 ? "s" : ""}` : "tout est lu"}</Libelle>
+      <Carte style={{ padding: 0 }}>
+        {liste.map((c, i) => (
+          <button
+            key={c.client_id}
+            onClick={() => onAller("clients", c.client_id, "messages")}
+            style={{ all: "unset", cursor: "pointer", display: "flex", gap: 10, alignItems: "center", padding: "10px 14px", borderTop: i ? "1px solid rgba(255,255,255,0.06)" : "none", width: "100%", boxSizing: "border-box" }}
+          >
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 700, fontSize: 13.5, color: TOKENS.paper }}>{nom(c)}</div>
+              <div style={{ fontSize: 12.5, color: MUTED, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {c.dernier_auteur === "coach" ? "Vous : " : ""}« {c.dernier_texte} »{c.dernier_le ? ` · ${fmtJour(c.dernier_le)}` : ""}
+              </div>
+            </div>
+            {c.non_lus > 0 && (
+              <span style={{ minWidth: 22, height: 22, borderRadius: 11, background: TOKENS.ember, color: TOKENS.ink, fontSize: 12, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 6px" }}>{c.non_lus}</span>
+            )}
+          </button>
+        ))}
+      </Carte>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { TOKENS, primaryBtn, secondaryBtn, ghostIconBtn } from "../../styles/tokens";
-import { fetchClientNote, fetchCoachPrivateNote, upsertCoachPrivateNote, updateClient, inviteClient, fetchClients } from "../../lib/api";
+import { fetchCoachPrivateNote, upsertCoachPrivateNote, updateClient, inviteClient, fetchClients } from "../../lib/api";
+import { useMessages } from "../../lib/messagesStore";
+import { Conversation } from "../../components/messages/Conversation";
 import { fetchActions, fetchSeances, fetchDiagnostics, fetchIndicateurs, fetchPoints } from "../../lib/dossiersApi";
 import { InviteLinkBox } from "./InviteLinkBox";
 import { waLink, smsLink, telLink, buildReminderMessage } from "../../lib/reminders";
@@ -123,7 +125,7 @@ function Repere({ titre, valeur, detail, onClick, alerte }) {
   );
 }
 
-function Synthese({ client, onUpdate, actions, seances, diagnostics, indicateurs, clientNote, privateDraft, setPrivateDraft, onOuvrir }) {
+function Synthese({ client, onUpdate, actions, seances, diagnostics, indicateurs, messagesNonLus, privateDraft, setPrivateDraft, onOuvrir }) {
   const [edition, setEdition] = useState(false);
   const [link, setLink] = useState(null);
   const [linkError, setLinkError] = useState("");
@@ -212,11 +214,14 @@ function Synthese({ client, onUpdate, actions, seances, diagnostics, indicateurs
             </Carte>
           )}
 
-          {clientNote?.note_client && (
-            <div style={{ padding: 14, borderRadius: 12, background: "rgba(226,113,29,0.08)", border: "1px solid rgba(226,113,29,0.25)" }}>
-              <div style={{ fontSize: 11.5, color: TOKENS.ember, fontWeight: 700, textTransform: "uppercase", marginBottom: 6 }}>Message du client</div>
-              <div style={{ fontSize: 13.5, color: TOKENS.paper, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{clientNote.note_client}</div>
-            </div>
+          {messagesNonLus.length > 0 && (
+            <button type="button" onClick={() => onOuvrir("messages")} style={{ all: "unset", cursor: "pointer", display: "block", padding: 14, borderRadius: 12, background: "rgba(226,113,29,0.08)", border: "1px solid rgba(226,113,29,0.25)" }}>
+              <div style={{ fontSize: 11.5, color: TOKENS.ember, fontWeight: 700, textTransform: "uppercase", marginBottom: 6 }}>
+                {messagesNonLus.length === 1 ? "1 message non lu du client" : `${messagesNonLus.length} messages non lus du client`}
+              </div>
+              <div style={{ fontSize: 13.5, color: TOKENS.paper, lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>« {messagesNonLus[messagesNonLus.length - 1].texte.slice(0, 280)} »</div>
+              <div style={{ fontSize: 12.5, color: TOKENS.ember, fontWeight: 700, marginTop: 6 }}>Lire et répondre →</div>
+            </button>
           )}
 
           <div style={{ padding: 16, borderRadius: 14, background: "rgba(180,101,74,0.08)", border: "1px solid rgba(180,101,74,0.25)" }}>
@@ -295,22 +300,21 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
   const [modules, setModules] = useState([]);
   const [points, setPoints] = useState([]);
   const [semaine, setSemaine] = useState(null);
-  const [clientNote, setClientNote] = useState(null);
   const [privateDraft, setPrivateDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [erreur, setErreur] = useState("");
+  const messages = useMessages(clientId, "coach", { actif: onglet === "messages" });
 
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const [a, s, d, i, mo, cn, pn, pt] = await Promise.all([
+        const [a, s, d, i, mo, pn, pt] = await Promise.all([
           fetchActions(clientId),
           fetchSeances(clientId),
           fetchDiagnostics(clientId),
           fetchIndicateurs(clientId),
           fetchModulesClient(clientId),
-          fetchClientNote(clientId),
           fetchCoachPrivateNote(clientId),
           fetchPoints(clientId),
         ]);
@@ -322,7 +326,6 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
         setModules(mo);
         setPoints(pt.points);
         setSemaine(pt.semaine);
-        setClientNote(cn);
         setPrivateDraft(pn?.note_privee || "");
       } catch (err) {
         if (alive) setErreur(err.message || "Impossible de charger le dossier.");
@@ -349,6 +352,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
   const retard = actions.filter((a) => a.statut !== "fait" && a.echeance && a.echeance < today).length;
   const onglets = [
     { key: "synthese", label: "Synthèse" },
+    { key: "messages", label: "Messages", compte: messages.nonLus.length ? `${messages.nonLus.length} non lu${messages.nonLus.length > 1 ? "s" : ""}` : null },
     { key: "points", label: "Points de la semaine", compte: points.length || null },
     { key: "compta", label: "Comptabilité" },
     { key: "modules", label: "Modules", compte: modules.filter((x) => x.statut === "en_cours").length || null },
@@ -388,7 +392,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
           seances={seances}
           diagnostics={diagnostics}
           indicateurs={indicateurs}
-          clientNote={clientNote}
+          messagesNonLus={messages.nonLus}
           privateDraft={privateDraft}
           setPrivateDraft={setPrivateDraft}
           onOuvrir={setOnglet}
@@ -408,6 +412,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
           onOuvrir={setOnglet}
         />
       )}
+      {onglet === "messages" && <Conversation m={messages} moi="coach" accent={TOKENS.ember} client={client} />}
       {onglet === "points" && <DossierPoints client={client} points={points} setPoints={setPoints} semaine={semaine} />}
       {onglet === "compta" && <Comptabilite clientId={client.id} cote="coach" accent={TOKENS.ember} titre={false} />}
       {onglet === "diagnostic" && <DossierDiagnostic client={client} diagnostics={diagnostics} setDiagnostics={setDiagnostics} />}

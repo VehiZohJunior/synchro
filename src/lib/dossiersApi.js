@@ -31,3 +31,4 @@ export const noterMesure = (id, mesure) => http("PUT", `/api/mesures/${id}`, mes
 export const fetchPoints = (clientId) => http("GET", `/api/clients/${clientId}/points`);
 export const repondrePoint = (clientId, semaine, reponse) => http("PUT", `/api/clients/${clientId}/points/${semaine}/reponse`, { reponse });
 export const fetchPointsSemaine = () => http("GET", "/api/coach/points-semaine");
+export const fetchMessagesCoach = () => http("GET", "/api/coach/messages");

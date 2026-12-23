@@ -7,7 +7,7 @@ import { EmptyState, TaskRow } from "../../components/Shared";
 import { FocusRing } from "../../components/FocusRing";
 import { BarreVerre } from "../../components/BarreVerre";
 import { ParcoursSpace } from "../parcours/ParcoursSpace";
-import { fetchTasks, addTask, toggleTask, removeTask, fetchClientNote, upsertClientNote, updateOwnClient } from "../../lib/api";
+import { fetchTasks, addTask, toggleTask, removeTask, updateOwnClient } from "../../lib/api";
 import { fetchActions, updateAction, fetchSeances, fetchDiagnostics } from "../../lib/dossiersApi";
 import { logout, changePassword } from "../../lib/auth";
 import { Carte, Libelle, Puce, Niveau, Erreur, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtSeance, fmtNombre, vueParDomaine } from "../../components/suivi/ui";
@@ -18,6 +18,8 @@ import { useFiches, relancerFichesEnAttente } from "../../lib/fichesStore";
 import { relancerPointEnAttente } from "../../lib/pointStore";
 import { relancerComptaEnAttente } from "../../lib/comptaStore";
 import { useReperes, relancerReperesEnAttente } from "../../lib/reperesStore";
+import { useMessages, relancerMessagesEnAttente } from "../../lib/messagesStore";
+import { Conversation } from "../../components/messages/Conversation";
 import { MesResultats, RappelReperes } from "../../components/suivi/ReperesClient";
 import { Comptabilite } from "../../components/compta/Comptabilite";
 import { PointSemaine, CartePoint } from "./PointSemaine";
@@ -104,7 +106,7 @@ function CarteAction({ a, lectureSeule, onStatut }) {
   );
 }
 
-function Accueil({ client, clientId, actions, seances, indicateurs, taches, setTaches, lectureSeule, onStatut, aller }) {
+function Accueil({ client, clientId, actions, seances, indicateurs, messagesNonLus, taches, setTaches, lectureSeule, onStatut, aller }) {
   const [saisie, setSaisie] = useState("");
   const maintenant = new Date().toISOString().slice(0, 16);
   const prochaine = seances.filter((s) => s.statut === "prevue" && s.debut >= maintenant).sort((a, b) => a.debut.localeCompare(b.debut))[0];
@@ -139,6 +141,7 @@ function Accueil({ client, clientId, actions, seances, indicateurs, taches, setT
         <FocusRing size={68} stroke={6} progress={progression} color={VERT} label={`${Math.round(progression * 100)}%`} />
       </div>
 
+      {!lectureSeule && <CarteMessages nonLus={messagesNonLus} aller={aller} />}
       <CartePoint clientId={clientId} aller={aller} lectureSeule={lectureSeule} />
       <RappelReperes indicateurs={indicateurs} aller={aller} lectureSeule={lectureSeule} />
 
@@ -410,31 +413,27 @@ function Outils({ modules, client, clientId, lectureSeule }) {
 }
 
 function Messages({ clientId, lectureSeule }) {
-  const [note, setNote] = useState(null);
-  const [brouillon, setBrouillon] = useState("");
-  const [envoye, setEnvoye] = useState(false);
-  useEffect(() => {
-    fetchClientNote(clientId).then((n) => {
-      setNote(n);
-      setBrouillon(n?.note_client || "");
-    });
-  }, [clientId]);
-  const envoyer = async () => {
-    setNote(await upsertClientNote(clientId, brouillon));
-    setEnvoye(true);
-    window.setTimeout(() => setEnvoye(false), 3000);
-  };
+  const m = useMessages(clientId, "client", { actif: true });
   return (
-    <div style={{ maxWidth: 640 }}>
-      <Titre sur="Échanges" titre="Écrire à mon consultant" texte="Un point à préparer, une difficulté, une bonne nouvelle : votre consultant le lira avant votre prochaine séance." />
-      <textarea value={brouillon} onChange={(e) => setBrouillon(e.target.value)} readOnly={lectureSeule} rows={7} aria-label="Message à mon consultant" placeholder="Votre message…" style={{ ...inputStyle, width: "100%", resize: "vertical", fontFamily: "'Inter', sans-serif", lineHeight: 1.5 }} />
-      {!lectureSeule && (
-        <button onClick={envoyer} style={{ ...primaryBtn(VERT), marginTop: 12 }}>
-          {envoye ? "Message transmis ✓" : "Transmettre à mon consultant"}
-        </button>
-      )}
-      {note?.updated_at && <div style={{ fontSize: 12, color: MUTED, marginTop: 10 }}>Dernier envoi : {fmtJour(note.updated_at)}</div>}
+    <div>
+      <Titre sur="Échanges" titre="Écrire à mon consultant" texte="Une question, une difficulté, une bonne nouvelle : écrivez à votre consultant, il vous répond ici." />
+      <Conversation m={m} moi="client" accent={VERT} lectureSeule={lectureSeule} />
     </div>
+  );
+}
+
+// Accueil : les messages du consultant pas encore lus.
+function CarteMessages({ nonLus, aller }) {
+  if (!nonLus.length) return null;
+  const dernier = nonLus[nonLus.length - 1];
+  return (
+    <button type="button" onClick={() => aller("messages")} style={{ all: "unset", cursor: "pointer", display: "block", marginBottom: 20 }}>
+      <Carte accent="rgba(107,143,113,0.55)">
+        <Libelle color={TOKENS.sageText}>{nonLus.length === 1 ? "1 nouveau message de votre consultant" : `${nonLus.length} nouveaux messages de votre consultant`}</Libelle>
+        <div style={{ fontSize: 14, color: TOKENS.paper, lineHeight: 1.5, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>« {dernier.texte} »</div>
+        <div style={{ fontSize: 13, color: TOKENS.sageText, fontWeight: 700, marginTop: 8 }}>Lire et répondre →</div>
+      </Carte>
+    </button>
   );
 }
 
@@ -521,6 +520,8 @@ export function EspacePerso({ clientId, client, apercu = false }) {
   const [diagnostics, setDiagnostics] = useState([]);
   const reperes = useReperes(clientId);
   const indicateurs = reperes.indicateurs;
+  const messages = useMessages(clientId, "client");
+  const messagesNonLus = apercu ? [] : messages.nonLus;
   const [taches, setTaches] = useState([]);
   const [modules, setModules] = useState([]);
   const [chargement, setChargement] = useState(true);
@@ -532,6 +533,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
     relancerPointEnAttente();
     relancerComptaEnAttente();
     relancerReperesEnAttente();
+    relancerMessagesEnAttente();
   }, []);
 
   useEffect(() => {
@@ -642,7 +644,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
               icone: x.icone,
               actif: section === x.key,
               onClick: () => setSection(x.key),
-              badge: x.key === "plan" ? { n: retards, alerte: true } : x.key === "seances" ? { n: seancesAVenir } : undefined,
+              badge: x.key === "plan" ? { n: retards, alerte: true } : x.key === "seances" ? { n: seancesAVenir } : x.key === "messages" ? { n: messagesNonLus.length, alerte: true } : undefined,
             })),
           }))}
           pied={{ nom: client?.nom || "Mon compte", detail: client?.profil === "entreprise" && client?.entreprise ? client.entreprise : "Entrepreneur solo", onSortir: () => logout() }}
@@ -654,7 +656,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
           <div style={{ color: MUTED }}>Chargement de votre espace…</div>
         ) : (
           <>
-            {section === "accueil" && <Accueil client={client} clientId={clientId} actions={actions} seances={seances} indicateurs={indicateurs} taches={taches} setTaches={setTaches} lectureSeule={apercu} onStatut={changerStatut} aller={setSection} />}
+            {section === "accueil" && <Accueil client={client} clientId={clientId} actions={actions} seances={seances} indicateurs={indicateurs} messagesNonLus={messagesNonLus} taches={taches} setTaches={setTaches} lectureSeule={apercu} onStatut={changerStatut} aller={setSection} />}
             {section === "point" && <PointSemaine clientId={clientId} actions={actions} setActions={setActions} lectureSeule={apercu} />}
             {section === "compta" && <Comptabilite clientId={clientId} cote="client" accent={VERT} lectureSeule={apercu} />}
             {section === "plan" && <Plan actions={actions} lectureSeule={apercu} onStatut={changerStatut} />}

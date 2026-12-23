@@ -16,9 +16,10 @@ import { CoachParcours } from "../parcours/CoachParcours";
 import { CoachDemandes } from "./CoachDemandes";
 import { CoachApercu } from "./CoachApercu";
 import { fetchDemandes } from "../../lib/demandesApi";
-import { fetchApercu } from "../../lib/dossiersApi";
+import { fetchApercu, fetchMessagesCoach } from "../../lib/dossiersApi";
 import { relancerFichesEnAttente } from "../../lib/fichesStore";
 import { relancerComptaEnAttente } from "../../lib/comptaStore";
+import { relancerMessagesEnAttente } from "../../lib/messagesStore";
 
 const navCabinet = [
   { key: "apercu", icone: "tableau", label: "Tableau de bord" },
@@ -70,6 +71,7 @@ export function CoachWorkspace({ coachId, profil }) {
     // Les fiches complétées en séance sans réseau partent dès l'ouverture de la tour.
     relancerFichesEnAttente();
     relancerComptaEnAttente();
+    relancerMessagesEnAttente();
   }, []);
 
   useEffect(() => {
@@ -107,16 +109,25 @@ export function CoachWorkspace({ coachId, profil }) {
   const previewClient = roster.find((c) => c.id === previewClientId);
   // Compteurs de la barre : demandes nouvelles, actions en retard, dossiers, clients à relancer.
   const [enRetard, setEnRetard] = useState(0);
+  const [messagesNonLus, setMessagesNonLus] = useState(0);
   useEffect(() => {
     fetchApercu()
       .then((d) => setEnRetard(d.actions_en_retard?.length || 0))
       .catch(() => {});
+    const compterMessages = () =>
+      fetchMessagesCoach()
+        .then((l) => setMessagesNonLus(l.reduce((s, c) => s + c.non_lus, 0)))
+        .catch(() => {});
+    compterMessages();
+    window.addEventListener("synchro-messages-lus", compterMessages);
+    return () => window.removeEventListener("synchro-messages-lus", compterMessages);
   }, [tab]);
   const aRelancer = roster.filter((c) => c.statut === "attention").length;
   const badges = {
     apercu: { n: enRetard, alerte: true },
     demandes: { n: nouvelles, alerte: true },
-    clients: { n: roster.length },
+    // Des messages non lus passent avant le nombre de dossiers.
+    clients: messagesNonLus ? { n: messagesNonLus, alerte: true } : { n: roster.length },
     reminders: { n: aRelancer, alerte: true },
   };
 
