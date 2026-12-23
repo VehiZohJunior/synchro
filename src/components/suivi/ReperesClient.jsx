@@ -1,6 +1,7 @@
 // Repères chiffrés vus et notés par le client (MON ESPACE PERSO).
 // Le consultant fixe le repère, la cible et le rythme ; le client note ses chiffres et ne corrige que les siens.
 import { useState } from "react";
+import { BoutonBilan } from "../bilan/BilanProgres";
 import { TOKENS, primaryBtn, secondaryBtn } from "../../styles/tokens";
 import { Carte, Libelle, MUTED, champ, fmtJour, fmtNombre } from "./ui";
 import { Courbe, progressionIndicateur } from "./Courbe";
@@ -182,7 +183,7 @@ export function CarteRepereClient({ ind, r, lectureSeule }) {
 }
 
 /** Section « Mes résultats ». */
-export function MesResultats({ r, lectureSeule, Titre }) {
+export function MesResultats({ r, lectureSeule, Titre, clientId }) {
   const enRetard = r.indicateurs.filter((i) => aMettreAJour(i)).length;
   return (
     <div>
@@ -191,6 +192,12 @@ export function MesResultats({ r, lectureSeule, Titre }) {
         titre="Mes résultats"
         texte="Vos repères chiffrés : d'où vous partez, où vous en êtes, où vous allez. Notez vous-même vos chiffres : la courbe se met à jour tout de suite."
       />
+      {clientId && (
+        <div style={{ marginBottom: 16 }}>
+          <BoutonBilan clientId={clientId} cote="client" accent={VERT} />
+          <div style={{ fontSize: 12.5, color: MUTED, marginTop: 6 }}>Une page à imprimer ou à enregistrer en PDF : vos chiffres, vos actions faites, vos séances.</div>
+        </div>
+      )}
       {r.indicateurs.length > 0 && !lectureSeule && (
         <div style={{ marginBottom: 14 }}>
           <StatutCompta c={r} />

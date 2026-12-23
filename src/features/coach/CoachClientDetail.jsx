@@ -3,6 +3,7 @@ import { TOKENS, primaryBtn, secondaryBtn, ghostIconBtn } from "../../styles/tok
 import { fetchCoachPrivateNote, upsertCoachPrivateNote, updateClient, inviteClient, fetchClients } from "../../lib/api";
 import { useMessages } from "../../lib/messagesStore";
 import { Conversation } from "../../components/messages/Conversation";
+import { BoutonBilan } from "../../components/bilan/BilanProgres";
 import { fetchActions, fetchSeances, fetchDiagnostics, fetchIndicateurs, fetchPoints } from "../../lib/dossiersApi";
 import { InviteLinkBox } from "./InviteLinkBox";
 import { waLink, smsLink, telLink, buildReminderMessage } from "../../lib/reminders";
@@ -382,6 +383,7 @@ export function CoachClientDetail({ clientId, client, onUpdate, onBack, ongletIn
           {client.profil === "entreprise" ? `${client.nom}${client.fonction ? `, ${client.fonction}` : ""}` : client.secteur || "Accompagnement personnel"}
           {client.focus ? ` · ${client.focus}` : ""}
         </div>
+        <BoutonBilan clientId={client.id} cote="coach" accent={TOKENS.ember} style={{ marginTop: 12 }} />
       </div>
       <Onglets items={onglets} actif={onglet} onChange={setOnglet} />
       {onglet === "synthese" && (

@@ -662,7 +662,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
             {section === "plan" && <Plan actions={actions} lectureSeule={apercu} onStatut={changerStatut} />}
             {section === "seances" && <Seances seances={seances} />}
             {section === "diagnostic" && <Diagnostic diagnostics={diagnostics} profil={client?.profil} />}
-            {section === "resultats" && <MesResultats r={reperes} lectureSeule={apercu} Titre={Titre} />}
+            {section === "resultats" && <MesResultats r={reperes} lectureSeule={apercu} Titre={Titre} clientId={clientId} />}
             {section === "outils" && <Outils modules={modules} client={client} clientId={clientId} lectureSeule={apercu} />}
             {section === "leadership" && <ParcoursSpace clientId={clientId} clientNom={client?.nom} readOnly={apercu} />}
             {section === "messages" && <Messages clientId={clientId} lectureSeule={apercu} />}

@@ -11,6 +11,7 @@ import { handleFiches } from "./fiches.js";
 import { handlePoints } from "./points.js";
 import { handleCompta } from "./compta.js";
 import { handleMessages } from "./messages.js";
+import { handleBilan } from "./bilan.js";
 
 const COOKIE = "synchro_session";
 const SESSION_DAYS = 30;
@@ -680,6 +681,8 @@ async function route(request, env) {
   if (compta) return compta;
   const messages = await handleMessages({ request, env, auth, path, method, h });
   if (messages) return messages;
+  const bilan = await handleBilan({ request, env, auth, path, method, h });
+  if (bilan) return bilan;
   const dev = await handleDev({ request, env, auth, path, method, h: { ...h, emailTaken, validEmail, toClient, CLIENT_COLS } });
   if (dev) return dev;
 
