@@ -26,38 +26,40 @@ function Redirection({ vers }) {
   return <Attente />;
 }
 
-function Shell({ children }) {
+function Shell({ children, entete = true }) {
   return (
     <div style={{ maxWidth: 1080, margin: "0 auto", fontFamily: "'Inter', sans-serif", boxShadow: "0 20px 60px rgba(0,0,0,0.25)", borderRadius: 20, overflow: "hidden", background: TOKENS.ink }}>
-      <div
-        className="synchro-header"
-        style={{
-          width: "100%",
-          height: 70,
-          background: TOKENS.ink,
-          borderBottom: "1px solid rgba(255,255,255,0.08)",
-          position: "relative",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <img
-          src={LOGO_SRC}
-          alt="SYNCHRO"
+      {entete && (
+        <div
+          className="synchro-header"
           style={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            height: 50,
-            width: "auto",
-            maxWidth: "88%",
-            objectFit: "contain",
-            zIndex: 2,
+            width: "100%",
+            height: 70,
+            background: TOKENS.ink,
+            borderBottom: "1px solid rgba(255,255,255,0.08)",
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
           }}
-        />
-      </div>
+        >
+          <img
+            src={LOGO_SRC}
+            alt="SYNCHRO"
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              height: 50,
+              width: "auto",
+              maxWidth: "88%",
+              objectFit: "contain",
+              zIndex: 2,
+            }}
+          />
+        </div>
+      )}
       {children}
       <footer style={{ padding: "14px 20px", textAlign: "center", fontSize: 12, color: "rgba(246,244,239,0.62)", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <a href="/confidentialite" style={{ color: "rgba(246,244,239,0.62)" }}>
@@ -96,6 +98,9 @@ export default function App() {
   }
 
   let content;
+  // Les vues « appli complète » (espace client, tour de contrôle) portent déjà le logo dans leur menu :
+  // on masque alors l'en-tête du Shell pour ne jamais afficher deux logos superposés.
+  let pleinEcran = false;
   if (verifyMatch) {
     content = <VerifyAttestation code={verifyMatch[1]} />;
   } else if (isActivationRoute) {
@@ -103,12 +108,14 @@ export default function App() {
   } else if (status === "loading") {
     content = <Attente />;
   } else if (isTour) {
+    pleinEcran = status === "coach";
     content = <Suspense fallback={<Attente />}>{status === "coach" ? <TourDeControle coachId={profile.id} profil={profile} /> : <PorteTour />}</Suspense>;
   } else if (status === "coach") {
     // Le fondateur connecté qui passe par /espace retourne dans sa tour de contrôle.
     content = <Redirection vers={ADRESSE_TOUR} />;
   } else if (status === "client") {
     // Un compte qui vient de s'inscrire attend l'ouverture de son espace ; sinon, son espace complet.
+    pleinEcran = profile.validation !== "en_attente";
     content =
       profile.validation === "en_attente" ? (
         <EnAttenteValidation prenom={(profile.nom || "").split(" ")[0]} onRafraichir={refreshProfile} />
@@ -119,5 +126,5 @@ export default function App() {
     content = <ClientAuth />;
   }
 
-  return <Shell>{content}</Shell>;
+  return <Shell entete={!pleinEcran}>{content}</Shell>;
 }
