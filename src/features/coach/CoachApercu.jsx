@@ -25,9 +25,11 @@ export function CoachApercu({ roster, onAller }) {
       .catch(() => setMessages(null));
   }, []);
 
-  const entreprises = roster.filter((c) => c.profil === "entreprise").length;
-  const solos = roster.filter((c) => c.profil === "solo").length;
-  const aRelancer = roster.filter((c) => c.statut === "attention").length;
+  const actifs = roster.filter((c) => c.validation !== "en_attente");
+  const enAttente = roster.filter((c) => c.validation === "en_attente").length;
+  const entreprises = actifs.filter((c) => c.profil === "entreprise").length;
+  const solos = actifs.filter((c) => c.profil === "solo").length;
+  const aRelancer = actifs.filter((c) => c.statut === "attention").length;
   const nomDe = (row) => {
     const c = roster.find((x) => x.id === row.client_id);
     return c?.profil === "entreprise" && c.entreprise ? `${c.entreprise} · ${c.nom}` : row.client_nom;
@@ -47,6 +49,17 @@ export function CoachApercu({ roster, onAller }) {
     <div>
       <SectionHeader eyebrow="Cabinet" title="Tableau de bord" subtitle="Ce qui demande votre attention aujourd'hui." />
       <Erreur texte={erreur} />
+      {enAttente > 0 && (
+        <button
+          onClick={() => onAller("clients")}
+          style={{ width: "100%", textAlign: "left", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "14px 18px", borderRadius: 14, background: "rgba(226,113,29,0.12)", border: "1px solid rgba(226,113,29,0.45)", cursor: "pointer", marginBottom: 20, fontFamily: "'Inter', sans-serif" }}
+        >
+          <span style={{ fontSize: 14, fontWeight: 700, color: TOKENS.ember }}>
+            {enAttente} {enAttente > 1 ? "nouveaux clients se sont inscrits" : "nouveau client s'est inscrit"} — à accepter
+          </span>
+          <span style={{ fontSize: 13, color: TOKENS.ember }}>Voir →</span>
+        </button>
+      )}
       <div className="synchro-grid-4" style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0,1fr))", gap: 12, marginBottom: 26 }}>
         <Chiffre valeur={data?.demandes_nouvelles ?? "…"} label="nouvelle(s) demande(s) du site" alerte={data?.demandes_nouvelles > 0} onClick={() => onAller("demandes")} />
         <Chiffre valeur={entreprises} label={`entreprise${entreprises > 1 ? "s" : ""} accompagnée${entreprises > 1 ? "s" : ""}`} onClick={() => onAller("clients")} />

@@ -31,6 +31,14 @@ export async function signupCoach({ email, password, nom, code }) {
   return data;
 }
 
+// Le client crée lui-même son espace depuis l'appli. Le compte naît « en attente » :
+// l'appli affiche alors l'écran d'attente, puis s'ouvre dès que l'accès est accordé.
+export async function signupClient(payload) {
+  const data = await http("POST", "/api/auth/signup-client", payload);
+  notify();
+  return data;
+}
+
 export async function logout() {
   // Les fiches remplies sans réseau partent d'abord ; puis la copie locale est effacée de l'appareil.
   await Promise.all([envoyerFichesEnAttente(), envoyerPointEnAttente(), envoyerComptaEnAttente(), envoyerReperesEnAttente(), envoyerMessagesEnAttente()]);

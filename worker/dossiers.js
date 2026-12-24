@@ -127,7 +127,7 @@ export async function handleDossiers({ request, env, auth, path, method, h }) {
     const today = nowIso().slice(0, 10);
     const q = (sql) => env.DB.prepare(sql).bind(auth.id).all().then((r) => r.results);
     const [clients, actions, seances, diags, inds, mes] = await Promise.all([
-      q("select id, nom, profil, entreprise, statut, en_veille, date_debut from clients where coach_id = ? order by created_at"),
+      q("select id, nom, profil, entreprise, statut, en_veille, date_debut from clients where coach_id = ? and validation = 'accepte' order by created_at"),
       q("select a.client_id, a.statut, a.echeance from actions a join clients c on c.id = a.client_id where c.coach_id = ?"),
       q("select s.client_id, s.statut from seances s join clients c on c.id = s.client_id where c.coach_id = ?"),
       q("select d.client_id, d.date, d.created_at, d.evaluations from diagnostics d join clients c on c.id = d.client_id where c.coach_id = ? order by d.date, d.created_at"),

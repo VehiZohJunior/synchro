@@ -5,6 +5,7 @@ import { LOGO_SRC } from "./assets/logo";
 import { useSession } from "./hooks/useSession";
 import { ClientAuth } from "./features/auth/ClientAuth";
 import { ActivateAccount } from "./features/auth/ActivateAccount";
+import { EnAttenteValidation } from "./features/auth/EnAttenteValidation";
 import { EspacePerso } from "./features/client/EspacePerso";
 import { VerifyAttestation } from "./features/parcours/VerifyAttestation";
 import { SiteVitrine } from "./features/site/SiteVitrine";
@@ -75,7 +76,7 @@ export default function App() {
   const verifyMatch = path.match(/^\/verifier\/([\w-]{4,40})\/?$/);
   const isEspace = path === "/espace" || path.startsWith("/espace/");
   const isTour = path === ADRESSE_TOUR || path.startsWith(ADRESSE_TOUR + "/");
-  const { status, profile } = useSession();
+  const { status, profile, refreshProfile } = useSession();
 
   // Le site public du cabinet : toute adresse qui n'est pas un espace privé.
   // Un client qui tape l'adresse de la tour de contrôle voit simplement le site, comme pour une page inconnue.
@@ -96,7 +97,13 @@ export default function App() {
     // Le fondateur connecté qui passe par /espace retourne dans sa tour de contrôle.
     content = <Redirection vers={ADRESSE_TOUR} />;
   } else if (status === "client") {
-    content = <EspacePerso clientId={profile.id} client={profile} />;
+    // Un compte qui vient de s'inscrire attend l'ouverture de son espace ; sinon, son espace complet.
+    content =
+      profile.validation === "en_attente" ? (
+        <EnAttenteValidation prenom={(profile.nom || "").split(" ")[0]} onRafraichir={refreshProfile} />
+      ) : (
+        <EspacePerso clientId={profile.id} client={profile} />
+      );
   } else {
     content = <ClientAuth />;
   }

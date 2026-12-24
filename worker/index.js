@@ -21,7 +21,7 @@ const MAX_FAILURES = 8;
 const FAILURE_WINDOW_MIN = 15;
 
 const CLIENT_COLS =
-  "id, coach_id, nom, email, telephone, focus, statut, prochaine_seance, derniere_seance, consent_auto_contact, invited_at, activated_at, created_at, profil, entreprise, fonction, secteur, domaines, date_debut, demande_id, en_veille, derniere_connexion";
+  "id, coach_id, nom, email, telephone, focus, statut, prochaine_seance, derniere_seance, consent_auto_contact, invited_at, activated_at, created_at, profil, entreprise, fonction, secteur, domaines, date_debut, demande_id, en_veille, derniere_connexion, validation, inscription_message";
 
 // Message neutre montré à un client dont le compte est en veille (ne révèle rien de la console).
 const ESPACE_SUSPENDU = "Votre espace est momentanément suspendu. Contactez votre consultant SYNCHRO.";
@@ -231,6 +231,50 @@ async function handleSignupCoach(request, env) {
   return json({ role: "coach", profile: { id, email, nom } }, 201, headers);
 }
 
+// Auto-inscription d'un client depuis l'appli : il remplit ses informations et choisit son mot de
+// passe. Le compte naît « en attente » ; il n'ouvre son espace qu'une fois accepté dans la tour de
+// contrôle. Aucun mot « cabinet / tour / technique » n'est renvoyé au client.
+async function handleSignupClient(request, env) {
+  const key = `inscription:${clientIp(request)}`;
+  await throttleCheck(env, key, 5);
+  const body = await readBody(request);
+  const nom = str(body.nom, "Le nom", { max: 100 });
+  const email = validEmail(body.email);
+  const password = validPassword(body.password);
+  if (body.consent !== true) {
+    await throttleFail(env, key);
+    throw new HttpError(400, "Le consentement est requis pour créer votre espace.");
+  }
+  const telephone = str(body.telephone, "Le téléphone", { max: 40, required: false });
+  const focus = str(body.focus, "L'objectif principal", { max: 200, required: false });
+  const profil = body.profil === undefined ? "solo" : checkProfil(body.profil);
+  const entreprise = profil === "entreprise" ? str(body.entreprise, "Le nom de l'entreprise", { max: 160 }) : "";
+  const fonction = profil === "entreprise" ? str(body.fonction, "La fonction", { max: 120, required: false }) : "";
+  const secteur = str(body.secteur, "Le secteur", { max: 120, required: false });
+  const domaines = body.domaines === undefined ? [] : checkDomaines(body.domaines);
+  const message = str(body.message, "Le message", { max: 1000, required: false });
+  // La personne qui accompagne : le cabinet a un seul fondateur. Le nouvel inscrit lui est rattaché.
+  const coach = await env.DB.prepare("select id from coaches order by created_at asc limit 1").first();
+  if (!coach) {
+    await throttleFail(env, key);
+    throw new HttpError(503, "Les inscriptions sont momentanément indisponibles. Réessayez plus tard.");
+  }
+  if (await emailTaken(env, email)) {
+    await throttleFail(env, key);
+    throw new HttpError(409, "Cette adresse email a déjà un espace. Connectez-vous, ou utilisez une autre adresse.");
+  }
+  const now = nowIso();
+  const id = crypto.randomUUID();
+  await env.DB.prepare(
+    "insert into clients (id, coach_id, email, nom, telephone, focus, profil, entreprise, fonction, secteur, domaines, date_debut, validation, inscription_message, password_hash, consent_auto_contact, activated_at, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'en_attente', ?, ?, 1, ?, ?)"
+  )
+    .bind(id, coach.id, email, nom, telephone, focus, profil, entreprise, fonction, secteur, JSON.stringify(domaines), now.slice(0, 10), message, await hashPassword(password), now, now)
+    .run();
+  const headers = await startSession(env, request, "client", id);
+  const auth = await getAuthById(env, "client", id);
+  return json({ role: "client", profile: auth.profile }, 201, headers);
+}
+
 async function handleLogin(request, env) {
   const body = await readBody(request);
   const email = validEmail(body.email);
@@ -343,6 +387,8 @@ async function clientAccess(env, auth, clientId) {
   requireAuth(auth);
   if (auth.role === "client") {
     if (auth.id !== clientId) throw new HttpError(403, "Accès refusé.");
+    // Un compte encore en attente de validation n'accède à rien d'autre qu'à son propre statut.
+    if (auth.profile?.validation === "en_attente") throw new HttpError(403, "Votre espace n'est pas encore ouvert.");
     return "self";
   }
   const row = await env.DB.prepare("select 1 as x from clients where id = ? and coach_id = ?").bind(clientId, auth.id).first();
@@ -480,6 +526,32 @@ async function inviteClient(request, env, auth, clientId) {
   ]);
   const origin = new URL(request.url).origin;
   return json({ kind, url: `${origin}/activer?token=${token}`, expires_in_days: INVITE_DAYS });
+}
+
+// Tour de contrôle : accepter un client qui s'est inscrit lui-même. Son espace s'ouvre alors.
+async function accepterClient(env, auth, clientId) {
+  requireCoach(auth);
+  const client = await env.DB.prepare("select id, validation from clients where id = ? and coach_id = ?").bind(clientId, auth.id).first();
+  if (!client) throw new HttpError(404, "Client introuvable.");
+  if (client.validation !== "en_attente") throw new HttpError(409, "Ce client est déjà accepté.");
+  await env.DB.prepare("update clients set validation = 'accepte' where id = ?").bind(clientId).run();
+  const row = await env.DB.prepare(`select ${CLIENT_COLS} from clients where id = ?`).bind(clientId).first();
+  return json(toClient(row));
+}
+
+// Tour de contrôle : refuser (supprimer) un client encore en attente. Un client déjà accepté, avec
+// des données, ne se supprime que depuis la console dev (confirmation par le nom).
+async function supprimerClientEnAttente(env, auth, clientId) {
+  requireCoach(auth);
+  const client = await env.DB.prepare("select id, email, validation from clients where id = ? and coach_id = ?").bind(clientId, auth.id).first();
+  if (!client) throw new HttpError(404, "Client introuvable.");
+  if (client.validation !== "en_attente") throw new HttpError(409, "Ce client est déjà accepté : sa suppression passe par la console dev.");
+  await env.DB.batch([
+    env.DB.prepare("delete from sessions where role = 'client' and account_id = ?").bind(clientId),
+    env.DB.prepare("delete from login_failures where email = ?").bind(client.email),
+    env.DB.prepare("delete from clients where id = ?").bind(clientId),
+  ]);
+  return json({ ok: true });
 }
 
 /* ------------------------------ tâches & habitudes ------------------------------ */
@@ -622,6 +694,7 @@ async function route(request, env) {
 
   // Routes publiques
   if (path === "/api/auth/signup-coach" && method === "POST") return handleSignupCoach(request, env);
+  if (path === "/api/auth/signup-client" && method === "POST") return handleSignupClient(request, env);
   if (path === "/api/auth/login" && method === "POST") return handleLogin(request, env);
   if (path === "/api/auth/logout" && method === "POST") return handleLogout(request, env);
   if (path === "/api/auth/invitation" && method === "GET") return handleInvitationInfo(url, env);
@@ -638,6 +711,9 @@ async function route(request, env) {
   }
   let m = path.match(/^\/api\/clients\/([\w-]+)$/);
   if (m && method === "PATCH") return patchClient(request, env, auth, m[1]);
+  if (m && method === "DELETE") return supprimerClientEnAttente(env, auth, m[1]);
+  m = path.match(/^\/api\/clients\/([\w-]+)\/accepter$/);
+  if (m && method === "POST") return accepterClient(env, auth, m[1]);
   m = path.match(/^\/api\/clients\/([\w-]+)\/invite$/);
   if (m && method === "POST") return inviteClient(request, env, auth, m[1]);
   m = path.match(/^\/api\/clients\/([\w-]+)\/note$/);

@@ -27,6 +27,9 @@ export const addClient = (_coachId, fiche) => http("POST", "/api/clients", fiche
 export const updateClient = (id, patch) => http("PATCH", `/api/clients/${id}`, patch);
 // Renvoie { kind: "invite" | "reset", url, expires_in_days } : le lien à transmettre au client.
 export const inviteClient = (clientId) => http("POST", `/api/clients/${clientId}/invite`);
+// Tour de contrôle : accepter ou refuser un client qui s'est inscrit lui-même.
+export const accepterClient = (clientId) => http("POST", `/api/clients/${clientId}/accepter`);
+export const supprimerClient = (clientId) => http("DELETE", `/api/clients/${clientId}`);
 
 /* ---------------- clients (côté client connecté) ---------------- */
 export const updateOwnClient = (id, patch) => http("PATCH", `/api/clients/${id}`, patch);

@@ -81,6 +81,21 @@ export function CoachWorkspace({ coachId, profil }) {
     });
   }, [coachId]);
 
+  // Un nouveau client peut s'inscrire pendant que la tour est ouverte : on rafraîchit la liste au
+  // retour sur l'onglet et de temps en temps, pour voir arriver les clients en attente.
+  useEffect(() => {
+    const recharger = () => fetchClients(coachId).then(setRoster).catch(() => {});
+    const surRetour = () => document.visibilityState === "visible" && recharger();
+    document.addEventListener("visibilitychange", surRetour);
+    window.addEventListener("focus", surRetour);
+    const t = setInterval(() => document.visibilityState === "visible" && recharger(), 60000);
+    return () => {
+      document.removeEventListener("visibilitychange", surRetour);
+      window.removeEventListener("focus", surRetour);
+      clearInterval(t);
+    };
+  }, [coachId]);
+
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -123,11 +138,12 @@ export function CoachWorkspace({ coachId, profil }) {
     return () => window.removeEventListener("synchro-messages-lus", compterMessages);
   }, [tab]);
   const aRelancer = roster.filter((c) => c.statut === "attention").length;
+  const enAttente = roster.filter((c) => c.validation === "en_attente").length;
   const badges = {
     apercu: { n: enRetard, alerte: true },
     demandes: { n: nouvelles, alerte: true },
-    // Des messages non lus passent avant le nombre de dossiers.
-    clients: messagesNonLus ? { n: messagesNonLus, alerte: true } : { n: roster.length },
+    // Un nouveau client à accepter passe avant tout ; puis les messages non lus ; puis le nombre de dossiers.
+    clients: enAttente ? { n: enAttente, alerte: true } : messagesNonLus ? { n: messagesNonLus, alerte: true } : { n: roster.length },
     reminders: { n: aRelancer, alerte: true },
   };
 
@@ -187,7 +203,7 @@ export function CoachWorkspace({ coachId, profil }) {
                 style={{ ...inputStyle, width: "100%", fontSize: 12.5, padding: "8px 10px", marginBottom: 8, background: "rgba(0,0,0,0.25)" }}
               >
                 <option value="">Choisir un client…</option>
-                {roster.map((c) => (
+                {roster.filter((c) => c.validation !== "en_attente").map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.profil === "entreprise" && c.entreprise ? `${c.entreprise} (${c.nom})` : c.nom}
                   </option>

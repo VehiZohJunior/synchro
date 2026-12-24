@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TOKENS, primaryBtn, secondaryBtn, ghostIconBtn } from "../../styles/tokens";
 import { SectionHeader, EmptyState } from "../../components/Shared";
-import { addClient, inviteClient } from "../../lib/api";
+import { addClient, inviteClient, accepterClient, supprimerClient } from "../../lib/api";
 import { CoachClientDetail } from "./CoachClientDetail";
 import { InviteLinkBox } from "./InviteLinkBox";
 import { Carte, Libelle, Puce, ProfilPuce, ChoixDomaines, Erreur, champ, MUTED, LIBELLE_DOMAINE, aujourdhui } from "../../components/suivi/ui";
@@ -154,6 +154,82 @@ function NouveauDossier({ brouillon, onCree, onFermer }) {
   );
 }
 
+// Panneau « Nouveaux clients en attente » : chaque client qui s'est inscrit lui-même attend votre
+// accord. Vous l'acceptez (son espace s'ouvre) ou vous le supprimez.
+function ClientsEnAttente({ clients, setRoster }) {
+  const [busy, setBusy] = useState(null); // id en cours
+  const [erreur, setErreur] = useState("");
+  if (!clients.length) return null;
+
+  const accepter = async (c) => {
+    setBusy(c.id);
+    setErreur("");
+    try {
+      const maj = await accepterClient(c.id);
+      setRoster((prev) => prev.map((x) => (x.id === c.id ? maj : x)));
+    } catch (e) {
+      setErreur(e.message || "Action impossible.");
+    } finally {
+      setBusy(null);
+    }
+  };
+  const supprimer = async (c) => {
+    if (!window.confirm(`Supprimer la demande de ${c.nom} ? Son inscription sera effacée.`)) return;
+    setBusy(c.id);
+    setErreur("");
+    try {
+      await supprimerClient(c.id);
+      setRoster((prev) => prev.filter((x) => x.id !== c.id));
+    } catch (e) {
+      setErreur(e.message || "Action impossible.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <Carte style={{ marginBottom: 20 }} accent="rgba(226,113,29,0.45)">
+      <Libelle color={TOKENS.ember}>
+        {clients.length} {clients.length > 1 ? "nouveaux clients en attente" : "nouveau client en attente"}
+      </Libelle>
+      <Erreur texte={erreur} />
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {clients.map((c) => (
+          <div key={c.id} style={{ padding: "12px 14px", borderRadius: 12, background: "rgba(226,113,29,0.06)", border: "1px solid rgba(226,113,29,0.22)" }}>
+            <div style={{ fontWeight: 700, fontSize: 14.5, color: TOKENS.paper }}>
+              {c.profil === "entreprise" && c.entreprise ? c.entreprise : c.nom}
+              {c.profil === "entreprise" && c.entreprise && <span style={{ fontWeight: 500, color: MUTED, fontSize: 13 }}> · {c.nom}</span>}
+            </div>
+            <div style={{ fontSize: 12, color: MUTED, marginTop: 5 }}>
+              <ProfilPuce profil={c.profil} />
+              {(c.domaines || []).map((k) => (
+                <Puce key={k}>{LIBELLE_DOMAINE[k]}</Puce>
+              ))}
+            </div>
+            <div style={{ fontSize: 12.5, color: MUTED, marginTop: 8, lineHeight: 1.6 }}>
+              {c.email && <div>✉ {c.email}</div>}
+              {c.telephone && <div>☎ {c.telephone}</div>}
+              {c.secteur && <div>Secteur : {c.secteur}</div>}
+              {c.focus && <div>Objectif : {c.focus}</div>}
+              {c.inscription_message && (
+                <div style={{ marginTop: 6, borderLeft: `2px solid ${TOKENS.ember}`, paddingLeft: 10, color: TOKENS.paper }}>« {c.inscription_message} »</div>
+              )}
+            </div>
+            <div style={{ display: "flex", gap: 10, marginTop: 12, flexWrap: "wrap" }}>
+              <button disabled={busy === c.id} onClick={() => accepter(c)} style={{ ...primaryBtn(TOKENS.sage), padding: "8px 16px", fontSize: 13, opacity: busy === c.id ? 0.6 : 1 }}>
+                {busy === c.id ? "…" : "Accepter"}
+              </button>
+              <button disabled={busy === c.id} onClick={() => supprimer(c)} style={{ ...secondaryBtn, padding: "8px 16px", fontSize: 13, borderColor: "rgba(180,101,74,0.5)", color: TOKENS.clayText }}>
+                Supprimer
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Carte>
+  );
+}
+
 export function CoachClients({ roster, setRoster, loading, brouillon, onBrouillonTraite, ouvrir }) {
   const [selectedId, setSelectedId] = useState(ouvrir?.id || null);
   const [formOuvert, setFormOuvert] = useState(false);
@@ -172,11 +248,15 @@ export function CoachClients({ roster, setRoster, loading, brouillon, onBrouillo
     return <CoachClientDetail ongletInitial={selectedId === ouvrir?.id ? ouvrir?.onglet : undefined} clientId={selectedId} client={roster.find((c) => c.id === selectedId)} onUpdate={onClientUpdate} onBack={() => setSelectedId(null)} />;
   }
 
+  // Les clients qui viennent de s'inscrire eux-mêmes attendent votre accord : ils ne sont pas encore
+  // des dossiers ouverts, on les présente à part, en haut.
+  const enAttente = roster.filter((c) => c.validation === "en_attente");
+  const actifs = roster.filter((c) => c.validation !== "en_attente");
   const q = recherche.trim().toLowerCase();
-  const liste = roster
+  const liste = actifs
     .filter((c) => (filtre === "tous" ? true : filtre === "attention" ? c.statut === "attention" : c.profil === filtre))
     .filter((c) => !q || [c.nom, c.entreprise, c.secteur, c.focus].some((v) => (v || "").toLowerCase().includes(q)));
-  const compte = (k) => (k === "tous" ? roster.length : k === "attention" ? roster.filter((c) => c.statut === "attention").length : roster.filter((c) => c.profil === k).length);
+  const compte = (k) => (k === "tous" ? actifs.length : k === "attention" ? actifs.filter((c) => c.statut === "attention").length : actifs.filter((c) => c.profil === k).length);
 
   return (
     <div>
@@ -188,6 +268,8 @@ export function CoachClients({ roster, setRoster, loading, brouillon, onBrouillo
           </button>
         )}
       </div>
+
+      <ClientsEnAttente clients={enAttente} setRoster={setRoster} />
 
       {newLink && <InviteLinkBox client={newLink.client} link={newLink.link} onClose={() => setNewLink(null)} />}
       {formVisible && (

@@ -35,7 +35,7 @@ export async function handlePoints({ request, env, auth, path, method, h }) {
     const { results } = await env.DB.prepare(
       `select c.id as client_id, c.nom, c.entreprise, c.profil, c.telephone, p.statut, p.meteo, p.envoye_le, p.question, p.reponse
        from clients c left join points_semaine p on p.client_id = c.id and p.semaine = ?
-       where c.coach_id = ? and c.activated_at is not null and c.en_veille = 0 and c.statut != 'pause'
+       where c.coach_id = ? and c.validation = 'accepte' and c.activated_at is not null and c.en_veille = 0 and c.statut != 'pause'
        order by c.nom`
     ).bind(s.lundi, auth.id).all();
     return json({ semaine: s, clients: results.map((r) => ({ ...r, envoye: r.statut === "envoye" })) });

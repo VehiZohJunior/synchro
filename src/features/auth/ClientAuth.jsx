@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { login } from "../../lib/auth";
-import { CONTACT } from "../site/contenu";
 import { PorteDouble, MessageErreur } from "./PorteDouble";
+import { InscriptionClient } from "./InscriptionClient";
 
 const PANNEAUX = {
   principal: {
@@ -11,8 +11,8 @@ const PANNEAUX = {
   },
   second: {
     surtitre: "Mon espace perso",
-    titre: "Bienvenue.",
-    texte: "Votre accès se crée à partir du lien que votre consultant SYNCHRO vous envoie.",
+    titre: "Votre espace, à vous.",
+    texte: "Un endroit calme pour avancer, à votre rythme.",
   },
 };
 
@@ -35,14 +35,14 @@ function InstallerAndroid() {
         Installer l'appli Android
       </a>
       <p className="pd-bas" style={{ marginTop: 8 }}>
-        Après le téléchargement, ouvrez le fichier puis appuyez sur « Installer ». Si Android le demande, autorisez votre navigateur à installer cette appli : elle vient du cabinet SYNCHRO, pas du Play Store.
+        Après le téléchargement, ouvrez le fichier puis appuyez sur « Installer ». Si Android le demande, autorisez votre navigateur à installer cette appli : elle vient de SYNCHRO, pas du Play Store.
       </p>
     </div>
   );
 }
 
 export function ClientAuth() {
-  const [cote, setCote] = useState("principal"); // principal = connexion | second = première visite / mot de passe oublié
+  const [cote, setCote] = useState("principal"); // principal = connexion | second = aide | inscription = créer un compte
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -61,7 +61,17 @@ export function ClientAuth() {
     }
   };
 
-  const whatsapp = CONTACT.whatsapp ? "https://wa.me/" + CONTACT.whatsapp.replace(/[^\d]/g, "") : "";
+  // L'inscription prend toute la carte : elle a besoin de place pour le formulaire.
+  if (cote === "inscription") {
+    return (
+      <div style={{ padding: "18px clamp(12px,3vw,32px) 32px" }}>
+        <a href="/" style={{ display: "inline-block", marginBottom: 16, fontSize: 13, color: "rgba(246,244,239,0.72)", textDecoration: "none" }}>
+          ← Retour au site SYNCHRO
+        </a>
+        <InscriptionClient onRetour={() => setCote("principal")} />
+      </div>
+    );
+  }
 
   const connexion = (
     <>
@@ -81,8 +91,19 @@ export function ClientAuth() {
           {busy ? "…" : "Se connecter"}
         </button>
       </form>
+      <button
+        type="button"
+        className="pd-btn pd-btn-contour"
+        style={{ marginTop: 12 }}
+        onClick={() => {
+          setError("");
+          setCote("inscription");
+        }}
+      >
+        Créer mon compte
+      </button>
       <p className="pd-bas">
-        Première visite ou mot de passe oublié ?{" "}
+        Mot de passe oublié ?{" "}
         <button
           type="button"
           className="pd-lien"
@@ -100,29 +121,29 @@ export function ClientAuth() {
 
   const aide = (
     <>
-      <h1>Comment accéder à votre espace</h1>
-      <p className="pd-sous">Votre accès passe toujours par un lien envoyé par votre consultant.</p>
+      <h1>Première fois, ou mot de passe oublié</h1>
+      <p className="pd-sous">Deux situations, deux réponses simples.</p>
       <ol className="pd-etapes">
         <li>
           <span className="pd-num">1</span>
           <div>
-            <b>Première visite</b>
-            <p>Ouvrez le lien d'activation reçu sur WhatsApp ou par e-mail, puis choisissez votre mot de passe. Le lien est valable 7 jours et ne sert qu'une fois.</p>
+            <b>C'est votre première fois</b>
+            <p>
+              Créez votre compte en quelques instants.{" "}
+              <button type="button" className="pd-lien" onClick={() => setCote("inscription")}>
+                Créer mon compte
+              </button>
+            </p>
           </div>
         </li>
         <li>
           <span className="pd-num">2</span>
           <div>
-            <b>Mot de passe oublié ou lien expiré</b>
-            <p>Demandez à votre consultant un nouveau lien : il vous l'envoie aussitôt.</p>
+            <b>Mot de passe oublié</b>
+            <p>Écrivez à la personne qui vous accompagne : elle vous renvoie un lien pour en choisir un nouveau.</p>
           </div>
         </li>
       </ol>
-      {whatsapp && (
-        <a className="pd-btn pd-btn-contour" href={whatsapp} target="_blank" rel="noopener noreferrer">
-          Écrire au cabinet sur WhatsApp
-        </a>
-      )}
       <p className="pd-bas">
         <button type="button" className="pd-lien" onClick={() => setCote("principal")}>
           ← J'ai déjà mon mot de passe
