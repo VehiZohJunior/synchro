@@ -761,7 +761,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
               // Image d'ambiance chaude et sombre derrière le verre (transparence) ;
               // un voile sombre par-dessus garde le contenu parfaitement lisible.
               backgroundImage:
-                "linear-gradient(180deg, rgba(16,18,17,0.50), rgba(16,18,17,0.74)), url('/fond-espace.jpg')",
+                "linear-gradient(180deg, rgba(16,18,17,0.32), rgba(16,18,17,0.58)), url('/fond-espace.jpg')",
               backgroundSize: "cover, cover",
               backgroundPosition: "center, center",
               backgroundRepeat: "no-repeat, no-repeat",
