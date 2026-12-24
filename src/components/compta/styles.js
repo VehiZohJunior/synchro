@@ -24,7 +24,7 @@ export const CHAMP = {
   outline: "none",
 };
 export const ETIQ = { display: "block", fontSize: 13, color: GRIS, margin: "0 0 6px", fontWeight: 600 };
-export const CARTE = { border: BORD, borderRadius: 12, padding: "11px 13px", background: "rgba(255,255,255,0.02)" };
+export const CARTE = { border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: "12px 14px", background: "rgba(255,255,255,0.035)", boxShadow: "0 6px 18px rgba(0,0,0,0.16)" };
 
 /** 12 500 → « 12 500 » (sans décimales, espaces des milliers). */
 export const fmtF = (n) => (n === null || n === undefined ? "—" : Math.round(n).toLocaleString("fr-FR"));

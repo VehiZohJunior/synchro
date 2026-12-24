@@ -10,7 +10,7 @@ import { Bilans } from "./Bilans";
 import { Engagements, Opportunites } from "./Engagements";
 import { Charges } from "./Charges";
 import { Epargne } from "./Epargne";
-import { PAPIER, GRIS, BORD } from "./styles";
+import { PAPIER, GRIS } from "./styles";
 
 const ONGLETS = [
   { key: "noter", label: "Noter" },
@@ -55,7 +55,7 @@ export function Comptabilite({ clientId, cote = "client", accent = TOKENS.sage, 
             role="tab"
             aria-selected={onglet === o.key}
             onClick={() => aller(o.key, false)}
-            style={{ flex: "0 0 auto", minHeight: 40, padding: "0 14px", borderRadius: 99, border: onglet === o.key ? "none" : BORD, background: onglet === o.key ? accent : "transparent", color: onglet === o.key ? "#16130f" : PAPIER, fontWeight: 700, fontSize: 13.5, cursor: "pointer", fontFamily: "'Inter', sans-serif" }}
+            style={{ flex: "0 0 auto", minHeight: 40, padding: "0 15px", borderRadius: 99, border: "1px solid rgba(255,255,255,0.08)", background: onglet === o.key ? accent : "rgba(255,255,255,0.05)", color: onglet === o.key ? "#16130f" : PAPIER, fontWeight: 700, fontSize: 13.5, cursor: "pointer", fontFamily: "'Inter', sans-serif", boxShadow: onglet === o.key ? "0 6px 16px rgba(0,0,0,0.22)" : "none", transition: "background 0.15s ease" }}
           >
             {o.label}
           </button>

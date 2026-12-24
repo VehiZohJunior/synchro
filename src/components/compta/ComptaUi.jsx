@@ -72,13 +72,28 @@ export function StatutCompta({ c }) {
   );
 }
 
-/** Tuile chiffre (entrées, sorties, résultat…). */
+// Lueur d'angle colorée selon la couleur du chiffre (effet premium, comme l'accueil).
+const GLOW_TUILE = { "#86AD8C": "134,173,140", "#D9856A": "217,133,106", "#E2711D": "226,113,29", "#F6F4EF": "246,244,239" };
+
+/** Tuile chiffre premium (entrées, sorties, résultat, totaux…). */
 export function Tuile({ label, valeur, couleur = PAPIER, fond, signe = false, petit = false }) {
   const txt = valeur === null || valeur === undefined ? "—" : `${signe && valeur > 0 ? "+ " : signe && valeur < 0 ? "− " : ""}${fmtF(signe ? Math.abs(valeur) : valeur)}`;
+  const rgb = GLOW_TUILE[couleur];
+  const fondTuile = fond || `${rgb ? `radial-gradient(130px 90px at 90% -25%, rgba(${rgb},0.20), transparent 70%), ` : ""}linear-gradient(152deg, #283029, #1E2421)`;
   return (
-    <div style={{ border: BORD, borderRadius: 10, padding: "8px 10px", background: fond || "transparent", minWidth: 0 }}>
+    <div
+      style={{
+        borderRadius: 14,
+        padding: "12px 14px",
+        background: fondTuile,
+        border: "1px solid rgba(255,255,255,0.08)",
+        boxShadow: "0 10px 24px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.07)",
+        minWidth: 0,
+        overflow: "hidden",
+      }}
+    >
       <div style={{ fontSize: 11.5, color: GRIS, fontWeight: 600 }}>{label}</div>
-      <div style={{ fontSize: petit ? 15 : 18, fontWeight: 700, color: couleur, fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere" }}>{txt}</div>
+      <div style={{ fontSize: petit ? 16 : 20, fontWeight: 700, color: couleur, fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere", marginTop: 3 }}>{txt}</div>
     </div>
   );
 }
