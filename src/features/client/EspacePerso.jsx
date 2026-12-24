@@ -757,11 +757,11 @@ export function EspacePerso({ clientId, client, apercu = false }) {
               display: "flex",
               flexDirection: "row",
               minHeight: 640,
-              backgroundColor: TOKENS.ink,
-              // Image d'ambiance chaude et sombre derrière le verre (transparence) ;
-              // un voile sombre par-dessus garde le contenu parfaitement lisible.
+              backgroundColor: "#d8cfc1",
+              // Photo d'une pièce chaleureuse et ensoleillée : elle transparaît derrière le menu
+              // en verre clair (comme la référence). Le contenu, lui, a son propre panneau sombre.
               backgroundImage:
-                "linear-gradient(180deg, rgba(16,18,17,0.32), rgba(16,18,17,0.58)), url('/fond-espace.jpg')",
+                "linear-gradient(120deg, rgba(255,250,244,0.06), rgba(60,44,28,0.12)), url('/fond-espace.jpg')",
               backgroundSize: "cover, cover",
               backgroundPosition: "center, center",
               backgroundRepeat: "no-repeat, no-repeat",
@@ -813,6 +813,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
           cleMemoire="synchro-barre-espace"
           label="Espace client"
           accent={VERT}
+          clair
           marque={{ initiale: "S", logo: LOGO_SRC, titre: "Espace client", sousTitre: nomAffiche }}
           sections={GROUPES.map((g) => ({
             titre: g.titre,
@@ -828,7 +829,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
           pied={{ nom: client?.nom || "Mon compte", detail: client?.profil === "entreprise" && client?.entreprise ? client.entreprise : "Entrepreneur solo", onSortir: () => logout() }}
         />
       )}
-      <main className="synchro-content" style={{ flex: 1, background: apercu ? TOKENS.ink : "transparent", padding: apercu ? "26px 24px" : "34px 38px", minWidth: 0 }}>
+      <main className="synchro-content" style={{ flex: 1, background: apercu ? TOKENS.ink : "linear-gradient(180deg, rgba(20,24,22,0.85), rgba(16,19,17,0.90))", backdropFilter: apercu ? undefined : "blur(3px)", WebkitBackdropFilter: apercu ? undefined : "blur(3px)", padding: apercu ? "26px 24px" : "34px 38px", minWidth: 0, borderRadius: apercu ? 0 : "26px 0 0 26px", boxShadow: apercu ? "none" : "-22px 0 50px rgba(30,20,10,0.22)" }}>
         {!apercu && <style>{CSS_PREMIUM}</style>}
         {!apercu && <BarreHaut sectionLabel={SECTIONS.find((s) => s.key === section)?.label || "Accueil"} initiale={(nomAffiche || "S").trim().charAt(0).toUpperCase() || "S"} />}
         <Erreur texte={erreur} />

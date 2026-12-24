@@ -99,6 +99,34 @@ const CSS_BARRE = `
 .tb-replie .tb-sortir .tb-texte { display:none; }
 .tb a:focus-visible, .tb button:focus-visible, .tb select:focus-visible { outline:3px solid var(--ember); outline-offset:2px; }
 
+/* Thème CLAIR (espace client) : verre crème lumineux par-dessus la photo chaleureuse,
+   texte sombre. La tour de contrôle garde le verre sombre. */
+.tb-clair { color:#2A2622; }
+.tb-clair .tb-tete, .tb-clair .tb-nav, .tb-clair .tb-pied {
+  background:linear-gradient(170deg, rgba(255,253,250,0.80), rgba(255,252,248,0.60));
+  border:1px solid rgba(255,255,255,0.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.9), 0 18px 44px rgba(60,45,30,0.22); }
+.tb-clair .tb-marque b { color:#231F1B; }
+.tb-clair .tb-marque span { color:rgba(40,36,30,0.62); }
+.tb-clair .tb-titre-section { color:rgba(40,36,30,0.5); }
+.tb-clair .tb-titre-section::before { background:rgba(40,30,20,0.14); }
+.tb-clair .tb-item { color:rgba(38,34,28,0.82); }
+.tb-clair .tb-item:hover { background:rgba(40,30,20,0.06); color:#211D18; }
+.tb-clair .tb-item[aria-current="page"] { color:#201C17; border-color:rgba(255,255,255,0.9);
+  background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.72));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.95), 0 6px 16px rgba(60,45,30,0.16); }
+.tb-clair .tb-item[aria-current="page"] .tb-icone { color:var(--tb-accent, var(--ember)); }
+.tb-clair .tb-burger { background:rgba(40,30,20,0.06); border-color:rgba(40,30,20,0.16); color:#2A2622; }
+.tb-clair .tb-badge { background:rgba(40,30,20,0.1); color:#2A2622; }
+.tb-clair .tb-badge-alerte { background:var(--ember); color:#fff; }
+.tb-clair .tb-replier { background:rgba(255,253,250,0.94); color:#2A2622; border-color:rgba(40,30,20,0.18); }
+.tb-clair .tb-bascule { background:rgba(40,30,20,0.08); }
+.tb-clair .tb-bascule button { color:rgba(40,36,30,0.7); }
+.tb-clair .tb-pied-haut .tb-texte b { color:#231F1B; }
+.tb-clair .tb-pied-haut .tb-texte span { color:rgba(40,36,30,0.6); }
+.tb-clair .tb-sortir { background:rgba(226,113,29,0.16); border-color:rgba(226,113,29,0.5); color:#8a3d08; }
+.tb-clair .tb-sortir:hover { background:rgba(226,113,29,0.24); }
+
 @media (max-width: 760px) {
   .tb { width:auto; margin:12px 12px 0; padding:0; gap:10px; }
   .tb-replier { display:none; }
@@ -180,7 +208,7 @@ function Badge({ badge }) {
  * extra : contenu en bas, barre dépliée seulement ; pied : { nom, detail, onSortir }
  * accent : couleur du logo et de l'icône active (braise par défaut)
  */
-export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocReplie, extra, pied, label, accent }) {
+export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocReplie, extra, pied, label, accent, clair = false }) {
   const tel = useEstTelephone();
   const [replieChoix, setReplieChoix] = useState(() => {
     try {
@@ -204,7 +232,7 @@ export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocR
   };
 
   return (
-    <nav className={"tb" + (replie ? " tb-replie" : "") + (tel && ouvertTel ? " tb-ouvert" : "")} aria-label={label} style={accent ? { "--tb-accent": accent } : undefined}>
+    <nav className={"tb" + (replie ? " tb-replie" : "") + (tel && ouvertTel ? " tb-ouvert" : "") + (clair ? " tb-clair" : "")} aria-label={label} style={accent ? { "--tb-accent": accent } : undefined}>
       <style>{CSS_BARRE}</style>
       <div className="tb-tete">
         {marque.logo ? (
