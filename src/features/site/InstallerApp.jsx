@@ -2,8 +2,9 @@ import { TOKENS } from "../../styles/tokens";
 
 // Page publique d'installation de l'appli CLIENT (« SYNCHRO »), à l'adresse /installer.
 // Elle s'ouvre normalement sur ordinateur (QR code à scanner) ET sur téléphone (bouton direct).
-// Aucune ressource extérieure : le QR code est une image du site (/installer-qr.png).
-const LIEN_APK = "/synchro.apk";
+// L'installation se fait depuis le navigateur (PWA), sans fichier à télécharger : fiable sur tous
+// les téléphones. Aucune ressource extérieure : le QR code est une image du site (/installer-qr.png).
+const LIEN_ESPACE = "/espace";
 
 const estAndroid = typeof navigator !== "undefined" && /android/i.test(navigator.userAgent || "");
 
@@ -33,8 +34,7 @@ function BlocTelephone() {
     <div style={carte}>
       <p style={titreBloc}>Sur votre téléphone</p>
       <a
-        href={LIEN_APK}
-        download
+        href={LIEN_ESPACE}
         style={{
           display: "block",
           textAlign: "center",
@@ -47,14 +47,14 @@ function BlocTelephone() {
           textDecoration: "none",
         }}
       >
-        Installer SYNCHRO
+        Ouvrir SYNCHRO
       </a>
       <Etapes
         items={[
-          "Appuyez sur le bouton ci-dessus.",
-          "Si un avertissement apparaît, choisissez « Télécharger quand même ».",
-          "Ouvrez le fichier téléchargé, puis appuyez sur « Installer ».",
-          "Ouvrez l'appli et créez votre compte.",
+          "Appuyez sur « Ouvrir SYNCHRO » ci-dessus.",
+          "Sur la page qui s'ouvre, appuyez sur « Installer l'application sur mon téléphone ».",
+          "Confirmez : l'icône SYNCHRO apparaît sur votre écran d'accueil.",
+          "Ouvrez-la et créez votre compte. Rien à télécharger, elle se met à jour toute seule.",
         ]}
       />
     </div>
@@ -70,7 +70,7 @@ function BlocOrdinateur() {
           <img src="/installer-qr.png" alt="QR code d'installation de SYNCHRO" width={220} height={220} style={{ display: "block", width: 220, height: 220 }} />
         </div>
         <p style={{ margin: 0, textAlign: "center", color: "rgba(246,244,239,0.82)", fontSize: 14, lineHeight: 1.6 }}>
-          Scannez ce code avec l'appareil photo de votre téléphone. L'installation se poursuit sur le téléphone.
+          Scannez ce code avec l'appareil photo de votre téléphone : la page SYNCHRO s'ouvre, puis appuyez sur « Installer l'application ».
         </p>
       </div>
     </div>

@@ -16,26 +16,51 @@ const PANNEAUX = {
   },
 };
 
-// Bouton « Installer l'appli Android » : visible seulement quand l'APK est publié (android-version.json)
-// et jamais à l'intérieur de l'appli elle-même.
-function InstallerAndroid() {
-  const [appli, setAppli] = useState(null);
+// Bouton « Installer l'application » : installe SYNCHRO directement depuis le navigateur (PWA),
+// sans fichier à télécharger. S'affiche sauf quand on est déjà dans l'appli installée.
+function InstallerAppli() {
+  const [prompt, setPrompt] = useState(() => (typeof window !== "undefined" ? window.__pwaPrompt : null));
+  const [installee, setInstallee] = useState(false);
+  const [aide, setAide] = useState(false);
   useEffect(() => {
-    const dansAppli = window.matchMedia?.("(display-mode: standalone)").matches || document.referrer.startsWith("android-app://");
-    if (dansAppli || /iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
-    fetch("/android-version.json", { cache: "no-store" })
-      .then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? r.json() : null))
-      .then((v) => v?.fichier && setAppli(v))
-      .catch(() => {});
+    const standalone = window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone;
+    if (standalone) {
+      setInstallee(true);
+      return;
+    }
+    const onReady = () => setPrompt(window.__pwaPrompt);
+    const onInstalled = () => setInstallee(true);
+    window.addEventListener("pwa-prompt-ready", onReady);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("pwa-prompt-ready", onReady);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
   }, []);
-  if (!appli) return null;
+  if (installee) return null;
+  const installer = async () => {
+    if (prompt) {
+      prompt.prompt();
+      try {
+        await prompt.userChoice;
+      } catch {
+        /* l'utilisateur a fermé la fenêtre */
+      }
+      window.__pwaPrompt = null;
+      setPrompt(null);
+    } else {
+      setAide(true);
+    }
+  };
   return (
     <div className="pd-android">
-      <a className="pd-btn pd-btn-contour" href={appli.fichier} download>
-        Installer l'appli Android
-      </a>
+      <button type="button" className="pd-btn pd-btn-contour" onClick={installer}>
+        Installer l'application sur mon téléphone
+      </button>
       <p className="pd-bas" style={{ marginTop: 8 }}>
-        Après le téléchargement, ouvrez le fichier puis appuyez sur « Installer ». Si Android le demande, autorisez votre navigateur à installer cette appli : elle vient de SYNCHRO, pas du Play Store.
+        {aide
+          ? "Ouvrez le menu de votre navigateur (les trois points ⋮ en haut, ou le menu ≡) puis choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil »."
+          : "Elle s'ouvre en plein écran et se met à jour toute seule — aucun fichier à télécharger."}
       </p>
     </div>
   );
@@ -115,7 +140,7 @@ export function ClientAuth() {
           Voir comment faire
         </button>
       </p>
-      <InstallerAndroid />
+      <InstallerAppli />
     </>
   );
 

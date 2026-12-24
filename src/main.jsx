@@ -3,6 +3,15 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
+// On capte très tôt le signal « cette appli peut être installée » (il peut arriver avant que React
+// n'affiche le bouton). Le bouton « Installer l'application » de l'espace client le réutilise.
+window.__pwaPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  window.__pwaPrompt = e;
+  window.dispatchEvent(new Event("pwa-prompt-ready"));
+});
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
