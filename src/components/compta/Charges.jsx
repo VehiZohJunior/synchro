@@ -4,7 +4,7 @@ import { useState } from "react";
 import { primaryBtn, secondaryBtn } from "../../styles/tokens";
 import { CATEGORIES_CHARGES, nettoyerCharge } from "../../../shared/compta.js";
 import { Puces, ChampMontant, Champ, Tuile, BoutonSupprimer, Erreur } from "./ComptaUi";
-import { PAPIER, GRIS, CARTE, ETIQ, ROUGE_TXT, fmtF, lireMontant, auteurTexte } from "./styles";
+import { PAPIER, GRIS, CARTE, ETIQ, ROUGE_TXT, ORANGE, fmtF, lireMontant, auteurTexte } from "./styles";
 
 // Textes propres à chaque nature de charge.
 const TEXTES = {
@@ -110,16 +110,26 @@ export function Charges({ c, cote, accent, lectureSeule, nature = "personnelle" 
   const [form, setForm] = useState(null); // { element?, id? }
   const categories = CATEGORIES_CHARGES[nature] || CATEGORIES_CHARGES.personnelle;
   const txt = TEXTES[nature];
-  const charges = [...(c.charges || [])].filter((e) => (e.valeurs.nature || "personnelle") === nature).sort((a, b) => b.valeurs.montant - a.valeurs.montant);
-  const total = charges.reduce((s, e) => s + e.valeurs.montant, 0);
+  const toutes = c.charges || [];
+  const natureDe = (e) => (e.valeurs.nature || "personnelle");
+  const charges = [...toutes].filter((e) => natureDe(e) === nature).sort((a, b) => b.valeurs.montant - a.valeurs.montant);
+  // Bilan qui réunit les deux types de charges (entreprise + personnelles), vu depuis les deux onglets.
+  const totalEntreprise = toutes.filter((e) => natureDe(e) === "entreprise").reduce((s, e) => s + e.valeurs.montant, 0);
+  const totalPerso = toutes.filter((e) => natureDe(e) === "personnelle").reduce((s, e) => s + e.valeurs.montant, 0);
+  const totalGlobal = totalEntreprise + totalPerso;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <p style={{ fontSize: 13.5, color: GRIS, margin: 0, lineHeight: 1.55 }}>{cote === "coach" ? txt.aide.coach : txt.aide.client}</p>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-        <Tuile label="Total par mois" valeur={total} couleur={ROUGE_TXT} />
-        <Tuile label="Sur l'année (× 12)" valeur={total * 12} couleur={GRIS} />
+      <div style={{ ...CARTE, display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ fontSize: 11.5, color: GRIS, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>Toutes mes charges du mois</div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          <Tuile label="Charges entreprise" valeur={totalEntreprise} couleur={ORANGE} />
+          <Tuile label="Charges personnelles" valeur={totalPerso} couleur={ROUGE_TXT} />
+          <Tuile label="Total par mois" valeur={totalGlobal} couleur={PAPIER} />
+          <Tuile label="Sur l'année (× 12)" valeur={totalGlobal * 12} couleur={GRIS} />
+        </div>
       </div>
 
       {!lectureSeule && !form && (
