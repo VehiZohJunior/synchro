@@ -3,6 +3,7 @@
 // programme Leadership, messages et compte. Rien ici ne mentionne la console du cabinet.
 import { useEffect, useState } from "react";
 import { TOKENS, inputStyle, primaryBtn, secondaryBtn, priorityColor } from "../../styles/tokens";
+import { LOGO_SRC } from "../../assets/logo";
 import { EmptyState, TaskRow } from "../../components/Shared";
 import { FocusRing } from "../../components/FocusRing";
 import { BarreVerre } from "../../components/BarreVerre";
@@ -747,7 +748,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
           cleMemoire="synchro-barre-espace"
           label="Espace client"
           accent={VERT}
-          marque={{ initiale: "S", titre: "Espace client", sousTitre: nomAffiche }}
+          marque={{ initiale: "S", logo: LOGO_SRC, titre: "Espace client", sousTitre: nomAffiche }}
           sections={GROUPES.map((g) => ({
             titre: g.titre,
             items: SECTIONS.filter((x) => g.cles.includes(x.key)).map((x) => ({

@@ -18,6 +18,8 @@ const CSS_BARRE = `
 .tb-tete { display:flex; align-items:center; gap:11px; padding:2px 6px 14px; min-height:50px; }
 .tb-logo { width:38px; height:38px; flex-shrink:0; border-radius:12px; background:var(--tb-accent, var(--ember)); color:var(--ink);
   display:flex; align-items:center; justify-content:center; font:700 19px 'Fraunces',serif; box-shadow:0 6px 14px rgba(0,0,0,0.3); }
+.tb-logo-img { height:26px; width:auto; max-width:150px; flex-shrink:0; display:block; }
+.tb-replie .tb-logo-img { height:auto; max-width:42px; margin:0 auto; }
 .tb-marque b { display:block; font-size:13.5px; letter-spacing:.2px; }
 .tb-marque span { display:block; font-size:11.5px; color:rgba(246,244,239,0.6); }
 .tb-replier { position:absolute; top:22px; right:-13px; width:26px; height:26px; border-radius:50%; cursor:pointer; padding:0;
@@ -187,7 +189,11 @@ export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocR
     <nav className={"tb" + (replie ? " tb-replie" : "")} aria-label={label} style={accent ? { "--tb-accent": accent } : undefined}>
       <style>{CSS_BARRE}</style>
       <div className="tb-tete">
-        <span className="tb-logo" aria-hidden="true">{marque.initiale}</span>
+        {marque.logo ? (
+          <img className="tb-logo-img" src={marque.logo} alt={marque.titre || "SYNCHRO"} />
+        ) : (
+          <span className="tb-logo" aria-hidden="true">{marque.initiale}</span>
+        )}
         <span className="tb-marque tb-texte">
           <b>{marque.titre}</b>
           <span>{marque.sousTitre}</span>
