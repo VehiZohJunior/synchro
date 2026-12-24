@@ -50,7 +50,7 @@ export async function handleCompta({ request, env, auth, path, method, h }) {
     return json({ ...v, auteur: auteurDe(mode), updated_at: now });
   }
 
-  m = path.match(/^\/api\/clients\/([\w-]+)\/compta\/(mouvement|engagement|opportunite|charge)\/([^/]+)$/);
+  m = path.match(/^\/api\/clients\/([\w-]+)\/compta\/(mouvement|engagement|opportunite|charge|epargne)\/([^/]+)$/);
   if (m && (method === "PUT" || method === "DELETE")) {
     const [, clientId, coll, id] = m;
     if (!COLLECTIONS.includes(coll) || !ID.test(id)) throw new HttpError(400, "Identifiant invalide.");

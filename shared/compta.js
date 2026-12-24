@@ -39,7 +39,7 @@ export const STATUTS_OPPORTUNITE = [
   { key: "gagnee", label: "Gagnée" },
   { key: "perdue", label: "Perdue" },
 ];
-export const COLLECTIONS = ["mouvement", "engagement", "opportunite", "charge"];
+export const COLLECTIONS = ["mouvement", "engagement", "opportunite", "charge", "epargne"];
 export const MAX_MONTANT = 1e12;
 export const MAX_ELEMENTS = 50000;
 
@@ -141,7 +141,20 @@ export function nettoyerCharge(v) {
   };
 }
 
-export const NETTOYEURS = { mouvement: nettoyerMouvement, engagement: nettoyerEngagement, opportunite: nettoyerOpportunite, charge: nettoyerCharge };
+// Objectif d'épargne : un but (ex. « Voiture »), le montant visé, ce qu'on met de côté chaque mois,
+// et ce qui est déjà épargné (progression = deja / cible).
+export function nettoyerEpargne(v) {
+  if (!v || typeof v !== "object") throw new Error("Saisie invalide.");
+  return {
+    objectif: texte(v.objectif, "L'objectif", 120, true),
+    cible: montant(v.cible, "Le montant visé"),
+    par_mois: montant(v.par_mois ?? 0, "Le montant par mois", { zero: true }),
+    deja: montant(v.deja ?? 0, "Le déjà épargné", { zero: true }),
+    note: texte(v.note, "La note", 400),
+  };
+}
+
+export const NETTOYEURS = { mouvement: nettoyerMouvement, engagement: nettoyerEngagement, opportunite: nettoyerOpportunite, charge: nettoyerCharge, epargne: nettoyerEpargne };
 
 // ---------- dates et périodes ----------
 const jourIso = (d) => d.toISOString().slice(0, 10);
