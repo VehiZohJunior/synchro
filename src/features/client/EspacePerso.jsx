@@ -190,6 +190,58 @@ function CarteAction({ a, lectureSeule, onStatut }) {
   );
 }
 
+// « Installer l'application » : visible tant que SYNCHRO n'est pas déjà posée sur l'écran d'accueil.
+// Sur un téléphone qui le permet, le bouton lance l'installation directe ; sinon il ouvre le guide
+// pas-à-pas (valable pour tout téléphone et tout navigateur), sans fichier à télécharger.
+function CarteInstaller() {
+  const [prompt, setPrompt] = useState(() => (typeof window !== "undefined" ? window.__pwaPrompt : null));
+  const [installee, setInstallee] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const standalone = window.matchMedia?.("(display-mode: standalone)")?.matches || window.navigator?.standalone;
+    if (standalone) {
+      setInstallee(true);
+      return undefined;
+    }
+    const onReady = () => setPrompt(window.__pwaPrompt);
+    const onInstalled = () => setInstallee(true);
+    window.addEventListener("pwa-prompt-ready", onReady);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("pwa-prompt-ready", onReady);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+  if (installee) return null;
+  const installer = async () => {
+    if (prompt) {
+      prompt.prompt();
+      try {
+        await prompt.userChoice;
+      } catch {
+        /* l'utilisateur a fermé l'invite : on garde le bouton */
+      }
+      window.__pwaPrompt = null;
+      setPrompt(null);
+    } else {
+      window.location.href = "/installer";
+    }
+  };
+  return (
+    <Carte accent="rgba(226,113,29,0.5)" style={{ marginBottom: 22, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14, justifyContent: "space-between" }}>
+      <div style={{ minWidth: 0 }}>
+        <Libelle color={TOKENS.ember}>Installer l'application</Libelle>
+        <div style={{ fontSize: 13.5, color: TOKENS.paper, lineHeight: 1.5 }}>
+          Posez SYNCHRO sur l'écran d'accueil de votre téléphone : elle s'ouvre en plein écran et se met à jour toute seule, sans rien réinstaller.
+        </div>
+      </div>
+      <button onClick={installer} style={{ ...primaryBtn(TOKENS.ember), flexShrink: 0 }}>
+        Installer l'application
+      </button>
+    </Carte>
+  );
+}
+
 function Accueil({ client, clientId, actions, seances, indicateurs, messagesNonLus, taches, setTaches, lectureSeule, onStatut, aller }) {
   const [saisie, setSaisie] = useState("");
   const maintenant = new Date().toISOString().slice(0, 16);
@@ -227,6 +279,8 @@ function Accueil({ client, clientId, actions, seances, indicateurs, messagesNonL
   return (
     <div>
       <Titre sur="Espace client" titre={`Bonjour ${prenom}`} texte={client?.focus ? `Votre objectif : ${client.focus}` : "Retrouvez ici tout votre accompagnement SYNCHRO."} />
+
+      {!lectureSeule && <CarteInstaller />}
 
       <div className="sy-stats">
         <CarteStat
@@ -671,6 +725,13 @@ export function EspacePerso({ clientId, client, apercu = false }) {
       clearInterval(essai);
     };
   }, [gardeLe]);
+
+  // En changeant de rubrique, on revient en haut : sur téléphone le contenu s'affiche aussitôt,
+  // sans avoir à faire défiler sous le menu.
+  useEffect(() => {
+    if (apercu) return;
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [section, apercu]);
 
   const changerStatut = async (a, statut) => {
     try {

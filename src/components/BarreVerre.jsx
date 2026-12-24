@@ -15,6 +15,9 @@ const CSS_BARRE = `
   transition:width .38s cubic-bezier(.4,0,.2,1); }
 .tb-replie { width:78px; }
 .tb button { font-family:inherit; }
+.tb-corps { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
+.tb-burger { display:none; width:42px; height:42px; flex-shrink:0; border-radius:11px; align-items:center; justify-content:center; cursor:pointer;
+  background:rgba(246,244,239,0.08); border:1px solid rgba(246,244,239,0.16); color:var(--paper); padding:0; }
 .tb-tete { display:flex; align-items:center; gap:11px; padding:2px 6px 14px; min-height:50px; }
 .tb-logo { width:38px; height:38px; flex-shrink:0; border-radius:12px; background:var(--tb-accent, var(--ember)); color:var(--ink);
   display:flex; align-items:center; justify-content:center; font:700 19px 'Fraunces',serif; box-shadow:0 6px 14px rgba(0,0,0,0.3); }
@@ -92,11 +95,15 @@ const CSS_BARRE = `
 .tb a:focus-visible, .tb button:focus-visible, .tb select:focus-visible { outline:3px solid var(--ember); outline-offset:2px; }
 
 @media (max-width: 760px) {
-  .tb { width:auto; margin:12px 12px 0; padding:12px; }
+  .tb { width:auto; margin:12px 12px 0; padding:12px 14px; }
   .tb-replier { display:none; }
+  .tb-tete { padding:0; min-height:44px; align-items:center; }
+  .tb-burger { display:flex; margin-left:auto; }
+  .tb-corps { display:none; margin-top:12px; }
+  .tb.tb-ouvert .tb-corps { display:flex; }
   .tb-section { flex-direction:row; flex-wrap:wrap; gap:6px; }
   .tb-titre-section { width:100%; padding:10px 4px 2px; }
-  .tb-item { width:auto; flex:1 1 auto; padding:9px 12px; }
+  .tb-item { width:auto; flex:1 1 auto; padding:11px 12px; }
   .tb-extra { display:none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -121,6 +128,8 @@ const TRACES = {
   voir: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 110-6 3 3 0 010 6z",
   sortie: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
   chevron: "M15 6l-6 6 6 6",
+  menu: "M4 7h16M4 12h16M4 17h16",
+  croix: "M6 6l12 12M18 6L6 18",
   accueil: "M3 11l9-7 9 7v9h-6v-6H9v6H3z",
   seances: "M4 5h16v15H4zM4 9h16M8 3v4M16 3v4",
   point: "M12 3a9 9 0 100 18 9 9 0 000-18zM8 12l3 3 5-6",
@@ -176,6 +185,10 @@ export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocR
     }
   });
   const replie = replieChoix && !tel;
+  const [ouvertTel, setOuvertTel] = useState(false);
+  const fermer = () => {
+    if (tel) setOuvertTel(false);
+  };
   const basculer = (valeur) => {
     setReplieChoix(valeur);
     try {
@@ -186,7 +199,7 @@ export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocR
   };
 
   return (
-    <nav className={"tb" + (replie ? " tb-replie" : "")} aria-label={label} style={accent ? { "--tb-accent": accent } : undefined}>
+    <nav className={"tb" + (replie ? " tb-replie" : "") + (tel && ouvertTel ? " tb-ouvert" : "")} aria-label={label} style={accent ? { "--tb-accent": accent } : undefined}>
       <style>{CSS_BARRE}</style>
       <div className="tb-tete">
         {marque.logo ? (
@@ -198,6 +211,11 @@ export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocR
           <b>{marque.titre}</b>
           <span>{marque.sousTitre}</span>
         </span>
+        {tel && (
+          <button type="button" className="tb-burger" onClick={() => setOuvertTel((o) => !o)} aria-expanded={ouvertTel} aria-label={ouvertTel ? "Fermer le menu" : "Ouvrir le menu"}>
+            <Icone nom={ouvertTel ? "croix" : "menu"} taille={22} />
+          </button>
+        )}
       </div>
       {!tel && (
         <button type="button" className="tb-replier" onClick={() => basculer(!replie)} aria-expanded={!replie} aria-label={replie ? "Déplier le menu" : "Replier le menu"}>
@@ -205,10 +223,11 @@ export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocR
         </button>
       )}
 
+      <div className="tb-corps">
       {bascules && (
         <div className="tb-bascule" role="tablist" aria-label="Espaces">
           {bascules.map((b) => (
-            <button key={b.key} type="button" role="tab" aria-selected={b.actif} data-label={b.label} onClick={b.onClick}>
+            <button key={b.key} type="button" role="tab" aria-selected={b.actif} data-label={b.label} onClick={() => { b.onClick(); fermer(); }}>
               {replie && <Icone nom={b.icone} taille={18} />}
               <span className="tb-texte">{b.label}</span>
             </button>
@@ -220,7 +239,7 @@ export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocR
         <div className="tb-section" key={s.titre || i}>
           {s.titre && <div className="tb-titre-section">{s.titre}</div>}
           {s.items.map((it) => (
-            <button key={it.key} type="button" className="tb-item" data-label={it.label} aria-current={it.actif ? "page" : undefined} onClick={it.onClick}>
+            <button key={it.key} type="button" className="tb-item" data-label={it.label} aria-current={it.actif ? "page" : undefined} onClick={() => { it.onClick(); fermer(); }}>
               <Icone nom={it.icone} />
               <span className="tb-texte">{it.label}</span>
               <Badge badge={it.badge} />
@@ -260,6 +279,7 @@ export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocR
           )}
         </div>
       )}
+      </div>
     </nav>
   );
 }
