@@ -72,7 +72,7 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/icones/") || url.pathname === "/favicon.svg" || url.pathname === "/manifest.webmanifest") {
+  if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/icones/") || url.pathname === "/manifest.webmanifest") {
     e.respondWith(
       caches.match(req, TROUVER).then(
         (garde) =>
