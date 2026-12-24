@@ -758,9 +758,13 @@ export function EspacePerso({ clientId, client, apercu = false }) {
               flexDirection: "row",
               minHeight: 640,
               backgroundColor: TOKENS.ink,
+              // Image d'ambiance chaude et sombre derrière le verre (transparence) ;
+              // un voile sombre par-dessus garde le contenu parfaitement lisible.
               backgroundImage:
-                "radial-gradient(420px 380px at 6% 8%, rgba(107,143,113,0.30), transparent 70%), radial-gradient(400px 400px at 4% 96%, rgba(226,113,29,0.16), transparent 70%), linear-gradient(rgba(246,244,239,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(246,244,239,0.035) 1px, transparent 1px)",
-              backgroundSize: "auto, auto, 30px 30px, 30px 30px",
+                "linear-gradient(180deg, rgba(16,18,17,0.50), rgba(16,18,17,0.74)), url('/fond-espace.jpg')",
+              backgroundSize: "cover, cover",
+              backgroundPosition: "center, center",
+              backgroundRepeat: "no-repeat, no-repeat",
             }
       }
     >
