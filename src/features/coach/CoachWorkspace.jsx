@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { logout } from "../../lib/auth";
 import { TOKENS, inputStyle, primaryBtn, secondaryBtn } from "../../styles/tokens";
 import { BarreVerre } from "../../components/BarreVerre";
+import { LOGO_SRC } from "../../assets/logo";
 import { FocusRing } from "../../components/FocusRing";
 import { fetchClients, fetchTasks, fetchHabits, fetchTodaySessionCount } from "../../lib/api";
 import { CoachTasks } from "./CoachTasks";
@@ -162,7 +163,7 @@ export function CoachWorkspace({ coachId, profil }) {
       <BarreVerre
         cleMemoire="synchro-barre-tour"
         label="Menu de la tour de contrôle"
-        marque={{ initiale: "S", titre: "Tour de contrôle", sousTitre: "SYNCHRO · cabinet" }}
+        marque={{ initiale: "S", logo: LOGO_SRC, titre: "Tour de contrôle", sousTitre: "SYNCHRO · cabinet" }}
         bascules={[
           ["admin", "Espace admin", "admin"],
           ["dev", "Console dev", "dev"],
