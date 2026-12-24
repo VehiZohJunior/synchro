@@ -38,7 +38,7 @@ class MagasinCompta {
   }
 
   calculer() {
-    const par = { mouvement: [], engagement: [], opportunite: [] };
+    const par = { mouvement: [], engagement: [], opportunite: [], charge: [] };
     for (const e of Object.values(this.elements)) par[e.coll]?.push(e);
     return {
       charge: this.charge,
@@ -46,6 +46,7 @@ class MagasinCompta {
       mouvements: par.mouvement,
       engagements: par.engagement,
       opportunites: par.opportunite,
+      charges: par.charge,
       statut: this.erreur ? "erreur" : this.file.length === 0 ? "enregistre" : this.horsLigne ? "hors-ligne" : "envoi",
       erreur: this.erreur,
     };
@@ -186,7 +187,7 @@ function magasin(clientId) {
   return m;
 }
 
-const VIDE = { charge: false, depart: null, mouvements: [], engagements: [], opportunites: [], statut: "enregistre", erreur: "" };
+const VIDE = { charge: false, depart: null, mouvements: [], engagements: [], opportunites: [], charges: [], statut: "enregistre", erreur: "" };
 const rien = () => () => {};
 
 /** La comptabilité d'un client. `auteur` = « client » ou « coach » (affichage immédiat avant réponse du serveur). */

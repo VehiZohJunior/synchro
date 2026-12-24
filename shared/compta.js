@@ -15,6 +15,20 @@ export const CATEGORIES = {
   entree: ["Ventes", "Prestations", "Paiement d'un client", "Apport personnel", "Prêt reçu", "Autre entrée"],
   sortie: ["Achats et marchandises", "Transport", "Salaires", "Loyer", "Électricité et eau", "Téléphone et internet", "Impôts et taxes", "Remboursement d'une dette", "Ma rémunération", "Autre sortie"],
 };
+// Charges mensuelles : les dépenses fixes qui reviennent chaque mois (le client en choisit une et met le montant).
+export const CATEGORIES_CHARGES = [
+  "Loyer",
+  "Factures (eau, électricité, internet)",
+  "Personnel de maison",
+  "Carburant",
+  "Voyage",
+  "Congés et vacances",
+  "Nourriture",
+  "Loisirs",
+  "Santé",
+  "Soin corporel et beauté",
+  "Imprévu",
+];
 export const CHANCES = [
   { key: "faible", label: "Faible" },
   { key: "moyenne", label: "Moyenne" },
@@ -25,7 +39,7 @@ export const STATUTS_OPPORTUNITE = [
   { key: "gagnee", label: "Gagnée" },
   { key: "perdue", label: "Perdue" },
 ];
-export const COLLECTIONS = ["mouvement", "engagement", "opportunite"];
+export const COLLECTIONS = ["mouvement", "engagement", "opportunite", "charge"];
 export const MAX_MONTANT = 1e12;
 export const MAX_ELEMENTS = 50000;
 
@@ -118,7 +132,16 @@ export function nettoyerDepart(v) {
   };
 }
 
-export const NETTOYEURS = { mouvement: nettoyerMouvement, engagement: nettoyerEngagement, opportunite: nettoyerOpportunite };
+export function nettoyerCharge(v) {
+  if (!v || typeof v !== "object") throw new Error("Saisie invalide.");
+  return {
+    categorie: texte(v.categorie, "La catégorie", 60, true),
+    libelle: texte(v.libelle, "La précision", 120),
+    montant: montant(v.montant, "Le montant"),
+  };
+}
+
+export const NETTOYEURS = { mouvement: nettoyerMouvement, engagement: nettoyerEngagement, opportunite: nettoyerOpportunite, charge: nettoyerCharge };
 
 // ---------- dates et périodes ----------
 const jourIso = (d) => d.toISOString().slice(0, 10);

@@ -8,11 +8,13 @@ import { StatutCompta } from "./ComptaUi";
 import { Noter } from "./Noter";
 import { Bilans } from "./Bilans";
 import { Engagements, Opportunites } from "./Engagements";
+import { Charges } from "./Charges";
 import { PAPIER, GRIS, BORD } from "./styles";
 
 const ONGLETS = [
   { key: "noter", label: "Noter" },
   { key: "bilans", label: "Bilans" },
+  { key: "charges", label: "Charges du mois" },
   { key: "creance", label: "On me doit" },
   { key: "dette", label: "Je dois" },
   { key: "opportunites", label: "Opportunités" },
@@ -67,6 +69,8 @@ export function Comptabilite({ clientId, cote = "client", accent = TOKENS.sage, 
         <Noter {...props} aller={aller} />
       ) : onglet === "bilans" ? (
         <Bilans {...props} />
+      ) : onglet === "charges" ? (
+        <Charges {...props} />
       ) : onglet === "opportunites" ? (
         <Opportunites key={nouveau?.n || "o"} {...props} nouveau={nouveau?.cle === "opportunites"} onNouveauVu={vu} />
       ) : (
