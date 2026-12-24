@@ -67,7 +67,22 @@ function InstallerAppli() {
 }
 
 export function ClientAuth() {
-  const [cote, setCote] = useState("principal"); // principal = connexion | second = aide | inscription = créer un compte
+  // À la toute première ouverture sur cet appareil, on présente d'abord « Créer mon compte »
+  // (chaque utilisateur crée son espace avec son e-mail) ; ensuite, on présente « Connexion ».
+  const [cote, setCote] = useState(() => {
+    try {
+      return localStorage.getItem("synchro_deja_ouvert") ? "principal" : "inscription";
+    } catch {
+      return "principal";
+    }
+  }); // principal = connexion | second = aide | inscription = créer un compte
+  useEffect(() => {
+    try {
+      localStorage.setItem("synchro_deja_ouvert", "1");
+    } catch {
+      /* navigation privée : on reste sur le comportement par défaut */
+    }
+  }, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
