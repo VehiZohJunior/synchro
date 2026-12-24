@@ -82,6 +82,10 @@ function ParCategorie({ titre, donnees, couleur }) {
 function FeuilleBilan({ p, b, sous, c }) {
   const td = { padding: "5px 8px", borderBottom: "1px solid #ccc", textAlign: "right" };
   const tdg = { ...td, textAlign: "left" };
+  const natureCharge = (e) => (e.valeurs.nature || "personnelle");
+  const chEntreprise = (c.charges || []).filter((e) => natureCharge(e) === "entreprise").reduce((s, e) => s + e.valeurs.montant, 0);
+  const chPerso = (c.charges || []).filter((e) => natureCharge(e) === "personnelle").reduce((s, e) => s + e.valeurs.montant, 0);
+  const chTotal = chEntreprise + chPerso;
   return (
     <div className="synchro-cache-ecran">
       <div className="synchro-impression" style={{ background: "#fff", color: "#111", fontFamily: "'Inter', sans-serif", padding: 24, fontSize: 12.5 }}>
@@ -95,6 +99,7 @@ function FeuilleBilan({ p, b, sous, c }) {
             {b.disponible && <tr><td style={tdg}>Argent disponible à la fin (espèces {fmtF(b.disponible.especes)} · Mobile Money {fmtF(b.disponible.mobile_money)} · banque {fmtF(b.disponible.banque)})</td><td style={td}>{fmtF(b.disponible.total)} F</td></tr>}
             <tr><td style={tdg}>Mes créances à la fin ({b.creances.nombre})</td><td style={td}>{fmtF(b.creances.total)} F</td></tr>
             <tr><td style={tdg}>Mes dettes à la fin ({b.dettes.nombre})</td><td style={td}>{fmtF(b.dettes.total)} F</td></tr>
+            {chTotal > 0 && <tr><td style={tdg}>Charges fixes du mois (entreprise {fmtF(chEntreprise)} · personnelles {fmtF(chPerso)})</td><td style={td}>{fmtF(chTotal)} F</td></tr>}
           </tbody>
         </table>
         {sous.length > 0 && (
@@ -139,6 +144,11 @@ export function Bilans({ c, cote, accent, lectureSeule }) {
   const b = calculerBilan(c, p.debut, p.fin);
   const sous = sousPeriodes(p);
   const opp = b.opportunites;
+  // Charges fixes du mois (entreprise + personnelles) : mêmes chaque mois, indépendantes de la période choisie.
+  const natureCharge = (e) => (e.valeurs.nature || "personnelle");
+  const chEntreprise = (c.charges || []).filter((e) => natureCharge(e) === "entreprise").reduce((s, e) => s + e.valeurs.montant, 0);
+  const chPerso = (c.charges || []).filter((e) => natureCharge(e) === "personnelle").reduce((s, e) => s + e.valeurs.montant, 0);
+  const chTotal = chEntreprise + chPerso;
   const duJour = type === "jour" ? c.mouvements.filter((m) => m.valeurs.date === p.debut).sort((x, y) => (y.created_at || "").localeCompare(x.created_at || "")) : [];
 
   const lancerImpression = () => {
@@ -207,6 +217,19 @@ export function Bilans({ c, cote, accent, lectureSeule }) {
             [opp.en_cours.nombre && `${opp.en_cours.nombre} en cours · ${fmtF(opp.en_cours.total)} F`, opp.gagnee.nombre && `${opp.gagnee.nombre} gagnée${opp.gagnee.nombre > 1 ? "s" : ""} · ${fmtF(opp.gagnee.total)} F`, opp.perdue.nombre && `${opp.perdue.nombre} perdue${opp.perdue.nombre > 1 ? "s" : ""}`].filter(Boolean).join(" · ")
           )}
       </div>
+
+      {chTotal > 0 && (
+        <div style={CARTE}>
+          <div style={{ ...TITRE, marginTop: 0 }}>Mes charges fixes (chaque mois)</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            <Tuile label="Charges entreprise" valeur={chEntreprise} couleur={ORANGE} />
+            <Tuile label="Charges personnelles" valeur={chPerso} couleur={ROUGE_TXT} />
+            <Tuile label="Total par mois" valeur={chTotal} couleur={PAPIER} />
+            <Tuile label="Sur l'année (× 12)" valeur={chTotal * 12} couleur={GRIS} />
+          </div>
+          <div style={{ fontSize: 12, color: GRIS, marginTop: 8, lineHeight: 1.45 }}>Vos charges fixes, les mêmes chaque mois. Elles ne dépendent pas de la période choisie ci-dessus.</div>
+        </div>
+      )}
 
       {!c.depart && !lectureSeule && !depart && (
         <div style={{ ...CARTE, borderColor: "rgba(226,113,29,0.5)" }}>
