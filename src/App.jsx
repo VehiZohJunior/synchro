@@ -9,6 +9,7 @@ import { EnAttenteValidation } from "./features/auth/EnAttenteValidation";
 import { EspacePerso } from "./features/client/EspacePerso";
 import { VerifyAttestation } from "./features/parcours/VerifyAttestation";
 import { SiteVitrine } from "./features/site/SiteVitrine";
+import { InstallerApp } from "./features/site/InstallerApp";
 
 // La tour de contrôle (et sa porte d'entrée) est chargée à part : un client ne télécharge jamais
 // ses écrans. Son adresse n'est affichée nulle part sur le site ni dans l'espace client.
@@ -76,7 +77,17 @@ export default function App() {
   const verifyMatch = path.match(/^\/verifier\/([\w-]{4,40})\/?$/);
   const isEspace = path === "/espace" || path.startsWith("/espace/");
   const isTour = path === ADRESSE_TOUR || path.startsWith(ADRESSE_TOUR + "/");
+  const isInstaller = path === "/installer" || path === "/installer/";
   const { status, profile, refreshProfile } = useSession();
+
+  // Page publique d'installation de l'appli client : accessible à tous, sans connexion.
+  if (isInstaller) {
+    return (
+      <Shell>
+        <InstallerApp />
+      </Shell>
+    );
+  }
 
   // Le site public du cabinet : toute adresse qui n'est pas un espace privé.
   // Un client qui tape l'adresse de la tour de contrôle voit simplement le site, comme pour une page inconnue.
