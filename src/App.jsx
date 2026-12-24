@@ -50,9 +50,9 @@ function Shell({ children }) {
             top: "50%",
             left: "50%",
             transform: "translate(-50%, -50%)",
-            height: 220,
+            height: 50,
             width: "auto",
-            maxWidth: "94%",
+            maxWidth: "88%",
             objectFit: "contain",
             zIndex: 2,
           }}

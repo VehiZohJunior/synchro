@@ -9,7 +9,7 @@ export function useResponsiveStyles() {
     style.textContent = `
       @media (max-width: 760px) {
         .synchro-header { padding: 8px 0 !important; }
-        .synchro-header img { height: 130px !important; }
+        .synchro-header img { height: 46px !important; }
         .synchro-coach-shell { flex-direction: column !important; min-height: 0 !important; }
         .synchro-sidebar { width: 100% !important; flex-direction: column; padding: 16px !important; }
         .synchro-nav-row { flex-direction: row !important; flex-wrap: wrap !important; gap: 6px !important; }
@@ -36,7 +36,7 @@ export function useResponsiveStyles() {
         .synchro-grid-3 { grid-template-columns: 1fr 1fr !important; }
       }
       @media (max-width: 420px) {
-        .synchro-header img { height: 90px !important; }
+        .synchro-header img { height: 40px !important; }
         .synchro-grid-auto { grid-template-columns: 1fr !important; }
       }
     `;

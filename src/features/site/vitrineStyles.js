@@ -12,7 +12,7 @@ body:has(.sv) { padding:0; display:block; background:#1C2321; }
 
 .sv-entete { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:24px; padding:8px clamp(16px,4vw,48px);
   background:var(--ink); color:var(--paper); border-bottom:1px solid rgba(246,244,239,0.1); }
-.sv-marque img { display:block; width:180px; height:54px; object-fit:cover; }
+.sv-marque img { display:block; width:180px; height:54px; object-fit:contain; }
 .sv-entete nav { display:flex; gap:22px; margin-left:auto; font-size:14px; }
 .sv-entete nav a { text-decoration:none; color:rgba(246,244,239,0.78); }
 .sv-entete nav a:hover { color:var(--paper); }
@@ -113,7 +113,7 @@ body:has(.sv) { padding:0; display:block; background:#1C2321; }
 .sv-merci p { margin:0; color:var(--gris); }
 
 .sv-pied { background:var(--ink); color:rgba(246,244,239,0.78); padding:40px clamp(16px,6vw,80px) 30px; text-align:center; font-size:14px; }
-.sv-pied img { width:200px; height:60px; object-fit:cover; }
+.sv-pied img { width:200px; height:60px; object-fit:contain; }
 .sv-pied nav { display:flex; justify-content:center; flex-wrap:wrap; gap:22px; margin:16px 0; }
 .sv-pied a { color:var(--paper); }
 .sv-copyright { font-size:12.5px; margin:0; }
