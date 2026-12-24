@@ -15,10 +15,11 @@ import { PAPIER, GRIS } from "./styles";
 const ONGLETS = [
   { key: "noter", label: "Noter" },
   { key: "bilans", label: "Bilans" },
-  { key: "charges", label: "Charges du mois" },
+  { key: "charges_entreprise", label: "Charges entreprise" },
+  { key: "charges_perso", label: "Charges personnelles" },
   { key: "epargne", label: "Épargne" },
-  { key: "creance", label: "On me doit" },
-  { key: "dette", label: "Je dois" },
+  { key: "creance", label: "Mes créances" },
+  { key: "dette", label: "Mes dettes" },
   { key: "opportunites", label: "Opportunités" },
 ];
 
@@ -71,8 +72,10 @@ export function Comptabilite({ clientId, cote = "client", accent = TOKENS.sage, 
         <Noter {...props} aller={aller} />
       ) : onglet === "bilans" ? (
         <Bilans {...props} />
-      ) : onglet === "charges" ? (
-        <Charges {...props} />
+      ) : onglet === "charges_entreprise" ? (
+        <Charges {...props} nature="entreprise" />
+      ) : onglet === "charges_perso" ? (
+        <Charges {...props} nature="personnelle" />
       ) : onglet === "epargne" ? (
         <Epargne {...props} />
       ) : onglet === "opportunites" ? (

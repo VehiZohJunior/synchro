@@ -256,7 +256,7 @@ function Feuille({ d, b, bornes, caisse, mot }) {
           {b.caisse.disponible && <div>Argent disponible à la fin : {fmtF(b.caisse.disponible.total)} F</div>}
           {(b.caisse.creances.nombre > 0 || b.caisse.dettes.nombre > 0) && (
             <div>
-              On me doit : {fmtF(b.caisse.creances.total)} F · Je dois : {fmtF(b.caisse.dettes.total)} F
+              Mes créances : {fmtF(b.caisse.creances.total)} F · Mes dettes : {fmtF(b.caisse.dettes.total)} F
             </div>
           )}
         </>

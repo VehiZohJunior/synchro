@@ -188,8 +188,8 @@ export function Noter({ c, cote, accent, lectureSeule, aller }) {
             <Bouton plein couleur="#e3a08a" onClick={() => ouvrir("sortie")}>
               − Sortie
             </Bouton>
-            <Bouton onClick={() => aller("creance", true)}>On me doit</Bouton>
-            <Bouton onClick={() => aller("dette", true)}>Je dois</Bouton>
+            <Bouton onClick={() => aller("creance", true)}>Mes créances</Bouton>
+            <Bouton onClick={() => aller("dette", true)}>Mes dettes</Bouton>
             <Bouton large onClick={() => aller("opportunites", true)}>
               Une opportunité
             </Bouton>

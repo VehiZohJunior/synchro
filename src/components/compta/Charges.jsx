@@ -1,19 +1,40 @@
-// « Charges du mois » : les dépenses fixes qui reviennent chaque mois (loyer, factures, nourriture…).
-// Le client en définit une par une ; le total par mois et sur l'année se calcule tout seul.
+// Charges du mois, en deux natures : « Charges entreprise » et « Charges personnelles ».
+// Les dépenses fixes qui reviennent chaque mois ; le total par mois et sur l'année se calcule tout seul.
 import { useState } from "react";
 import { primaryBtn, secondaryBtn } from "../../styles/tokens";
 import { CATEGORIES_CHARGES, nettoyerCharge } from "../../../shared/compta.js";
 import { Puces, ChampMontant, Champ, Tuile, BoutonSupprimer, Erreur } from "./ComptaUi";
 import { PAPIER, GRIS, CARTE, ETIQ, ROUGE_TXT, fmtF, lireMontant, auteurTexte } from "./styles";
 
-function FormCharge({ c, accent, initial, id, onFini }) {
+// Textes propres à chaque nature de charge.
+const TEXTES = {
+  entreprise: {
+    exemplesPlaceholderCat: "Ex : commission bancaire",
+    exemplesPlaceholderLib: "Ex : loyer du magasin",
+    aide: {
+      client: "Notez ici ce que votre entreprise paie chaque mois : loyer du local, salaires, électricité, fournitures… Vous voyez tout de suite combien votre activité vous coûte.",
+      coach: "Les charges fixes que l'entreprise paie chaque mois. Le total se calcule tout seul.",
+    },
+  },
+  personnelle: {
+    exemplesPlaceholderCat: "Ex : scolarité des enfants",
+    exemplesPlaceholderLib: "Ex : loyer de la maison",
+    aide: {
+      client: "Notez ici vos dépenses personnelles de chaque mois : loyer de la maison, factures, nourriture… Vous voyez tout de suite combien votre mois vous coûte.",
+      coach: "Les charges personnelles que le client paie chaque mois. Le total se calcule tout seul.",
+    },
+  },
+};
+
+function FormCharge({ c, accent, initial, id, onFini, nature, categories }) {
   const v0 = initial?.valeurs;
-  const connue = v0 ? CATEGORIES_CHARGES.includes(v0.categorie) : true;
+  const connue = v0 ? categories.includes(v0.categorie) : true;
   const [categorie, setCategorie] = useState(v0?.categorie || "");
   const [autre, setAutre] = useState(v0 ? !connue : false);
   const [libelle, setLibelle] = useState(v0?.libelle || "");
   const [montant, setMontant] = useState(v0 ? String(v0.montant) : "");
   const [erreur, setErreur] = useState("");
+  const txt = TEXTES[nature];
 
   const choisir = (k) => {
     if (k === "Autre") {
@@ -30,7 +51,7 @@ function FormCharge({ c, accent, initial, id, onFini }) {
     if (!categorie.trim()) return setErreur("Choisissez une catégorie.");
     if (!n) return setErreur("Indiquez un montant (par exemple 50 000).");
     try {
-      const valeurs = nettoyerCharge({ categorie: categorie.trim(), libelle: libelle.trim(), montant: n });
+      const valeurs = nettoyerCharge({ nature, categorie: categorie.trim(), libelle: libelle.trim(), montant: n });
       c.enregistrer("charge", valeurs, id);
       onFini();
     } catch (e) {
@@ -43,11 +64,11 @@ function FormCharge({ c, accent, initial, id, onFini }) {
       <div style={{ fontWeight: 700, color: PAPIER, fontSize: 15 }}>{id && initial ? "Modifier une charge" : "Nouvelle charge mensuelle"}</div>
       <div>
         <div style={ETIQ}>Catégorie</div>
-        <Puces options={[...CATEGORIES_CHARGES, "Autre"]} valeur={autre ? "Autre" : categorie} onChange={choisir} label="Catégorie de la charge" couleur={accent} />
+        <Puces options={[...categories, "Autre"]} valeur={autre ? "Autre" : categorie} onChange={choisir} label="Catégorie de la charge" couleur={accent} />
       </div>
-      {autre && <Champ id="ch-cat" label="Votre catégorie" valeur={categorie} onChange={setCategorie} placeholder="Ex : scolarité des enfants" max={60} />}
+      {autre && <Champ id="ch-cat" label="Votre catégorie" valeur={categorie} onChange={setCategorie} placeholder={txt.exemplesPlaceholderCat} max={60} />}
       <ChampMontant id="ch-montant" label="Montant par mois (FCFA)" valeur={montant} onChange={setMontant} autoFocus={!initial} />
-      <Champ id="ch-lib" label="Précision (facultatif)" valeur={libelle} onChange={setLibelle} placeholder="Ex : loyer de la maison" max={120} />
+      <Champ id="ch-lib" label="Précision (facultatif)" valeur={libelle} onChange={setLibelle} placeholder={txt.exemplesPlaceholderLib} max={120} />
       <Erreur texte={erreur} />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         <button type="button" onClick={enregistrer} style={{ ...primaryBtn(accent), minHeight: 46, flex: "1 1 160px", fontSize: 15 }}>
@@ -84,18 +105,17 @@ function LigneCharge({ e, cote, onOuvrir, lectureSeule }) {
   );
 }
 
-export function Charges({ c, cote, accent, lectureSeule }) {
+// nature = "entreprise" | "personnelle". Les anciennes charges (sans nature) sont rangées en « personnelles ».
+export function Charges({ c, cote, accent, lectureSeule, nature = "personnelle" }) {
   const [form, setForm] = useState(null); // { element?, id? }
-  const charges = [...(c.charges || [])].sort((a, b) => b.valeurs.montant - a.valeurs.montant);
+  const categories = CATEGORIES_CHARGES[nature] || CATEGORIES_CHARGES.personnelle;
+  const txt = TEXTES[nature];
+  const charges = [...(c.charges || [])].filter((e) => (e.valeurs.nature || "personnelle") === nature).sort((a, b) => b.valeurs.montant - a.valeurs.montant);
   const total = charges.reduce((s, e) => s + e.valeurs.montant, 0);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <p style={{ fontSize: 13.5, color: GRIS, margin: 0, lineHeight: 1.55 }}>
-        {cote === "coach"
-          ? "Les charges fixes que le client paie chaque mois. Le total se calcule tout seul."
-          : "Notez ici ce que vous payez chaque mois sans y échapper : loyer, factures, nourriture… Vous voyez tout de suite combien votre mois vous coûte."}
-      </p>
+      <p style={{ fontSize: 13.5, color: GRIS, margin: 0, lineHeight: 1.55 }}>{cote === "coach" ? txt.aide.coach : txt.aide.client}</p>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
         <Tuile label="Total par mois" valeur={total} couleur={ROUGE_TXT} />
@@ -107,7 +127,7 @@ export function Charges({ c, cote, accent, lectureSeule }) {
           + Ajouter une charge
         </button>
       )}
-      {form && <FormCharge key={form.n || form.id} c={c} accent={accent} initial={form.element} id={form.element?.id} onFini={() => setForm(null)} />}
+      {form && <FormCharge key={form.n || form.id} c={c} accent={accent} initial={form.element} id={form.element?.id} onFini={() => setForm(null)} nature={nature} categories={categories} />}
 
       <div>
         <div style={{ fontSize: 12, color: GRIS, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>Mes charges · {charges.length}</div>

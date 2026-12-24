@@ -93,8 +93,8 @@ function FeuilleBilan({ p, b, sous, c }) {
             <tr><td style={tdg}>Sorties</td><td style={td}>{fmtF(b.sorties)} F</td></tr>
             <tr><td style={{ ...tdg, fontWeight: 700 }}>Résultat</td><td style={{ ...td, fontWeight: 700 }}>{signe(b.resultat)} F</td></tr>
             {b.disponible && <tr><td style={tdg}>Argent disponible à la fin (espèces {fmtF(b.disponible.especes)} · Mobile Money {fmtF(b.disponible.mobile_money)} · banque {fmtF(b.disponible.banque)})</td><td style={td}>{fmtF(b.disponible.total)} F</td></tr>}
-            <tr><td style={tdg}>On me doit à la fin ({b.creances.nombre})</td><td style={td}>{fmtF(b.creances.total)} F</td></tr>
-            <tr><td style={tdg}>Je dois à la fin ({b.dettes.nombre})</td><td style={td}>{fmtF(b.dettes.total)} F</td></tr>
+            <tr><td style={tdg}>Mes créances à la fin ({b.creances.nombre})</td><td style={td}>{fmtF(b.creances.total)} F</td></tr>
+            <tr><td style={tdg}>Mes dettes à la fin ({b.dettes.nombre})</td><td style={td}>{fmtF(b.dettes.total)} F</td></tr>
           </tbody>
         </table>
         {sous.length > 0 && (
@@ -199,8 +199,8 @@ export function Bilans({ c, cote, accent, lectureSeule }) {
         ) : c.depart ? (
           ligne("Argent disponible", `noté à partir du ${fmtJourCourt(c.depart.date)}`, GRIS)
         ) : null}
-        {ligne(`On me doit${b.creances.nombre ? ` (${b.creances.nombre})` : ""}`, `${fmtF(b.creances.total)} F`, b.creances.total ? ORANGE : PAPIER)}
-        {ligne(`Je dois${b.dettes.nombre ? ` (${b.dettes.nombre})` : ""}`, `${fmtF(b.dettes.total)} F`, b.dettes.total ? ROUGE_TXT : PAPIER)}
+        {ligne(`Mes créances${b.creances.nombre ? ` (${b.creances.nombre})` : ""}`, `${fmtF(b.creances.total)} F`, b.creances.total ? ORANGE : PAPIER)}
+        {ligne(`Mes dettes${b.dettes.nombre ? ` (${b.dettes.nombre})` : ""}`, `${fmtF(b.dettes.total)} F`, b.dettes.total ? ROUGE_TXT : PAPIER)}
         {opp.en_cours.nombre + opp.gagnee.nombre + opp.perdue.nombre > 0 &&
           ligne(
             "Opportunités prévues dans la période",

@@ -1,4 +1,4 @@
-// « On me doit », « Je dois » et « Opportunités ».
+// « Mes créances », « Mes dettes » et « Opportunités ».
 import { useState } from "react";
 import { primaryBtn, secondaryBtn } from "../../styles/tokens";
 import { CHANCES, nettoyerEngagement, nettoyerOpportunite, resteEngagement, aujourdhuiIso } from "../../../shared/compta.js";
@@ -8,8 +8,8 @@ import { FormMouvement } from "./Noter";
 import { PAPIER, GRIS, CARTE, VERT_TXT, ROUGE_TXT, ORANGE, fmtF, lireMontant, fmtJourCourt, auteurTexte } from "./styles";
 
 const TEXTES = {
-  creance: { titre: "On me doit", ajouter: "+ Quelqu'un me doit de l'argent", nom: "Qui vous doit ?", payer: "Il m'a payé", vide: "Personne ne vous doit d'argent pour l'instant.", total: "Total qu'on me doit", soldes: "Déjà payés", couleur: ORANGE },
-  dette: { titre: "Je dois", ajouter: "+ Je dois de l'argent", nom: "À qui devez-vous ?", payer: "J'ai payé", vide: "Vous ne devez rien pour l'instant.", total: "Total que je dois", soldes: "Déjà remboursés", couleur: ROUGE_TXT },
+  creance: { titre: "Mes créances", ajouter: "+ Ajouter une créance (quelqu'un me doit)", nom: "Qui vous doit ?", payer: "Il m'a payé", vide: "Personne ne vous doit d'argent pour l'instant.", total: "Total de mes créances", soldes: "Déjà payés", couleur: ORANGE },
+  dette: { titre: "Mes dettes", ajouter: "+ Ajouter une dette (je dois)", nom: "À qui devez-vous ?", payer: "J'ai payé", vide: "Vous ne devez rien pour l'instant.", total: "Total de mes dettes", soldes: "Déjà remboursés", couleur: ROUGE_TXT },
 };
 const TITRE = { fontSize: 12, color: GRIS, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "4px 0 8px" };
 
@@ -216,7 +216,7 @@ const MOT_CHANCE = { faible: "chance faible", moyenne: "chance moyenne", forte: 
 
 export function Opportunites({ c, cote, accent, lectureSeule, nouveau, onNouveauVu }) {
   const [form, setForm] = useState(nouveau ? { n: 1 } : null);
-  const [gagnee, setGagnee] = useState(null); // opportunité tout juste gagnée → proposer « On me doit »
+  const [gagnee, setGagnee] = useState(null); // opportunité tout juste gagnée → proposer « Mes créances »
   const [ajoutee, setAjoutee] = useState("");
   const [voir, setVoir] = useState(null);
   const enCours = c.opportunites.filter((o) => o.valeurs.statut === "en_cours").sort((a, b) => (a.valeurs.date_prevue || "9999").localeCompare(b.valeurs.date_prevue || "9999"));
@@ -235,7 +235,7 @@ export function Opportunites({ c, cote, accent, lectureSeule, nouveau, onNouveau
   const ajouterCreance = () => {
     const v = gagnee.valeurs;
     c.enregistrer("engagement", nettoyerEngagement({ type: "creance", tiers: v.tiers || v.titre, montant: v.montant, libelle: v.titre, date: aujourdhuiIso(), echeance: "" }), nouvelId());
-    setAjoutee(`${fmtF(v.montant)} F ajoutés à « On me doit ».`);
+    setAjoutee(`${fmtF(v.montant)} F ajoutés à « Mes créances ».`);
     setGagnee(null);
   };
 
@@ -275,7 +275,7 @@ export function Opportunites({ c, cote, accent, lectureSeule, nouveau, onNouveau
           <div style={{ fontSize: 14, color: PAPIER, lineHeight: 1.45 }}>Bravo ! Le client vous doit-il maintenant ces {fmtF(gagnee.valeurs.montant)} F ?</div>
           <div style={{ display: "flex", gap: 6, marginTop: 9, flexWrap: "wrap" }}>
             <button type="button" onClick={ajouterCreance} style={{ ...primaryBtn(accent), padding: "8px 14px", fontSize: 13.5, minHeight: 40 }}>
-              Oui, ajouter à « On me doit »
+              Oui, ajouter à « Mes créances »
             </button>
             <button type="button" onClick={() => setGagnee(null)} style={petitBtn}>
               Non, c'est déjà payé ou plus tard

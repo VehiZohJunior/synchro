@@ -16,7 +16,24 @@ export const CATEGORIES = {
   sortie: ["Achats et marchandises", "Transport", "Salaires", "Loyer", "Électricité et eau", "Téléphone et internet", "Impôts et taxes", "Remboursement d'une dette", "Ma rémunération", "Autre sortie"],
 };
 // Charges mensuelles : les dépenses fixes qui reviennent chaque mois (le client en choisit une et met le montant).
-export const CATEGORIES_CHARGES = [
+// Séparées en deux natures : les charges de l'ENTREPRISE et les charges PERSONNELLES.
+export const NATURES_CHARGE = ["entreprise", "personnelle"];
+export const CATEGORIES_CHARGES_ENTREPRISE = [
+  "Loyer du local",
+  "Électricité et eau",
+  "Téléphone et internet",
+  "Salaires et personnel",
+  "Marchandises et fournitures",
+  "Transport et carburant",
+  "Impôts et taxes",
+  "Assurances",
+  "Entretien et réparations",
+  "Publicité et marketing",
+  "Frais bancaires",
+  "Abonnements (logiciels, services)",
+  "Imprévu",
+];
+export const CATEGORIES_CHARGES_PERSONNELLES = [
   "Loyer",
   "Factures (eau, électricité, internet)",
   "Personnel de maison",
@@ -29,6 +46,7 @@ export const CATEGORIES_CHARGES = [
   "Soin corporel et beauté",
   "Imprévu",
 ];
+export const CATEGORIES_CHARGES = { entreprise: CATEGORIES_CHARGES_ENTREPRISE, personnelle: CATEGORIES_CHARGES_PERSONNELLES };
 export const CHANCES = [
   { key: "faible", label: "Faible" },
   { key: "moyenne", label: "Moyenne" },
@@ -135,6 +153,8 @@ export function nettoyerDepart(v) {
 export function nettoyerCharge(v) {
   if (!v || typeof v !== "object") throw new Error("Saisie invalide.");
   return {
+    // nature manquante (anciennes charges) = charge personnelle.
+    nature: choix(v.nature ?? "personnelle", NATURES_CHARGE, "La nature"),
     categorie: texte(v.categorie, "La catégorie", 60, true),
     libelle: texte(v.libelle, "La précision", 120),
     montant: montant(v.montant, "Le montant"),
