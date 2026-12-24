@@ -829,7 +829,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
           pied={{ nom: client?.nom || "Mon compte", detail: client?.profil === "entreprise" && client?.entreprise ? client.entreprise : "Entrepreneur solo", onSortir: () => logout() }}
         />
       )}
-      <main className="synchro-content" style={{ flex: 1, background: apercu ? TOKENS.ink : "linear-gradient(180deg, rgba(20,24,22,0.85), rgba(16,19,17,0.90))", backdropFilter: apercu ? undefined : "blur(3px)", WebkitBackdropFilter: apercu ? undefined : "blur(3px)", padding: apercu ? "26px 24px" : "34px 38px", minWidth: 0, borderRadius: apercu ? 0 : "26px 0 0 26px", boxShadow: apercu ? "none" : "-22px 0 50px rgba(30,20,10,0.22)" }}>
+      <main className="synchro-content" style={{ flex: 1, background: apercu ? TOKENS.ink : "linear-gradient(180deg, rgba(20,24,22,0.80), rgba(16,19,17,0.86))", backdropFilter: apercu ? undefined : "blur(3px)", WebkitBackdropFilter: apercu ? undefined : "blur(3px)", padding: apercu ? "26px 24px" : "34px 38px", minWidth: 0, borderRadius: apercu ? 0 : "26px 0 0 26px", boxShadow: apercu ? "none" : "-22px 0 50px rgba(30,20,10,0.22)" }}>
         {!apercu && <style>{CSS_PREMIUM}</style>}
         {!apercu && <BarreHaut sectionLabel={SECTIONS.find((s) => s.key === section)?.label || "Accueil"} initiale={(nomAffiche || "S").trim().charAt(0).toUpperCase() || "S"} />}
         <Erreur texte={erreur} />
