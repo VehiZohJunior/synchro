@@ -5,12 +5,12 @@ import { InscriptionClient } from "./InscriptionClient";
 
 const PANNEAUX = {
   principal: {
-    surtitre: "Mon espace perso",
+    surtitre: "Espace client",
     titre: "Bon retour.",
     texte: "Votre plan d'action, vos séances et vos progrès vous attendent.",
   },
   second: {
-    surtitre: "Mon espace perso",
+    surtitre: "Espace client",
     titre: "Votre espace, à vous.",
     texte: "Un endroit calme pour avancer, à votre rythme.",
   },

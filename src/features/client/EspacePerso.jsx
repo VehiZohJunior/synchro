@@ -138,7 +138,7 @@ function Accueil({ client, clientId, actions, seances, indicateurs, messagesNonL
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
-        <Titre sur="Mon espace perso" titre={`Bonjour ${prenom}`} texte={client?.focus ? `Votre objectif : ${client.focus}` : "Retrouvez ici tout votre accompagnement SYNCHRO."} />
+        <Titre sur="Espace client" titre={`Bonjour ${prenom}`} texte={client?.focus ? `Votre objectif : ${client.focus}` : "Retrouvez ici tout votre accompagnement SYNCHRO."} />
         <FocusRing size={68} stroke={6} progress={progression} color={VERT} label={`${Math.round(progression * 100)}%`} />
       </div>
 
@@ -618,9 +618,9 @@ export function EspacePerso({ clientId, client, apercu = false }) {
     >
       {apercu ? (
         // Aperçu du consultant (dans la tour de contrôle) : menu simple en ligne, sans barre en verre.
-        <nav aria-label="Mon espace perso" style={{ background: TOKENS.ink, padding: "16px 20px 12px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+        <nav aria-label="Espace client" style={{ background: TOKENS.ink, padding: "16px 20px 12px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
           <div style={{ padding: "0 6px", marginBottom: 10 }}>
-            <div style={{ fontSize: 11, color: VERT, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6 }}>Mon espace perso</div>
+            <div style={{ fontSize: 11, color: VERT, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6 }}>Espace client</div>
             <div style={{ fontSize: 13.5, color: TOKENS.paper, fontWeight: 600, marginTop: 4 }}>{nomAffiche}</div>
           </div>
           <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
@@ -659,9 +659,9 @@ export function EspacePerso({ clientId, client, apercu = false }) {
       ) : (
         <BarreVerre
           cleMemoire="synchro-barre-espace"
-          label="Mon espace perso"
+          label="Espace client"
           accent={VERT}
-          marque={{ initiale: "S", titre: "Mon espace perso", sousTitre: nomAffiche }}
+          marque={{ initiale: "S", titre: "Espace client", sousTitre: nomAffiche }}
           sections={GROUPES.map((g) => ({
             titre: g.titre,
             items: SECTIONS.filter((x) => g.cles.includes(x.key)).map((x) => ({

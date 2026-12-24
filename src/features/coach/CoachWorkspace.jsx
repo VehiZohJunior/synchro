@@ -250,7 +250,7 @@ export function CoachWorkspace({ coachId, profil }) {
               }}
             >
               <span>
-                Vous voyez <strong>MON ESPACE PERSO</strong> de {previewClient?.nom} tel qu'il le voit (lecture seule).
+                Vous voyez l'<strong>Espace client</strong> de {previewClient?.nom} tel qu'il le voit (lecture seule).
               </span>
               <button
                 onClick={() => {
