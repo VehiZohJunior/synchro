@@ -57,6 +57,88 @@ const GROUPES = [
   { titre: "Contact et compte", cles: ["messages", "compte"] },
 ];
 
+// --- Habillage premium de l'espace client (couleurs SYNCHRO : vert-sombre, ember, crème) ---
+const CSS_PREMIUM = `
+.sy-topbar { display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:10px 16px; margin-bottom:24px; border-radius:14px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  border:1px solid rgba(255,255,255,0.08); backdrop-filter:blur(8px); }
+.sy-topbar-fil { display:flex; align-items:center; gap:8px; min-width:0; font-size:13px; }
+.sy-topbar-crumb { color:rgba(246,244,239,0.55); font-weight:600; white-space:nowrap; }
+.sy-topbar-sep { color:rgba(246,244,239,0.3); }
+.sy-topbar-cur { color:#F6F4EF; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sy-topbar-droite { display:flex; align-items:center; gap:14px; flex-shrink:0; }
+.sy-topbar-live { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#86AD8C; }
+.sy-dot { width:7px; height:7px; border-radius:50%; background:#86AD8C; animation:sy-pulse 2.4s infinite; }
+@keyframes sy-pulse { 0%{box-shadow:0 0 0 0 rgba(134,173,140,0.5);} 70%{box-shadow:0 0 0 6px rgba(134,173,140,0);} 100%{box-shadow:0 0 0 0 rgba(134,173,140,0);} }
+.sy-topbar-date { font-size:12.5px; color:rgba(246,244,239,0.6); white-space:nowrap; }
+.sy-topbar-ava { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-family:'Fraunces',serif; font-weight:600; font-size:15px; color:#1C2321;
+  background:linear-gradient(135deg,#E2711D,#86AD8C); flex-shrink:0; }
+.sy-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:26px; }
+.sy-stat-btn { all:unset; cursor:pointer; display:block; }
+.sy-stat { position:relative; overflow:hidden; padding:18px; border-radius:18px; min-height:118px;
+  background:linear-gradient(152deg,#283029,#1E2421); border:1px solid rgba(255,255,255,0.08);
+  box-shadow:0 12px 30px rgba(0,0,0,0.26); transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.sy-stat::before { content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(160px 120px at 88% -12%, rgba(var(--acc),0.24), transparent 70%); }
+.sy-stat::after { content:""; position:absolute; left:0; right:0; top:0; height:1px;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent); }
+.sy-stat-btn:hover .sy-stat { transform:translateY(-3px); border-color:rgba(var(--acc),0.5); box-shadow:0 18px 42px rgba(0,0,0,0.36); }
+.sy-stat-haut { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.sy-stat-label { font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:rgba(246,244,239,0.6); }
+.sy-stat-val { font-family:'Fraunces',serif; font-weight:600; font-size:23px; color:#F6F4EF; margin-top:12px; line-height:1.15; }
+.sy-stat-sous { font-size:12.5px; color:rgba(246,244,239,0.58); margin-top:6px; line-height:1.45; }
+.sy-stat-barre { height:6px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden; margin-top:12px; }
+.sy-stat-barre > span { display:block; height:100%; border-radius:999px; transition:width .6s cubic-bezier(.4,0,.2,1); }
+@media (max-width:760px){ .sy-stats { grid-template-columns:1fr !important; } .sy-topbar-date, .sy-topbar-crumb, .sy-topbar-sep { display:none; } }
+@media (min-width:761px) and (max-width:1100px){ .sy-stats { grid-template-columns:1fr 1fr !important; } }
+`;
+
+function BarreHaut({ sectionLabel, initiale = "S" }) {
+  const brut = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const date = brut.charAt(0).toUpperCase() + brut.slice(1);
+  return (
+    <div className="sy-topbar">
+      <div className="sy-topbar-fil">
+        <span className="sy-topbar-crumb">Espace client</span>
+        <span className="sy-topbar-sep" aria-hidden="true">›</span>
+        <span className="sy-topbar-cur">{sectionLabel}</span>
+      </div>
+      <div className="sy-topbar-droite">
+        <span className="sy-topbar-live"><i className="sy-dot" aria-hidden="true" />En ligne</span>
+        <span className="sy-topbar-date">{date}</span>
+        <span className="sy-topbar-ava" aria-hidden="true">{initiale}</span>
+      </div>
+    </div>
+  );
+}
+
+function CarteStat({ label, valeur, sous, accent = "134,173,140", gauge, progress, onClick }) {
+  const corps = (
+    <div className="sy-stat" style={{ "--acc": accent }}>
+      <div className="sy-stat-haut">
+        <span className="sy-stat-label">{label}</span>
+        {gauge !== undefined && <FocusRing size={46} stroke={5} progress={gauge} color={`rgb(${accent})`} label={`${Math.round(gauge * 100)}%`} />}
+      </div>
+      <div className="sy-stat-val">{valeur}</div>
+      {sous && <div className="sy-stat-sous">{sous}</div>}
+      {progress !== undefined && (
+        <div className="sy-stat-barre">
+          <span style={{ width: `${Math.round(progress * 100)}%`, background: `rgb(${accent})` }} />
+        </div>
+      )}
+    </div>
+  );
+  return onClick ? (
+    <button type="button" className="sy-stat-btn" onClick={onClick}>
+      {corps}
+    </button>
+  ) : (
+    corps
+  );
+}
+
 function Titre({ sur, titre, texte }) {
   return (
     <div style={{ marginBottom: 22 }}>
@@ -118,6 +200,12 @@ function Accueil({ client, clientId, actions, seances, indicateurs, messagesNonL
     .sort((a, b) => (a.echeance || "9999").localeCompare(b.echeance || "9999"))
     .slice(0, 3);
   const prenom = (client?.nom || "").split(" ")[0];
+  const seanceCourt = (debut) => {
+    const t = new Date(debut + ":00Z");
+    const j = t.toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" }).replace(".", "");
+    const h = t.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+    return `${j} · ${h}`;
+  };
 
   const ajouterTache = async () => {
     if (!saisie.trim()) return;
@@ -137,38 +225,36 @@ function Accueil({ client, clientId, actions, seances, indicateurs, messagesNonL
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
-        <Titre sur="Espace client" titre={`Bonjour ${prenom}`} texte={client?.focus ? `Votre objectif : ${client.focus}` : "Retrouvez ici tout votre accompagnement SYNCHRO."} />
-        <FocusRing size={68} stroke={6} progress={progression} color={VERT} label={`${Math.round(progression * 100)}%`} />
+      <Titre sur="Espace client" titre={`Bonjour ${prenom}`} texte={client?.focus ? `Votre objectif : ${client.focus}` : "Retrouvez ici tout votre accompagnement SYNCHRO."} />
+
+      <div className="sy-stats">
+        <CarteStat
+          label="Ma progression"
+          valeur={actions.length ? `${faites} / ${actions.length}` : "—"}
+          sous={actions.length ? `action${faites > 1 ? "s" : ""} réalisée${faites > 1 ? "s" : ""}` : "Plan en préparation"}
+          accent="134,173,140"
+          gauge={progression}
+          onClick={() => aller("plan")}
+        />
+        <CarteStat
+          label="Prochaine séance"
+          valeur={prochaine ? seanceCourt(prochaine.debut) : "À fixer"}
+          sous={prochaine ? `${MODES[prochaine.mode]}${prochaine.objet ? ` · ${prochaine.objet}` : ""}` : "Votre consultant la programmera"}
+          accent="226,113,29"
+          onClick={() => aller("seances")}
+        />
+        <CarteStat
+          label="Mes repères"
+          valeur={indicateurs.length ? `${indicateurs.length}` : "—"}
+          sous={indicateurs.length ? `indicateur${indicateurs.length > 1 ? "s" : ""} suivi${indicateurs.length > 1 ? "s" : ""}` : "À définir ensemble"}
+          accent="228,220,203"
+          onClick={() => aller("resultats")}
+        />
       </div>
 
       {!lectureSeule && <CarteMessages nonLus={messagesNonLus} aller={aller} />}
       <CartePoint clientId={clientId} aller={aller} lectureSeule={lectureSeule} />
       <RappelReperes indicateurs={indicateurs} aller={aller} lectureSeule={lectureSeule} />
-
-      <div className="synchro-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 24 }}>
-        <button onClick={() => aller("seances")} style={{ all: "unset", cursor: "pointer" }}>
-          <Carte accent="rgba(107,143,113,0.35)">
-            <Libelle color={TOKENS.sageText}>Prochaine séance</Libelle>
-            <div style={{ fontFamily: "'Fraunces', serif", fontSize: 19, color: TOKENS.paper }}>{prochaine ? fmtSeance(prochaine.debut) : "Pas encore fixée"}</div>
-            {prochaine && (
-              <div style={{ fontSize: 13, color: MUTED, marginTop: 6 }}>
-                {MODES[prochaine.mode]}
-                {prochaine.objet ? ` · ${prochaine.objet}` : ""}
-              </div>
-            )}
-          </Carte>
-        </button>
-        <button onClick={() => aller("plan")} style={{ all: "unset", cursor: "pointer" }}>
-          <Carte>
-            <Libelle>Mon plan d'action</Libelle>
-            <div style={{ fontFamily: "'Fraunces', serif", fontSize: 19, color: TOKENS.paper }}>{actions.length ? `${faites} action${faites > 1 ? "s" : ""} faite${faites > 1 ? "s" : ""} sur ${actions.length}` : "Bientôt prêt"}</div>
-            <div style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden", marginTop: 10 }}>
-              <div style={{ width: `${progression * 100}%`, height: "100%", background: VERT }} />
-            </div>
-          </Carte>
-        </button>
-      </div>
 
       <div className="synchro-grid-2" style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 24, alignItems: "start" }}>
         <div>
@@ -677,6 +763,8 @@ export function EspacePerso({ clientId, client, apercu = false }) {
         />
       )}
       <main className="synchro-content" style={{ flex: 1, background: apercu ? TOKENS.ink : "transparent", padding: apercu ? "26px 24px" : "34px 38px", minWidth: 0 }}>
+        {!apercu && <style>{CSS_PREMIUM}</style>}
+        {!apercu && <BarreHaut sectionLabel={SECTIONS.find((s) => s.key === section)?.label || "Accueil"} initiale={(nomAffiche || "S").trim().charAt(0).toUpperCase() || "S"} />}
         <Erreur texte={erreur} />
         {gardeLe && (
           <div role="status" style={{ fontSize: 13, color: TOKENS.ember, background: "rgba(226,113,29,0.1)", border: "1px solid rgba(226,113,29,0.3)", borderRadius: 10, padding: "8px 12px", marginBottom: 16, lineHeight: 1.45 }}>
