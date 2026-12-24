@@ -1,7 +1,7 @@
 // SYNCHRO — ouverture de MON ESPACE PERSO sans réseau (appli Android, écran d'accueil).
 // Portée : /espace seulement (jamais la tour de contrôle, jamais l'API).
 // Page : réseau d'abord, copie gardée si pas de réseau. Fichiers /assets/ (noms uniques) : copie d'abord.
-const CACHE = "synchro-espace-v2";
+const CACHE = "synchro-espace-v3";
 const TROUVER = { ignoreVary: true };
 const PAGE = "/espace";
 
@@ -59,8 +59,10 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   if (req.mode === "navigate") {
+    // Toujours la toute dernière version depuis le site (jamais une page gardée en cache quand il y a
+    // du réseau) : l'appli reçoit ainsi chaque mise à jour directement. Hors réseau, on sert la copie.
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-store" })
         .then((r) => {
           if (r.ok) e.waitUntil(garderPage(r.clone()));
           return r;

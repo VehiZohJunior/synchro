@@ -20,6 +20,16 @@ createRoot(document.getElementById('root')).render(
 
 // MON ESPACE PERSO s'ouvre aussi sans réseau (appli Android, écran d'accueil du téléphone).
 if (import.meta.env.PROD && "serviceWorker" in navigator && /^\/espace(\/|$)/.test(window.location.pathname)) {
+  // Mise à jour reçue directement : si une nouvelle version s'installe pendant que l'appli est ouverte,
+  // on recharge une fois pour l'appliquer aussitôt. On ne le fait pas à la toute première installation
+  // (pas encore de version active) pour ne pas déranger le premier écran « Créer mon compte ».
+  const avaitDejaUneVersion = !!navigator.serviceWorker.controller;
+  let rechargement = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!avaitDejaUneVersion || rechargement) return;
+    rechargement = true;
+    window.location.reload();
+  });
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register("/sw.js", { scope: "/espace" })
