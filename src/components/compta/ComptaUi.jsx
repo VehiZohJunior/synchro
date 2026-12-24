@@ -84,16 +84,30 @@ export function Tuile({ label, valeur, couleur = PAPIER, fond, signe = false, pe
     <div
       style={{
         borderRadius: 14,
-        padding: "12px 14px",
+        padding: "11px 13px",
         background: fondTuile,
         border: "1px solid rgba(255,255,255,0.08)",
         boxShadow: "0 10px 24px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.07)",
         minWidth: 0,
         overflow: "hidden",
+        display: "flex",
+        flexDirection: "column",
       }}
     >
-      <div style={{ fontSize: 11.5, color: GRIS, fontWeight: 600 }}>{label}</div>
-      <div style={{ fontSize: petit ? 16 : 20, fontWeight: 700, color: couleur, fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere", marginTop: 3 }}>{txt}</div>
+      <div style={{ fontSize: 11, color: GRIS, fontWeight: 600, lineHeight: 1.25 }}>{label}</div>
+      <div
+        style={{
+          fontSize: petit ? "clamp(13px, 3.8vw, 16px)" : "clamp(15px, 4.4vw, 20px)",
+          fontWeight: 700,
+          color: couleur,
+          fontVariantNumeric: "tabular-nums",
+          whiteSpace: "nowrap",
+          marginTop: "auto",
+          paddingTop: 4,
+        }}
+      >
+        {txt}
+      </div>
     </div>
   );
 }
