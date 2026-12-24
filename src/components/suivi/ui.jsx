@@ -37,9 +37,10 @@ export function Carte({ children, style, accent }) {
     <div
       style={{
         padding: 16,
-        borderRadius: 14,
-        background: TOKENS.cardDark,
-        border: accent ? `1px solid ${accent}` : "1px solid rgba(255,255,255,0.06)",
+        borderRadius: 16,
+        background: "linear-gradient(152deg, #283029, #1E2421)",
+        border: accent ? `1px solid ${accent}` : "1px solid rgba(255,255,255,0.08)",
+        boxShadow: "0 8px 22px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.05)",
         ...style,
       }}
     >
