@@ -5,20 +5,26 @@ import { useEffect, useState } from "react";
 // dans une bulle au survol ou au clavier. Sur téléphone, elle reste dépliée en haut de l'écran.
 
 const CSS_BARRE = `
+/* Navigation « en verre » : trois blocs flottants translucides (marque, rubriques, profil),
+   le fond de l'écran transparaît au travers (effet verre dépoli). */
 .tb { --paper:#F6F4EF; --ember:#E2711D; --ink:#1C2321; --sage:#6B8F71;
-  position:relative; z-index:3; flex-shrink:0; width:258px; margin:14px 0 14px 14px; padding:16px 12px 14px;
-  display:flex; flex-direction:column; border-radius:22px; color:var(--paper); font-family:'Inter',sans-serif;
-  background:linear-gradient(165deg, rgba(246,244,239,0.11), rgba(246,244,239,0.035));
-  border:1px solid rgba(246,244,239,0.14);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 18px 44px rgba(0,0,0,0.38);
-  backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%);
+  position:relative; z-index:3; flex-shrink:0; width:258px; margin:14px 0 14px 14px; padding:0;
+  display:flex; flex-direction:column; gap:12px; color:var(--paper); font-family:'Inter',sans-serif;
   transition:width .38s cubic-bezier(.4,0,.2,1); }
-.tb-replie { width:78px; }
+.tb-replie { width:82px; }
 .tb button { font-family:inherit; }
-.tb-corps { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
+/* Le verre dépoli commun aux trois blocs. */
+.tb-tete, .tb-nav, .tb-pied {
+  position:relative; border-radius:20px;
+  background:linear-gradient(165deg, rgba(246,244,239,0.13), rgba(246,244,239,0.035));
+  border:1px solid rgba(246,244,239,0.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.14), 0 16px 40px rgba(0,0,0,0.34);
+  backdrop-filter:blur(22px) saturate(165%); -webkit-backdrop-filter:blur(22px) saturate(165%); }
+.tb-nav { display:flex; flex-direction:column; padding:12px 12px 14px; }
+.tb-corps { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; gap:12px; }
 .tb-burger { display:none; width:42px; height:42px; flex-shrink:0; border-radius:11px; align-items:center; justify-content:center; cursor:pointer;
   background:rgba(246,244,239,0.08); border:1px solid rgba(246,244,239,0.16); color:var(--paper); padding:0; }
-.tb-tete { display:flex; align-items:center; gap:11px; padding:2px 6px 14px; min-height:50px; }
+.tb-tete { display:flex; align-items:center; gap:11px; padding:13px 14px; min-height:50px; }
 .tb-logo { width:38px; height:38px; flex-shrink:0; border-radius:12px; background:var(--tb-accent, var(--ember)); color:var(--ink);
   display:flex; align-items:center; justify-content:center; font:700 19px 'Fraunces',serif; box-shadow:0 6px 14px rgba(0,0,0,0.3); }
 .tb-logo-img { height:26px; width:auto; max-width:150px; flex-shrink:0; display:block; }
@@ -74,9 +80,8 @@ const CSS_BARRE = `
 .tb-replie .tb-bloc-replie { display:flex; margin-top:6px; }
 .tb-extra { margin-top:auto; padding-top:16px; }
 .tb-replie .tb-extra { display:none; }
-.tb-pied { display:flex; flex-direction:column; gap:10px; margin-top:auto; padding:10px; border-radius:14px; background:rgba(0,0,0,0.2);
-  border:1px solid rgba(246,244,239,0.08); }
-.tb-replie .tb-pied { padding:10px 6px; align-items:center; }
+.tb-pied { display:flex; flex-direction:column; gap:10px; margin-top:auto; padding:12px; }
+.tb-replie .tb-pied { padding:12px 6px; align-items:center; }
 .tb-pied-haut { display:flex; align-items:center; gap:10px; }
 .tb-replie .tb-pied-haut { flex-direction:column; gap:0; }
 .tb-avatar { width:34px; height:34px; flex-shrink:0; border-radius:50%; background:var(--sage); color:var(--ink); display:flex; align-items:center;
@@ -95,9 +100,9 @@ const CSS_BARRE = `
 .tb a:focus-visible, .tb button:focus-visible, .tb select:focus-visible { outline:3px solid var(--ember); outline-offset:2px; }
 
 @media (max-width: 760px) {
-  .tb { width:auto; margin:12px 12px 0; padding:12px 14px; }
+  .tb { width:auto; margin:12px 12px 0; padding:0; gap:10px; }
   .tb-replier { display:none; }
-  .tb-tete { padding:0; min-height:44px; align-items:center; }
+  .tb-tete { padding:11px 14px; min-height:0; align-items:center; }
   .tb-burger { display:flex; margin-left:auto; }
   .tb-corps { display:none; margin-top:12px; }
   .tb.tb-ouvert .tb-corps { display:flex; }
@@ -224,6 +229,7 @@ export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocR
       )}
 
       <div className="tb-corps">
+      <div className="tb-nav">
       {bascules && (
         <div className="tb-bascule" role="tablist" aria-label="Espaces">
           {bascules.map((b) => (
@@ -259,6 +265,7 @@ export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocR
       )}
 
       {extra && <div className="tb-extra">{extra}</div>}
+      </div>
 
       {pied && (
         <div className="tb-pied">
