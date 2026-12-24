@@ -37,3 +37,9 @@ android/.gradle
 android/build
 android/app/build
 android/local.properties
+
+# Appli Android Tour : fichiers de fabrication
+android-tour/.gradle
+android-tour/build
+android-tour/app/build
+android-tour/local.properties

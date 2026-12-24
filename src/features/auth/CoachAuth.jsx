@@ -1,6 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { login, signupCoach } from "../../lib/auth";
 import { PorteDouble, MessageErreur } from "./PorteDouble";
+
+// Bouton « Installer l'appli » de la Tour de contrôle : visible seulement quand l'APK Tour est publié
+// (android-tour-version.json) et jamais à l'intérieur de l'appli elle-même. Appli séparée de l'Espace client.
+function InstallerTour() {
+  const [appli, setAppli] = useState(null);
+  useEffect(() => {
+    const dansAppli = window.matchMedia?.("(display-mode: standalone)").matches || document.referrer.startsWith("android-app://");
+    if (dansAppli || /iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+    fetch("/android-tour-version.json", { cache: "no-store" })
+      .then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? r.json() : null))
+      .then((v) => v?.fichier && setAppli(v))
+      .catch(() => {});
+  }, []);
+  if (!appli) return null;
+  return (
+    <div className="pd-android">
+      <a className="pd-btn pd-btn-contour" href={appli.fichier} download>
+        Installer l'appli Tour de contrôle
+      </a>
+      <p className="pd-bas" style={{ marginTop: 8 }}>
+        L'appli de pilotage, pour vous seul. Après le téléchargement, ouvrez le fichier puis appuyez sur « Installer ». Si Android le demande, autorisez votre navigateur à installer cette appli : elle vient de SYNCHRO, pas du Play Store.
+      </p>
+    </div>
+  );
+}
 
 const PANNEAUX = {
   principal: {
@@ -84,6 +109,7 @@ export function CoachAuth() {
           En créer un
         </button>
       </p>
+      <InstallerTour />
     </>
   );
 
