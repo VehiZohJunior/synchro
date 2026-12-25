@@ -13,7 +13,7 @@ class S {
   async call(method, path, body, { headers = {}, raw } = {}) {
     const res = await fetch(BASE + path, {
       method,
-      headers: { ...(body !== undefined && raw === undefined ? { "Content-Type": "application/json" } : {}), ...(this.cookie ? { Cookie: this.cookie } : {}), ...headers },
+      headers: { "CF-Connecting-IP": "198.51.100.3", ...(body !== undefined && raw === undefined ? { "Content-Type": "application/json" } : {}), ...(this.cookie ? { Cookie: this.cookie } : {}), ...headers },
       body: raw !== undefined ? raw : body !== undefined ? JSON.stringify(body) : undefined,
     });
     const set = res.headers.get("set-cookie");
