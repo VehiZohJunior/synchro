@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // Barre de menu « en verre » repliable (tour de contrôle, puis Mon espace perso).
 // Dépliée : icônes + noms, sections, compteurs. Repliée : une colonne d'icônes, le nom apparaît
@@ -127,6 +127,20 @@ const CSS_BARRE = `
 .tb-clair .tb-sortir { background:rgba(226,113,29,0.16); border-color:rgba(226,113,29,0.5); color:#8a3d08; }
 .tb-clair .tb-sortir:hover { background:rgba(226,113,29,0.24); }
 
+/* Pastille « verre liquide » (espace client) : un seul reflet qui glisse d'une rubrique à l'autre
+   en s'étirant au passage, derrière les icônes. La rubrique active ne porte plus son propre fond. */
+.tb-sel { position:absolute; left:12px; right:12px; top:0; height:0; border-radius:12px; z-index:0; opacity:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.72));
+  border:1px solid rgba(255,255,255,0.9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.95), 0 6px 16px rgba(60,45,30,0.16);
+  transition:transform .5s cubic-bezier(.34,1.3,.5,1), height .5s cubic-bezier(.34,1.3,.5,1); }
+.tb-liquide .tb-item { z-index:1; }
+@media (min-width: 761px) {
+  .tb-liquide .tb-item[aria-current="page"] { background:transparent; border-color:transparent; box-shadow:none; }
+  .tb-liquide .tb-item:hover { background:rgba(40,30,20,0.05); }
+}
+@media (max-width: 760px) { .tb-sel { display:none; } }
+
 @media (max-width: 760px) {
   .tb { width:auto; margin:12px 12px 0; padding:0; gap:10px; }
   .tb-replier { display:none; }
@@ -140,7 +154,7 @@ const CSS_BARRE = `
   .tb-extra { display:none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tb, .tb-texte, .tb-replier svg { transition:none; }
+  .tb, .tb-texte, .tb-replier svg, .tb-sel { transition:none; }
 }
 `;
 
@@ -209,7 +223,7 @@ function Badge({ badge }) {
  * extra : contenu en bas, barre dépliée seulement ; pied : { nom, detail, onSortir }
  * accent : couleur du logo et de l'icône active (braise par défaut)
  */
-export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocReplie, extra, pied, label, accent, clair = false }) {
+export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocReplie, extra, pied, label, accent, clair = false, liquide = false }) {
   const tel = useEstTelephone();
   const [replieChoix, setReplieChoix] = useState(() => {
     try {
@@ -232,8 +246,86 @@ export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocR
     }
   };
 
+  // Pastille « verre liquide » : elle suit la rubrique active et s'étire pendant le trajet.
+  const navRef = useRef(null);
+  const selRef = useRef(null);
+  const premier = useRef(true);
+  const prevKey = useRef(null);
+  const actifKey = sections.flatMap((s) => s.items).find((it) => it.actif)?.key;
+
+  useLayoutEffect(() => {
+    if (!liquide) return;
+    const nav = navRef.current;
+    const sel = selRef.current;
+    if (!nav || !sel) return;
+    if (tel) {
+      sel.style.opacity = "0";
+      prevKey.current = actifKey;
+      return;
+    }
+    const actif = nav.querySelector('.tb-item[aria-current="page"]');
+    if (!actif) {
+      sel.style.opacity = "0";
+      prevKey.current = actifKey;
+      return;
+    }
+    const top = actif.offsetTop;
+    const h = actif.offsetHeight;
+    const reduit = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const poser = (y, hh) => {
+      sel.style.transform = `translateY(${y}px)`;
+      sel.style.height = `${hh}px`;
+    };
+    sel.style.opacity = "1";
+    const animer = !premier.current && prevKey.current !== actifKey && !reduit;
+    if (!animer) {
+      const t = sel.style.transition;
+      sel.style.transition = "none";
+      poser(top, h);
+      void sel.offsetWidth;
+      sel.style.transition = t;
+    } else {
+      const pt = sel._top ?? top;
+      const ph = sel._h ?? h;
+      const a = Math.min(pt, top);
+      const b = Math.max(pt + ph, top + h);
+      poser(a, b - a); // la pastille s'étire sur tout le trajet…
+      clearTimeout(sel._t);
+      sel._t = setTimeout(() => poser(top, h), 180); // …puis se resserre sur la rubrique
+    }
+    sel._top = top;
+    sel._h = h;
+    premier.current = false;
+    prevKey.current = actifKey;
+  }, [actifKey, liquide, tel, replie]);
+
+  useEffect(() => {
+    if (!liquide) return undefined;
+    const replacer = () => {
+      const nav = navRef.current;
+      const sel = selRef.current;
+      if (!nav || !sel || tel) return;
+      const actif = nav.querySelector('.tb-item[aria-current="page"]');
+      if (!actif) return;
+      const prev = sel.style.transition;
+      sel.style.transition = "none";
+      sel.style.transform = `translateY(${actif.offsetTop}px)`;
+      sel.style.height = `${actif.offsetHeight}px`;
+      sel._top = actif.offsetTop;
+      sel._h = actif.offsetHeight;
+      void sel.offsetWidth;
+      sel.style.transition = prev;
+    };
+    window.addEventListener("resize", replacer);
+    const t = setTimeout(replacer, 420); // après l'animation de repli/dépli de la barre
+    return () => {
+      window.removeEventListener("resize", replacer);
+      clearTimeout(t);
+    };
+  }, [liquide, tel, replie]);
+
   return (
-    <nav className={"tb" + (replie ? " tb-replie" : "") + (tel && ouvertTel ? " tb-ouvert" : "") + (clair ? " tb-clair" : "")} aria-label={label} style={accent ? { "--tb-accent": accent } : undefined}>
+    <nav className={"tb" + (replie ? " tb-replie" : "") + (tel && ouvertTel ? " tb-ouvert" : "") + (clair ? " tb-clair" : "") + (liquide ? " tb-liquide" : "")} aria-label={label} style={accent ? { "--tb-accent": accent } : undefined}>
       <style>{CSS_BARRE}</style>
       <div className="tb-tete">
         {marque.logo ? (
@@ -258,7 +350,8 @@ export function BarreVerre({ cleMemoire, marque, bascules, sections, bloc, blocR
       )}
 
       <div className="tb-corps">
-      <div className="tb-nav">
+      <div className="tb-nav" ref={navRef}>
+      {liquide && <span className="tb-sel" ref={selRef} aria-hidden="true" />}
       {bascules && (
         <div className="tb-bascule" role="tablist" aria-label="Espaces">
           {bascules.map((b) => (

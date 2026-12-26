@@ -822,6 +822,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
           label="Espace client"
           accent={VERT}
           clair
+          liquide
           marque={{ initiale: "S", logo: LOGO_SRC, titre: "Espace client", sousTitre: nomAffiche }}
           sections={GROUPES.map((g) => ({
             titre: g.titre,
