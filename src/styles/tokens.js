@@ -37,6 +37,22 @@ export const primaryBtn = (color = TOKENS.ember) => ({
   whiteSpace: "nowrap",
 });
 
+// Variante « verre » du bouton principal (espace client) : même couleur de fond, avec un reflet
+// brillant en haut, un liseré clair et une ombre douce — aspect pastille de verre, sans flou.
+export const primaryBtnVerre = (color = TOKENS.ember) => ({
+  padding: "11px 20px",
+  borderRadius: 12,
+  border: "1px solid rgba(255,255,255,0.38)",
+  background: `linear-gradient(180deg, rgba(255,255,255,0.32), rgba(255,255,255,0.03) 55%), ${color}`,
+  color: TOKENS.ink,
+  fontFamily: "'Inter'",
+  fontWeight: 700,
+  fontSize: 13.5,
+  cursor: "pointer",
+  whiteSpace: "nowrap",
+  boxShadow: "0 8px 18px rgba(30,20,10,0.26), inset 0 1px 0 rgba(255,255,255,0.6), inset 0 -2px 6px rgba(0,0,0,0.12)",
+});
+
 export const secondaryBtn = {
   padding: "11px 20px",
   borderRadius: 10,

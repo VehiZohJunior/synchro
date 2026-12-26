@@ -2,8 +2,8 @@
 // Le consultant fixe le repère, la cible et le rythme ; le client note ses chiffres et ne corrige que les siens.
 import { useState } from "react";
 import { BoutonBilan } from "../bilan/BilanProgres";
-import { TOKENS, primaryBtn, secondaryBtn } from "../../styles/tokens";
-import { Carte, Libelle, MUTED, champ, fmtJour, fmtNombre } from "./ui";
+import { TOKENS, secondaryBtn } from "../../styles/tokens";
+import { Carte, Libelle, MUTED, champ, fmtJour, fmtNombre, useBoutonPrincipal } from "./ui";
 import { Courbe, progressionIndicateur } from "./Courbe";
 import { StatutCompta } from "../compta/ComptaUi";
 import { aMettreAJour, motPeriode, lireValeur, aujourdhuiIso, MAX_NOTE_MESURE } from "../../../shared/reperes.js";
@@ -13,6 +13,7 @@ const ORANGE = "#e3a44f";
 const MOT_RYTHME = { semaine: "à noter chaque semaine", mois: "à noter chaque mois" };
 
 function FormChiffre({ ind, r, initial, onFini }) {
+  const btnP = useBoutonPrincipal();
   const [valeur, setValeur] = useState(initial ? String(initial.valeur).replace(".", ",") : "");
   const [date, setDate] = useState(initial?.date || aujourdhuiIso());
   const [note, setNote] = useState(initial?.note || "");
@@ -66,7 +67,7 @@ function FormChiffre({ ind, r, initial, onFini }) {
         </div>
       )}
       <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-        <button type="submit" style={{ ...primaryBtn(VERT), minHeight: 44, flex: "1 1 160px", color: "#16130f" }}>
+        <button type="submit" style={{ ...btnP(VERT), minHeight: 44, flex: "1 1 160px", color: "#16130f" }}>
           Enregistrer
         </button>
         {initial && (
@@ -229,6 +230,7 @@ export function MesResultats({ r, lectureSeule, Titre, clientId }) {
 
 /** Rappel sur l'accueil : les repères dont le chiffre est en retard. */
 export function RappelReperes({ indicateurs, aller, lectureSeule }) {
+  const btnP = useBoutonPrincipal();
   const enRetard = indicateurs.filter((i) => aMettreAJour(i));
   if (!enRetard.length || lectureSeule) return null;
   const dernier = (ind) => (ind.mesures.length ? `dernier chiffre le ${fmtJour(ind.mesures[ind.mesures.length - 1].date)}` : "aucun chiffre noté pour l'instant");
@@ -245,7 +247,7 @@ export function RappelReperes({ indicateurs, aller, lectureSeule }) {
             </div>
           </div>
         ))}
-        <button type="button" onClick={() => aller("resultats")} style={{ ...primaryBtn(ORANGE), color: "#16130f", minHeight: 44, width: "100%", marginTop: 8 }}>
+        <button type="button" onClick={() => aller("resultats")} style={{ ...btnP(ORANGE), color: "#16130f", minHeight: 44, width: "100%", marginTop: 8 }}>
           Noter mes chiffres
         </button>
       </Carte>

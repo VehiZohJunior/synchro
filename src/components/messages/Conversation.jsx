@@ -1,8 +1,8 @@
 // Conversation client ↔ consultant : même écran des deux côtés (MON ESPACE PERSO et dossier client).
 // Mes messages à droite, ceux de l'autre à gauche ; « lu » sous mon dernier message lu ; je supprime seulement les miens.
 import { useEffect, useRef, useState } from "react";
-import { TOKENS, primaryBtn, secondaryBtn } from "../../styles/tokens";
-import { MUTED, champ } from "../suivi/ui";
+import { TOKENS, secondaryBtn } from "../../styles/tokens";
+import { MUTED, champ, useBoutonPrincipal } from "../suivi/ui";
 import { MAX_MESSAGE } from "../../../shared/messages.js";
 import { waLink } from "../../lib/reminders";
 
@@ -14,6 +14,7 @@ const jourDe = (iso) => {
 const heureDe = (iso) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 
 export function Conversation({ m, moi, accent = TOKENS.sage, lectureSeule = false, client }) {
+  const btnP = useBoutonPrincipal();
   const [texte, setTexte] = useState("");
   const [erreur, setErreur] = useState("");
   const [choisi, setChoisi] = useState(null); // message dont on montre « Supprimer »
@@ -161,7 +162,7 @@ export function Conversation({ m, moi, accent = TOKENS.sage, lectureSeule = fals
           )}
           {m.statut === "hors-ligne" && <div style={{ fontSize: 12.5, color: TOKENS.ember, marginTop: 6 }}>Sans réseau : vos messages partiront dès que le réseau revient.</div>}
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
-            <button type="submit" style={{ ...primaryBtn(accent), minHeight: 46, flex: "1 1 160px", color: "#16130f" }}>
+            <button type="submit" style={{ ...btnP(accent), minHeight: 46, flex: "1 1 160px", color: "#16130f" }}>
               Envoyer
             </button>
             {moi === "coach" && client?.telephone && (

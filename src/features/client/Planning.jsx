@@ -2,8 +2,8 @@
 // SYNCHRO range tout par date (en retard / aujourd'hui / à venir) et met en avant les rappels.
 // Enregistrement immédiat sur l'appareil, envoi automatique au retour du réseau (voir lib/planningStore).
 import { useState } from "react";
-import { TOKENS, inputStyle, primaryBtn, secondaryBtn } from "../../styles/tokens";
-import { Carte, Libelle, Puce, MUTED, fmtJour, aujourdhui } from "../../components/suivi/ui";
+import { TOKENS, inputStyle, secondaryBtn } from "../../styles/tokens";
+import { Carte, Libelle, Puce, MUTED, fmtJour, aujourdhui, useBoutonPrincipal } from "../../components/suivi/ui";
 import { EmptyState } from "../../components/Shared";
 import { RAPPELS, classer, libelleEcheance } from "../../../shared/planning.js";
 import { usePlanning } from "../../lib/planningStore";
@@ -96,6 +96,7 @@ function Groupe({ titre, couleur, activites, accent, lectureSeule, onFait, onSup
 const FORM_VIDE = () => ({ titre: "", date: aujourdhui(), heure: "", note: "", rappel: 0 });
 
 export function Planning({ clientId, lectureSeule }) {
+  const btnP = useBoutonPrincipal();
   const p = usePlanning(clientId);
   const [f, setF] = useState(FORM_VIDE);
   const [voirFaites, setVoirFaites] = useState(false);
@@ -164,7 +165,7 @@ export function Planning({ clientId, lectureSeule }) {
             rows={2}
             style={{ ...inputStyle, width: "100%", boxSizing: "border-box", resize: "vertical", fontFamily: "'Inter', sans-serif", lineHeight: 1.5, marginBottom: 10 }}
           />
-          <button onClick={ajouter} disabled={!f.titre.trim() || !f.date} style={{ ...primaryBtn(VERT), opacity: !f.titre.trim() || !f.date ? 0.5 : 1 }}>
+          <button onClick={ajouter} disabled={!f.titre.trim() || !f.date} style={{ ...btnP(VERT), opacity: !f.titre.trim() || !f.date ? 0.5 : 1 }}>
             Ajouter à mon agenda
           </button>
         </Carte>

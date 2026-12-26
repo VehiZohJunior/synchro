@@ -2,7 +2,7 @@
 // Tout son accompagnement y est rangé : plan d'action, séances, diagnostic partagé, résultats,
 // programme Leadership, messages et compte. Rien ici ne mentionne la console du cabinet.
 import { useEffect, useState } from "react";
-import { TOKENS, inputStyle, primaryBtn, secondaryBtn, priorityColor } from "../../styles/tokens";
+import { TOKENS, inputStyle, secondaryBtn, priorityColor } from "../../styles/tokens";
 import { LOGO_SRC } from "../../assets/logo";
 import { EmptyState, TaskRow } from "../../components/Shared";
 import { FocusRing } from "../../components/FocusRing";
@@ -11,7 +11,7 @@ import { ParcoursSpace } from "../parcours/ParcoursSpace";
 import { fetchTasks, addTask, toggleTask, removeTask, updateOwnClient } from "../../lib/api";
 import { fetchActions, updateAction, fetchSeances, fetchDiagnostics } from "../../lib/dossiersApi";
 import { logout, changePassword } from "../../lib/auth";
-import { Carte, Libelle, Puce, Niveau, Erreur, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtSeance, fmtNombre, vueParDomaine, VerreContext } from "../../components/suivi/ui";
+import { Carte, Libelle, Puce, Niveau, Erreur, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtSeance, fmtNombre, vueParDomaine, VerreContext, useBoutonPrincipal } from "../../components/suivi/ui";
 import { ReponsesQuestionnaire } from "../../components/suivi/Questionnaire";
 import { FicheRemplir } from "../../components/suivi/FicheRemplir";
 import { resumeFiche } from "../../../shared/fiches.js";
@@ -198,6 +198,7 @@ function CarteAction({ a, lectureSeule, onStatut }) {
 // Sur un téléphone qui le permet, le bouton lance l'installation directe ; sinon il ouvre le guide
 // pas-à-pas (valable pour tout téléphone et tout navigateur), sans fichier à télécharger.
 function CarteInstaller() {
+  const btnP = useBoutonPrincipal();
   const [prompt, setPrompt] = useState(() => (typeof window !== "undefined" ? window.__pwaPrompt : null));
   const [installee, setInstallee] = useState(false);
   useEffect(() => {
@@ -239,7 +240,7 @@ function CarteInstaller() {
           Posez SYNCHRO sur l'écran d'accueil de votre téléphone : elle s'ouvre en plein écran et se met à jour toute seule, sans rien réinstaller.
         </div>
       </div>
-      <button onClick={installer} style={{ ...primaryBtn(TOKENS.ember), flexShrink: 0 }}>
+      <button onClick={installer} style={{ ...btnP(TOKENS.ember), flexShrink: 0 }}>
         Installer l'application
       </button>
     </Carte>
@@ -247,6 +248,7 @@ function CarteInstaller() {
 }
 
 function Accueil({ client, clientId, actions, seances, indicateurs, messagesNonLus, taches, setTaches, lectureSeule, onStatut, aller }) {
+  const btnP = useBoutonPrincipal();
   const [saisie, setSaisie] = useState("");
   const maintenant = new Date().toISOString().slice(0, 16);
   const prochaine = seances.filter((s) => s.statut === "prevue" && s.debut >= maintenant).sort((a, b) => a.debut.localeCompare(b.debut))[0];
@@ -354,7 +356,7 @@ function Accueil({ client, clientId, actions, seances, indicateurs, messagesNonL
           {!lectureSeule && (
             <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
               <input value={saisie} onChange={(e) => setSaisie(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ajouterTache()} placeholder="Une chose à ne pas oublier…" aria-label="Nouvelle tâche perso" style={inputStyle} />
-              <button onClick={ajouterTache} style={primaryBtn(VERT)}>
+              <button onClick={ajouterTache} style={btnP(VERT)}>
                 Ajouter
               </button>
             </div>
@@ -585,6 +587,7 @@ function CarteMessages({ nonLus, aller }) {
 }
 
 function Compte({ client, lectureSeule }) {
+  const btnP = useBoutonPrincipal();
   const [tel, setTel] = useState(client?.telephone || "");
   const [consent, setConsent] = useState(!!client?.consent_auto_contact);
   const [msg, setMsg] = useState("");
@@ -633,7 +636,7 @@ function Compte({ client, lectureSeule }) {
         </label>
         <Erreur texte={erreur} />
         {!lectureSeule && (
-          <button onClick={enregistrer} style={primaryBtn(VERT)}>
+          <button onClick={enregistrer} style={btnP(VERT)}>
             {msg || "Enregistrer"}
           </button>
         )}

@@ -2,8 +2,8 @@
 // Actions de la semaine (le plan se met à jour en même temps), semaine en un mot, réussite, blocage,
 // 3 priorités, question au consultant. Enregistré pendant la saisie, même sans réseau (lib/pointStore.js).
 import { useState } from "react";
-import { TOKENS, primaryBtn, secondaryBtn } from "../../styles/tokens";
-import { Carte, Libelle, MUTED, fmtJour } from "../../components/suivi/ui";
+import { TOKENS, secondaryBtn } from "../../styles/tokens";
+import { Carte, Libelle, MUTED, fmtJour, useBoutonPrincipal } from "../../components/suivi/ui";
 import { usePoint } from "../../lib/pointStore";
 import { METEOS, CHOIX_ACTION, MAX_TEXTE, MAX_COURT, actionsDuPoint, libelleSemaine } from "../../../shared/points.js";
 
@@ -33,6 +33,7 @@ const fmtLe = (iso) => (iso ? new Date(iso).toLocaleString("fr-FR", { weekday: "
 /** Carte de l'accueil : où en est le point de cette semaine. */
 export function CartePoint({ clientId, aller, lectureSeule }) {
   const p = usePoint(clientId);
+  const btnP = useBoutonPrincipal();
   if (!p.semaine || lectureSeule) return null;
   const envoye = p.pointCourant?.statut === "envoye";
   const [titre, texte, couleur] = !p.semaine.ouvert
@@ -50,7 +51,7 @@ export function CartePoint({ clientId, aller, lectureSeule }) {
             </Libelle>
             <div style={{ fontSize: 14, color: PAPIER, lineHeight: 1.45 }}>{texte}</div>
           </div>
-          {p.semaine.ouvert && !envoye && <span style={{ ...primaryBtn(TOKENS.ember), padding: "10px 16px", fontSize: 14, flex: "1 1 auto", textAlign: "center", maxWidth: 260 }}>Faire mon point</span>}
+          {p.semaine.ouvert && !envoye && <span style={{ ...btnP(TOKENS.ember), padding: "10px 16px", fontSize: 14, flex: "1 1 auto", textAlign: "center", maxWidth: 260 }}>Faire mon point</span>}
         </div>
       </Carte>
     </button>
@@ -98,6 +99,7 @@ function Choix({ options, valeur, onChange, couleurs, label, petit }) {
 
 // ---------- Le formulaire du point ----------
 function FormPoint({ p, actions, setActions, onEnvoi }) {
+  const btnP = useBoutonPrincipal();
   const b = p.brouillon;
   const { lundi, dimanche } = p.semaine;
   const liste = actionsDuPoint(actions, lundi, dimanche, b.actions.map((a) => a.action_id));
@@ -212,7 +214,7 @@ function FormPoint({ p, actions, setActions, onEnvoi }) {
         <textarea id="pt-question" rows={2} maxLength={MAX_TEXTE} value={b.question} onChange={(e) => p.modifier({ question: e.target.value })} style={{ ...CHAMP, resize: "vertical", lineHeight: 1.45 }} />
       </div>
 
-      <button type="button" onClick={envoyer} style={{ ...primaryBtn(VERT), width: "100%", minHeight: 50, fontSize: 16 }}>
+      <button type="button" onClick={envoyer} style={{ ...btnP(VERT), width: "100%", minHeight: 50, fontSize: 16 }}>
         {p.pointCourant?.statut === "envoye" ? "Envoyer les changements" : "Envoyer mon point"}
       </button>
       <div style={{ fontSize: 12.5, color: MUTED, marginTop: 8, textAlign: "center" }}>Vous pourrez encore le modifier jusqu'à dimanche soir.</div>
@@ -222,6 +224,7 @@ function FormPoint({ p, actions, setActions, onEnvoi }) {
 
 // ---------- Un point déjà envoyé ----------
 export function ResumePoint({ point, cote = "client", onRepondre }) {
+  const btnP = useBoutonPrincipal();
   const meteo = METEOS.find((m) => m.key === point.meteo);
   const faites = point.actions.filter((a) => a.statut === "fait").length;
   const [brouillon, setBrouillon] = useState(point.reponse || "");
@@ -298,7 +301,7 @@ export function ResumePoint({ point, cote = "client", onRepondre }) {
               <textarea id={`rep-${point.semaine}`} rows={3} maxLength={1000} value={brouillon} onChange={(e) => setBrouillon(e.target.value)} style={{ ...CHAMP, fontSize: 14, resize: "vertical" }} />
               {erreur && <div style={{ color: TOKENS.clayText, fontSize: 13, marginTop: 6 }}>{erreur}</div>}
               <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-                <button type="button" disabled={envoi} onClick={repondre} style={{ ...primaryBtn(TOKENS.ember), fontSize: 13, padding: "8px 14px" }}>
+                <button type="button" disabled={envoi} onClick={repondre} style={{ ...btnP(TOKENS.ember), fontSize: 13, padding: "8px 14px" }}>
                   {envoi ? "Envoi…" : "Enregistrer la réponse"}
                 </button>
                 <button type="button" onClick={() => setEdition(false)} style={{ ...secondaryBtn, fontSize: 13, padding: "8px 14px" }}>

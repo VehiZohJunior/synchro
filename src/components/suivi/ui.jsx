@@ -1,10 +1,17 @@
 // Briques communes aux écrans du dossier client (console du cabinet).
 import { createContext, useContext } from "react";
-import { TOKENS, inputStyle } from "../../styles/tokens";
+import { TOKENS, inputStyle, primaryBtn, primaryBtnVerre } from "../../styles/tokens";
 
 // Vrai seulement dans la VRAIE vue client (Mon espace perso), jamais dans la tour de contrôle
-// ni dans l'aperçu du consultant : les cartes y prennent alors l'habillage « verre ».
+// ni dans l'aperçu du consultant : les cartes et boutons y prennent alors l'habillage « verre ».
 export const VerreContext = createContext(false);
+
+// Renvoie le style du bouton principal adapté au contexte : « verre » dans l'espace client,
+// plein (identique à aujourd'hui) partout ailleurs. S'utilise comme primaryBtn : btnP(couleur).
+export function useBoutonPrincipal() {
+  const verre = useContext(VerreContext);
+  return verre ? primaryBtnVerre : primaryBtn;
+}
 import { DOMAINES, OFFRE_LEADERSHIP } from "../../features/site/contenu";
 
 export const DOMAINES_DOSSIER = [...DOMAINES, { key: OFFRE_LEADERSHIP.key || "leadership", titre: "Leadership" }];

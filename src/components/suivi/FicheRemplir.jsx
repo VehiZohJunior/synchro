@@ -8,7 +8,7 @@
 // Le client et son consultant remplissent la même fiche (cote = "client" ou "coach").
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TOKENS, primaryBtn, secondaryBtn } from "../../styles/tokens";
-import { MUTED, aujourdhui, fmtNombre } from "./ui";
+import { MUTED, aujourdhui, fmtNombre, useBoutonPrincipal } from "./ui";
 import { FeuilleFiche } from "./FicheOutil";
 import { useFiches, nouvelId } from "../../lib/fichesStore";
 import {
@@ -138,6 +138,7 @@ function Interrupteur({ actif, onChange, label, accent, disabled }) {
 const DATES_DU_JOUR = /^(date|date de la vente)$/i;
 
 function FormLigne({ titre, cles, typeDe, depart, onEnregistrer, onSupprimer, onAnnuler, accent, nouveau }) {
+  const btnP = useBoutonPrincipal();
   const entreeSortie = cles.includes("Entrée") && cles.includes("Sortie");
   const [valeurs, setValeurs] = useState(() => {
     if (depart) return { ...depart };
@@ -269,7 +270,7 @@ function FormLigne({ titre, cles, typeDe, depart, onEnregistrer, onSupprimer, on
           {erreur}
         </div>
       )}
-      <button type="submit" style={{ ...primaryBtn(accent), width: "100%", minHeight: 48, fontSize: 15 }}>
+      <button type="submit" style={{ ...btnP(accent), width: "100%", minHeight: 48, fontSize: 15 }}>
         {nouveau ? "Ajouter" : "Enregistrer les changements"}
       </button>
       <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
@@ -293,6 +294,7 @@ function FormLigne({ titre, cles, typeDe, depart, onEnregistrer, onSupprimer, on
 
 // ---------- Carnet : lignes de tableau ou formulaires remplis ----------
 function Carnet({ fiche, partie, lignes, typeDe, f, mod, lectureSeule, accent, cote }) {
+  const btnP = useBoutonPrincipal();
   const cles = partie === "ligne" ? fiche.colonnes : fiche.champs;
   const [edition, setEdition] = useState(null); // null | "nouveau" | id
   const [tout, setTout] = useState(false);
@@ -333,7 +335,7 @@ function Carnet({ fiche, partie, lignes, typeDe, f, mod, lectureSeule, accent, c
       )}
 
       {!lectureSeule && edition !== "nouveau" && (
-        <button type="button" onClick={() => setEdition("nouveau")} style={{ ...primaryBtn(accent), width: "100%", minHeight: 48, fontSize: 15 }}>
+        <button type="button" onClick={() => setEdition("nouveau")} style={{ ...btnP(accent), width: "100%", minHeight: 48, fontSize: 15 }}>
           + {libelleAjout}
         </button>
       )}

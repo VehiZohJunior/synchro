@@ -1,8 +1,8 @@
 // Questionnaire d'un module : formulaire (consultant) et relecture des réponses (consultant et client).
 import { useState } from "react";
-import { TOKENS, primaryBtn, secondaryBtn, ghostIconBtn } from "../../styles/tokens";
+import { TOKENS, secondaryBtn, ghostIconBtn } from "../../styles/tokens";
 import { moduleParCle, questionsPour, noterQuestionnaire } from "../../../shared/modules.js";
-import { Carte, Libelle, Erreur, champ, MUTED, aujourdhui } from "./ui";
+import { Carte, Libelle, Erreur, champ, MUTED, aujourdhui, useBoutonPrincipal } from "./ui";
 
 const LIBELLE_REPONSE = { oui: "Oui", parfois: "Parfois", non: "Non" };
 
@@ -37,6 +37,7 @@ export function ReponsesQuestionnaire({ d, profil, pourClient = false }) {
 
 // Formulaire rempli par le consultant avec le client (en séance).
 export function FormQuestionnaire({ mod, profil, onEnregistrer, onAnnuler }) {
+  const btnP = useBoutonPrincipal();
   const qs = questionsPour(mod, profil);
   const [reponses, setReponses] = useState({});
   const [date, setDate] = useState(aujourdhui());
@@ -102,7 +103,7 @@ export function FormQuestionnaire({ mod, profil, onEnregistrer, onAnnuler }) {
       </label>
       <Erreur texte={erreur} />
       <div style={{ display: "flex", gap: 10 }}>
-        <button onClick={enregistrer} disabled={busy} style={{ ...primaryBtn(), opacity: busy || !completes ? 0.6 : 1 }}>
+        <button onClick={enregistrer} disabled={busy} style={{ ...btnP(), opacity: busy || !completes ? 0.6 : 1 }}>
           {busy ? "…" : "Enregistrer le questionnaire"}
         </button>
         <button onClick={onAnnuler} style={{ ...ghostIconBtn, fontSize: 13 }}>
