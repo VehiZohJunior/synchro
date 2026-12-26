@@ -11,7 +11,7 @@ import { ParcoursSpace } from "../parcours/ParcoursSpace";
 import { fetchTasks, addTask, toggleTask, removeTask, updateOwnClient } from "../../lib/api";
 import { fetchActions, updateAction, fetchSeances, fetchDiagnostics } from "../../lib/dossiersApi";
 import { logout, changePassword } from "../../lib/auth";
-import { Carte, Libelle, Puce, Niveau, Erreur, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtSeance, fmtNombre, vueParDomaine } from "../../components/suivi/ui";
+import { Carte, Libelle, Puce, Niveau, Erreur, MUTED, LIBELLE_DOMAINE, aujourdhui, fmtJour, fmtSeance, fmtNombre, vueParDomaine, VerreContext } from "../../components/suivi/ui";
 import { ReponsesQuestionnaire } from "../../components/suivi/Questionnaire";
 import { FicheRemplir } from "../../components/suivi/FicheRemplir";
 import { resumeFiche } from "../../../shared/fiches.js";
@@ -756,6 +756,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
   const nomAffiche = client?.profil === "entreprise" && client?.entreprise ? client.entreprise : client?.nom;
 
   return (
+    <VerreContext.Provider value={!apercu}>
     <div
       className={apercu ? undefined : "synchro-coach-shell"}
       style={
@@ -867,5 +868,6 @@ export function EspacePerso({ clientId, client, apercu = false }) {
         )}
       </main>
     </div>
+    </VerreContext.Provider>
   );
 }

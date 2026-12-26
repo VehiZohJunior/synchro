@@ -1,5 +1,10 @@
 // Briques communes aux écrans du dossier client (console du cabinet).
+import { createContext, useContext } from "react";
 import { TOKENS, inputStyle } from "../../styles/tokens";
+
+// Vrai seulement dans la VRAIE vue client (Mon espace perso), jamais dans la tour de contrôle
+// ni dans l'aperçu du consultant : les cartes y prennent alors l'habillage « verre ».
+export const VerreContext = createContext(false);
 import { DOMAINES, OFFRE_LEADERSHIP } from "../../features/site/contenu";
 
 export const DOMAINES_DOSSIER = [...DOMAINES, { key: OFFRE_LEADERSHIP.key || "leadership", titre: "Leadership" }];
@@ -33,17 +38,22 @@ export function Libelle({ children, color = MUTED, style }) {
 }
 
 export function Carte({ children, style, accent }) {
-  return (
-    <div
-      style={{
-        padding: 16,
-        borderRadius: 16,
+  const verre = useContext(VerreContext);
+  // En « verre » : fond translucide clair + reflet net sur le bord haut + ombre douce (aspect
+  // verre dépoli), sans flou coûteux pour rester fluide au défilement sur tous les téléphones.
+  const base = verre
+    ? {
+        background: "linear-gradient(152deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04))",
+        border: accent ? `1px solid ${accent}` : "1px solid rgba(255,255,255,0.18)",
+        boxShadow: "0 12px 30px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.28)",
+      }
+    : {
         background: "linear-gradient(152deg, #283029, #1E2421)",
         border: accent ? `1px solid ${accent}` : "1px solid rgba(255,255,255,0.08)",
         boxShadow: "0 8px 22px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.05)",
-        ...style,
-      }}
-    >
+      };
+  return (
+    <div style={{ padding: 16, borderRadius: 16, ...base, ...style }}>
       {children}
     </div>
   );
