@@ -27,6 +27,8 @@ import { Comptabilite } from "../../components/compta/Comptabilite";
 import { PointSemaine, CartePoint } from "./PointSemaine";
 import { Planning, CarteAgenda } from "./Planning";
 import { usePlanning, relancerPlanningEnAttente } from "../../lib/planningStore";
+import { relancerDiagnosticsEnAttente } from "../../lib/diagnosticStore";
+import { MonDiagnostic } from "./AutoDiagnostic";
 import { classer } from "../../../shared/planning.js";
 import { moduleParCle } from "../../../shared/modules.js";
 import { fetchModulesClient } from "../../lib/modulesApi";
@@ -450,17 +452,22 @@ function Seances({ seances }) {
   );
 }
 
-function Diagnostic({ diagnostics, profil }) {
+function Diagnostic({ diagnostics, profil, clientId, lectureSeule }) {
   const { tries, domaines, debut: initial, fin: dernier, comparer } = vueParDomaine(diagnostics);
   return (
     <div>
-      <Titre
-        sur="Accompagnement"
-        titre="Mon diagnostic"
-        texte={comparer ? "Le cercle en pointillés montre où vous en étiez au départ ; la bulle pleine, où vous en êtes aujourd'hui." : "Le point fait avec votre consultant, domaine par domaine (1 = critique, 5 = excellent)."}
-      />
+      <Titre sur="Accompagnement" titre="Mon diagnostic" texte="Faites le point sur votre entreprise, voyez où ça coince et ce qu'il faut travailler. Retrouvez aussi ici ce que votre consultant partage avec vous." />
+
+      <MonDiagnostic clientId={clientId} lectureSeule={lectureSeule} />
+
+      <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 22 }}>
+        <Libelle color={TOKENS.ember}>Le point avec votre consultant</Libelle>
+        <p style={{ fontSize: 13.5, color: MUTED, margin: "0 0 16px", lineHeight: 1.55, maxWidth: 620 }}>
+          {comparer ? "Le cercle en pointillés montre où vous en étiez au départ ; la bulle pleine, où vous en êtes aujourd'hui." : "Le point fait avec votre consultant, domaine par domaine (1 = critique, 5 = excellent)."}
+        </p>
+      </div>
       {!dernier ? (
-        <EmptyState text="Votre consultant vous partagera ici votre diagnostic." />
+        <EmptyState text="Votre consultant vous partagera ici son point, domaine par domaine." />
       ) : (
         <>
           <Carte style={{ marginBottom: 20 }}>
@@ -701,6 +708,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
     relancerReperesEnAttente();
     relancerMessagesEnAttente();
     relancerPlanningEnAttente();
+    relancerDiagnosticsEnAttente();
   }, []);
 
   useEffect(() => {
@@ -873,7 +881,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
             {section === "compta" && <Comptabilite clientId={clientId} cote="client" accent={VERT} lectureSeule={apercu} />}
             {section === "plan" && <Plan actions={actions} lectureSeule={apercu} onStatut={changerStatut} />}
             {section === "seances" && <Seances seances={seances} />}
-            {section === "diagnostic" && <Diagnostic diagnostics={diagnostics} profil={client?.profil} />}
+            {section === "diagnostic" && <Diagnostic diagnostics={diagnostics} profil={client?.profil} clientId={clientId} lectureSeule={apercu} />}
             {section === "resultats" && <MesResultats r={reperes} lectureSeule={apercu} Titre={Titre} clientId={clientId} />}
             {section === "outils" && <Outils modules={modules} client={client} clientId={clientId} lectureSeule={apercu} />}
             {section === "leadership" && <ParcoursSpace clientId={clientId} clientNom={client?.nom} readOnly={apercu} />}

@@ -1,0 +1,171 @@
+// MON DIAGNOSTIC — Diagnostic express : le client s'auto-évalue, entreprise par entreprise.
+// Il nomme l'entreprise, répond aux 15 questions (Oui / Parfois / Non), enregistre.
+// Le résultat détaillé et le plan automatique viennent ensuite (éléments 2 et 3).
+// Enregistrement immédiat sur l'appareil, envoi automatique au retour du réseau (voir lib/diagnosticStore).
+import { useState } from "react";
+import { TOKENS, inputStyle, secondaryBtn } from "../../styles/tokens";
+import { Carte, Libelle, MUTED, fmtJour, useBoutonPrincipal } from "../../components/suivi/ui";
+import { EmptyState } from "../../components/Shared";
+import { CAUSES, FAMILLES, REPONSES, LIBELLE_REPONSE, noterDiagnostic, reponsesCompletes } from "../../../shared/diagnostic.js";
+import { useDiagnostics } from "../../lib/diagnosticStore";
+
+const VERT = TOKENS.sage;
+
+function Statut({ p }) {
+  const [texte, couleur] =
+    p.statut === "erreur"
+      ? [p.erreur, TOKENS.clayText]
+      : p.statut === "hors-ligne"
+        ? ["Sans réseau : gardé sur cet appareil, envoi automatique au retour du réseau", TOKENS.ember]
+        : p.statut === "envoi"
+          ? ["Enregistrement…", MUTED]
+          : ["Enregistré ✓", TOKENS.sageText];
+  return (
+    <div role="status" aria-live="polite" style={{ fontSize: 12.5, color: couleur, fontWeight: 600, minHeight: 18, marginBottom: 12 }}>
+      {texte}
+    </div>
+  );
+}
+
+const FORM_VIDE = () => ({ entreprise: "", reponses: {} });
+
+// Le formulaire : nom de l'entreprise, puis les 15 questions groupées par famille.
+function FormDiagnostic({ onEnregistrer, onAnnuler }) {
+  const btnP = useBoutonPrincipal();
+  const [f, setF] = useState(FORM_VIDE);
+  const repondre = (key, r) => setF((prev) => ({ ...prev, reponses: { ...prev.reponses, [key]: r } }));
+  const nb = Object.keys(f.reponses).length;
+  const complet = f.entreprise.trim() && reponsesCompletes(f.reponses);
+  const apercu = complet ? noterDiagnostic(f.reponses) : null;
+
+  return (
+    <Carte accent="rgba(107,143,113,0.35)">
+      <Libelle>L'entreprise concernée</Libelle>
+      <input
+        value={f.entreprise}
+        onChange={(e) => setF((prev) => ({ ...prev, entreprise: e.target.value }))}
+        placeholder="Ex. : Boutique Adjamé, Atelier couture, Transport…"
+        aria-label="Nom de l'entreprise concernée"
+        style={{ ...inputStyle, width: "100%", boxSizing: "border-box", marginBottom: 6 }}
+      />
+      <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 18, lineHeight: 1.5 }}>
+        Si vous gérez plusieurs entreprises, faites un diagnostic pour chacune : c'est souvent là que la gestion se complique.
+      </div>
+
+      {FAMILLES.map((famille) => (
+        <div key={famille} style={{ marginBottom: 18 }}>
+          <Libelle color={VERT}>{famille}</Libelle>
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {CAUSES.filter((c) => c.famille === famille).map((c) => (
+              <div key={c.key} style={{ paddingBottom: 12, borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                <div id={`dq-${c.key}`} style={{ fontSize: 14, color: TOKENS.paper, lineHeight: 1.45, marginBottom: 8 }}>
+                  {c.question}
+                </div>
+                <div role="radiogroup" aria-labelledby={`dq-${c.key}`} style={{ display: "flex", gap: 6 }}>
+                  {REPONSES.map((r) => {
+                    const on = f.reponses[c.key] === r;
+                    return (
+                      <button
+                        key={r}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => repondre(c.key, r)}
+                        style={{ ...secondaryBtn, flex: 1, maxWidth: 140, padding: "8px 0", fontSize: 12.5, borderColor: on ? VERT : "rgba(255,255,255,0.15)", color: on ? TOKENS.sageText : TOKENS.paper, background: on ? "rgba(107,143,113,0.14)" : "transparent" }}
+                      >
+                        {LIBELLE_REPONSE[r]}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <div aria-live="polite" style={{ fontSize: 13.5, color: apercu ? TOKENS.paper : MUTED, marginBottom: 12 }}>
+        {apercu ? `${apercu.points} points sur ${apercu.max}` : `${nb} réponse(s) sur ${CAUSES.length}`}
+      </div>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        <button onClick={() => onEnregistrer({ entreprise: f.entreprise.trim(), reponses: f.reponses })} disabled={!complet} style={{ ...btnP(VERT), opacity: complet ? 1 : 0.5 }}>
+          Enregistrer mon diagnostic
+        </button>
+        <button type="button" onClick={onAnnuler} style={{ ...secondaryBtn, fontSize: 13 }}>
+          Annuler
+        </button>
+      </div>
+    </Carte>
+  );
+}
+
+// Une carte résumé d'un diagnostic enregistré (le résultat détaillé viendra à l'élément suivant).
+function CarteDiagnostic({ d, lectureSeule, onSupprimer }) {
+  const r = noterDiagnostic(d.reponses);
+  return (
+    <Carte>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
+        <div style={{ fontSize: 15.5, fontWeight: 700, color: TOKENS.paper }}>{d.entreprise}</div>
+        <div style={{ fontSize: 12.5, color: MUTED }}>{fmtJour((d.created_at || "").slice(0, 10))}</div>
+      </div>
+      <div style={{ fontSize: 13.5, color: TOKENS.paper, marginTop: 8 }}>
+        {r.points} points sur {r.max}
+        {r.faibles.length > 0 && <span style={{ color: TOKENS.clayText }}> · {r.faibles.length} point(s) à travailler</span>}
+      </div>
+      {!lectureSeule && (
+        <button type="button" onClick={() => onSupprimer(d)} style={{ ...secondaryBtn, fontSize: 12.5, marginTop: 12, color: MUTED }}>
+          Supprimer
+        </button>
+      )}
+    </Carte>
+  );
+}
+
+/** Bloc « diagnostic express » en haut de la section « Mon diagnostic ». */
+export function MonDiagnostic({ clientId, lectureSeule }) {
+  const btnP = useBoutonPrincipal();
+  const p = useDiagnostics(clientId);
+  const [formOuvert, setFormOuvert] = useState(false);
+
+  const enregistrer = ({ entreprise, reponses }) => {
+    p.noter({ entreprise, reponses });
+    setFormOuvert(false);
+  };
+  const supprimer = (d) => {
+    if (typeof window !== "undefined" && !window.confirm(`Supprimer le diagnostic de « ${d.entreprise} » ?`)) return;
+    p.supprimer(d.id);
+  };
+
+  const liste = p.diagnostics;
+
+  return (
+    <div style={{ marginBottom: 28 }}>
+      <Libelle color={VERT}>Mon diagnostic express</Libelle>
+      <p style={{ fontSize: 14, color: MUTED, margin: "0 0 16px", lineHeight: 1.55, maxWidth: 620 }}>
+        Répondez franchement à 15 questions sur votre entreprise. SYNCHRO voit tout de suite où ça coince — et vous propose quoi faire pour avancer.
+      </p>
+
+      {!lectureSeule && !formOuvert && (
+        <button onClick={() => setFormOuvert(true)} style={{ ...btnP(VERT), marginBottom: liste.length ? 18 : 0 }}>
+          {liste.length ? "Diagnostiquer une autre entreprise" : "Faire mon diagnostic"}
+        </button>
+      )}
+
+      {!lectureSeule && formOuvert && (
+        <>
+          <Statut p={p} />
+          <FormDiagnostic onEnregistrer={enregistrer} onAnnuler={() => setFormOuvert(false)} />
+        </>
+      )}
+
+      {!formOuvert && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: liste.length ? 4 : 0 }}>
+          {p.charge && liste.length === 0 && lectureSeule && <EmptyState text="Ce client n'a pas encore fait de diagnostic." />}
+          {liste.map((d) => (
+            <CarteDiagnostic key={d.id} d={d} lectureSeule={lectureSeule} onSupprimer={supprimer} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
