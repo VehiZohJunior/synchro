@@ -83,8 +83,8 @@ const CSS_PREMIUM = `
 .sy-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:26px; }
 .sy-stat-btn { all:unset; cursor:pointer; display:block; }
 .sy-stat { position:relative; overflow:hidden; padding:18px; border-radius:18px; min-height:118px;
-  background:linear-gradient(152deg,#283029,#1E2421); border:1px solid rgba(255,255,255,0.08);
-  box-shadow:0 12px 30px rgba(0,0,0,0.26); transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+  background:linear-gradient(152deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)); border:1px solid rgba(255,255,255,0.18);
+  box-shadow:0 12px 30px rgba(0,0,0,0.26), inset 0 1px 0 rgba(255,255,255,0.28); transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .sy-stat::before { content:""; position:absolute; inset:0; pointer-events:none;
   background:radial-gradient(160px 120px at 88% -12%, rgba(var(--acc),0.24), transparent 70%); }
 .sy-stat::after { content:""; position:absolute; left:0; right:0; top:0; height:1px;
