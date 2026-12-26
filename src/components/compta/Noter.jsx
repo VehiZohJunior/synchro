@@ -1,15 +1,18 @@
 // « Noter » : la journée du client (entrées, sorties, transferts) et les boutons de saisie rapide.
 import { useState } from "react";
-import { primaryBtn, secondaryBtn } from "../../styles/tokens";
+import { secondaryBtn } from "../../styles/tokens";
+import { useBoutonPrincipal, useCarteCompta } from "../suivi/ui";
 import { CATEGORIES, MOYENS, nettoyerMouvement, calculerBilan, resteEngagement, plusJours, aujourdhuiIso, periode } from "../../../shared/compta.js";
 import { Puces, ChampMontant, Champ, Tuile, BoutonSupprimer, Erreur } from "./ComptaUi";
-import { PAPIER, GRIS, BORD, CHAMP, ETIQ, CARTE, VERT_TXT, ROUGE_TXT, ORANGE, fmtF, lireMontant, libelleMoyen, auteurTexte } from "./styles";
+import { PAPIER, GRIS, BORD, CHAMP, ETIQ, VERT_TXT, ROUGE_TXT, ORANGE, fmtF, lireMontant, libelleMoyen, auteurTexte } from "./styles";
 
 const TITRES = { entree: "+ Entrée d'argent", sortie: "− Sortie d'argent", transfert: "Transfert entre mes moyens" };
 const COULEURS = { entree: VERT_TXT, sortie: ROUGE_TXT, transfert: ORANGE };
 
 /** Formulaire d'un mouvement d'argent (nouveau ou modification). `lien` = paiement d'une créance/dette déjà choisie. */
 export function FormMouvement({ c, sens, jour, initial, id, onFini, lien, accent }) {
+  const primaryBtn = useBoutonPrincipal();
+  const CARTE = useCarteCompta();
   const v0 = initial?.valeurs;
   const [date, setDate] = useState(v0?.date || jour || aujourdhuiIso());
   const [montant, setMontant] = useState(v0 ? String(v0.montant) : lien ? String(lien.reste) : "");
@@ -117,6 +120,7 @@ export function FormMouvement({ c, sens, jour, initial, id, onFini, lien, accent
 
 /** Une ligne de mouvement dans une liste (touchée → modification). */
 export function LigneMouvement({ m, cote, onOuvrir, lectureSeule, avecDate }) {
+  const CARTE = useCarteCompta();
   const v = m.valeurs;
   const couleur = COULEURS[v.sens];
   const detail = v.sens === "transfert" ? `${libelleMoyen(v.moyen)} → ${libelleMoyen(v.moyen_vers)}` : [v.categorie, libelleMoyen(v.moyen)].filter(Boolean).join(" · ");

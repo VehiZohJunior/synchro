@@ -1,6 +1,7 @@
 // Briques communes aux écrans du dossier client (console du cabinet).
 import { createContext, useContext } from "react";
 import { TOKENS, inputStyle, primaryBtn, primaryBtnVerre } from "../../styles/tokens";
+import { CARTE as CARTE_COMPTA } from "../compta/styles";
 
 // Vrai seulement dans la VRAIE vue client (Mon espace perso), jamais dans la tour de contrôle
 // ni dans l'aperçu du consultant : les cartes et boutons y prennent alors l'habillage « verre ».
@@ -11,6 +12,19 @@ export const VerreContext = createContext(false);
 export function useBoutonPrincipal() {
   const verre = useContext(VerreContext);
   return verre ? primaryBtnVerre : primaryBtn;
+}
+
+// Style de carte de la comptabilité adapté au contexte : « verre » (reflet + liseré) dans l'espace
+// client, carte sombre d'origine partout ailleurs. S'utilise en remplaçant l'import CARTE.
+export function useCarteCompta() {
+  const verre = useContext(VerreContext);
+  if (!verre) return CARTE_COMPTA;
+  return {
+    ...CARTE_COMPTA,
+    border: "1px solid rgba(255,255,255,0.18)",
+    background: "linear-gradient(152deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04))",
+    boxShadow: "0 12px 30px rgba(0,0,0,0.26), inset 0 1px 0 rgba(255,255,255,0.28)",
+  };
 }
 import { DOMAINES, OFFRE_LEADERSHIP } from "../../features/site/contenu";
 

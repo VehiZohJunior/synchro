@@ -1,11 +1,12 @@
 // « Mes créances », « Mes dettes » et « Opportunités ».
 import { useState } from "react";
-import { primaryBtn, secondaryBtn } from "../../styles/tokens";
+import { secondaryBtn } from "../../styles/tokens";
+import { useBoutonPrincipal, useCarteCompta } from "../suivi/ui";
 import { CHANCES, nettoyerEngagement, nettoyerOpportunite, resteEngagement, aujourdhuiIso } from "../../../shared/compta.js";
 import { nouvelId } from "../../lib/fichesStore";
 import { Puces, ChampMontant, Champ, BoutonSupprimer, Erreur } from "./ComptaUi";
 import { FormMouvement } from "./Noter";
-import { PAPIER, GRIS, CARTE, VERT_TXT, ROUGE_TXT, ORANGE, fmtF, lireMontant, fmtJourCourt, auteurTexte } from "./styles";
+import { PAPIER, GRIS, VERT_TXT, ROUGE_TXT, ORANGE, fmtF, lireMontant, fmtJourCourt, auteurTexte } from "./styles";
 
 const TEXTES = {
   creance: { titre: "Mes créances", ajouter: "+ Ajouter une créance (quelqu'un me doit)", nom: "Qui vous doit ?", payer: "Il m'a payé", vide: "Personne ne vous doit d'argent pour l'instant.", total: "Total de mes créances", soldes: "Déjà payés", couleur: ORANGE },
@@ -14,6 +15,8 @@ const TEXTES = {
 const TITRE = { fontSize: 12, color: GRIS, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "4px 0 8px" };
 
 function FormEngagement({ c, type, initial, accent, onFini, prerempli }) {
+  const primaryBtn = useBoutonPrincipal();
+  const CARTE = useCarteCompta();
   const v0 = initial?.valeurs || prerempli;
   const [tiers, setTiers] = useState(v0?.tiers || "");
   const [montant, setMontant] = useState(v0?.montant ? String(v0.montant) : "");
@@ -63,6 +66,8 @@ function FormEngagement({ c, type, initial, accent, onFini, prerempli }) {
 }
 
 export function Engagements({ c, type, cote, accent, lectureSeule, nouveau, onNouveauVu }) {
+  const primaryBtn = useBoutonPrincipal();
+  const CARTE = useCarteCompta();
   const t = TEXTES[type];
   const [form, setForm] = useState(nouveau ? { mode: "ajout", n: 1 } : null); // { mode: ajout | modif | paiement, eng }
   const [voirSoldes, setVoirSoldes] = useState(false);
@@ -161,6 +166,8 @@ export function Engagements({ c, type, cote, accent, lectureSeule, nouveau, onNo
 }
 
 function FormOpportunite({ c, initial, accent, onFini }) {
+  const primaryBtn = useBoutonPrincipal();
+  const CARTE = useCarteCompta();
   const v0 = initial?.valeurs;
   const [titre, setTitre] = useState(v0?.titre || "");
   const [tiers, setTiers] = useState(v0?.tiers || "");
@@ -215,6 +222,8 @@ function FormOpportunite({ c, initial, accent, onFini }) {
 const MOT_CHANCE = { faible: "chance faible", moyenne: "chance moyenne", forte: "chance forte" };
 
 export function Opportunites({ c, cote, accent, lectureSeule, nouveau, onNouveauVu }) {
+  const primaryBtn = useBoutonPrincipal();
+  const CARTE = useCarteCompta();
   const [form, setForm] = useState(nouveau ? { n: 1 } : null);
   const [gagnee, setGagnee] = useState(null); // opportunité tout juste gagnée → proposer « Mes créances »
   const [ajoutee, setAjoutee] = useState("");

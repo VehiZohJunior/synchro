@@ -1,12 +1,15 @@
 // « Épargne » : un ou plusieurs objectifs d'épargne (ex. « Voiture », « Scolarité »).
 // Pour chaque objectif : montant visé, montant à mettre de côté chaque mois, déjà épargné → progression.
 import { useState } from "react";
-import { primaryBtn, secondaryBtn } from "../../styles/tokens";
+import { secondaryBtn } from "../../styles/tokens";
+import { useBoutonPrincipal, useCarteCompta } from "../suivi/ui";
 import { nettoyerEpargne } from "../../../shared/compta.js";
 import { ChampMontant, Champ, Tuile, BoutonSupprimer, Erreur } from "./ComptaUi";
-import { PAPIER, GRIS, CARTE, VERT_TXT, ORANGE, fmtF, lireMontant, auteurTexte } from "./styles";
+import { PAPIER, GRIS, VERT_TXT, ORANGE, fmtF, lireMontant, auteurTexte } from "./styles";
 
 function FormEpargne({ c, accent, initial, id, onFini }) {
+  const primaryBtn = useBoutonPrincipal();
+  const CARTE = useCarteCompta();
   const v0 = initial?.valeurs;
   const [objectif, setObjectif] = useState(v0?.objectif || "");
   const [cible, setCible] = useState(v0 ? String(v0.cible) : "");
@@ -56,6 +59,7 @@ function FormEpargne({ c, accent, initial, id, onFini }) {
 }
 
 function CarteObjectif({ e, cote, onOuvrir, lectureSeule }) {
+  const CARTE = useCarteCompta();
   const v = e.valeurs;
   const pct = v.cible > 0 ? Math.min(100, Math.round((v.deja / v.cible) * 100)) : 0;
   const atteint = v.deja >= v.cible && v.cible > 0;
@@ -83,6 +87,7 @@ function CarteObjectif({ e, cote, onOuvrir, lectureSeule }) {
 }
 
 export function Epargne({ c, cote, accent, lectureSeule }) {
+  const primaryBtn = useBoutonPrincipal();
   const [form, setForm] = useState(null);
   const objectifs = [...(c.epargnes || [])].sort((a, b) => b.valeurs.cible - a.valeurs.cible);
   const totalParMois = objectifs.reduce((s, e) => s + (e.valeurs.par_mois || 0), 0);

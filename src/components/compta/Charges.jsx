@@ -1,10 +1,11 @@
 // Charges du mois, en deux natures : « Charges entreprise » et « Charges personnelles ».
 // Les dépenses fixes qui reviennent chaque mois ; le total par mois et sur l'année se calcule tout seul.
 import { useState } from "react";
-import { primaryBtn, secondaryBtn } from "../../styles/tokens";
+import { secondaryBtn } from "../../styles/tokens";
+import { useBoutonPrincipal, useCarteCompta } from "../suivi/ui";
 import { CATEGORIES_CHARGES, nettoyerCharge } from "../../../shared/compta.js";
 import { Puces, ChampMontant, Champ, Tuile, BoutonSupprimer, Erreur } from "./ComptaUi";
-import { PAPIER, GRIS, CARTE, ETIQ, ROUGE_TXT, ORANGE, fmtF, lireMontant, auteurTexte } from "./styles";
+import { PAPIER, GRIS, ETIQ, ROUGE_TXT, ORANGE, fmtF, lireMontant, auteurTexte } from "./styles";
 
 // Textes propres à chaque nature de charge.
 const TEXTES = {
@@ -27,6 +28,8 @@ const TEXTES = {
 };
 
 function FormCharge({ c, accent, initial, id, onFini, nature, categories }) {
+  const primaryBtn = useBoutonPrincipal();
+  const CARTE = useCarteCompta();
   const v0 = initial?.valeurs;
   const connue = v0 ? categories.includes(v0.categorie) : true;
   const [categorie, setCategorie] = useState(v0?.categorie || "");
@@ -91,6 +94,7 @@ function FormCharge({ c, accent, initial, id, onFini, nature, categories }) {
 }
 
 function LigneCharge({ e, cote, onOuvrir, lectureSeule }) {
+  const CARTE = useCarteCompta();
   const v = e.valeurs;
   const auteur = auteurTexte(e.auteur, cote);
   return (
@@ -107,6 +111,8 @@ function LigneCharge({ e, cote, onOuvrir, lectureSeule }) {
 
 // nature = "entreprise" | "personnelle". Les anciennes charges (sans nature) sont rangées en « personnelles ».
 export function Charges({ c, cote, accent, lectureSeule, nature = "personnelle" }) {
+  const primaryBtn = useBoutonPrincipal();
+  const CARTE = useCarteCompta();
   const [form, setForm] = useState(null); // { element?, id? }
   const categories = CATEGORIES_CHARGES[nature] || CATEGORIES_CHARGES.personnelle;
   const txt = TEXTES[nature];

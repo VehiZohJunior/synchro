@@ -1,16 +1,19 @@
 // « Bilans » : jour → semaine (coupée au mois) → mois → trimestre civil → année, calculés depuis le journal.
 import { useState } from "react";
-import { primaryBtn, secondaryBtn } from "../../styles/tokens";
+import { secondaryBtn } from "../../styles/tokens";
+import { useBoutonPrincipal, useCarteCompta } from "../suivi/ui";
 import { TYPES_PERIODE, MOYENS, periode, periodePrecedente, periodeSuivante, sousPeriodes, calculerBilan, aujourdhuiIso, nettoyerDepart } from "../../../shared/compta.js";
 import { ChampMontant, Champ, Tuile, Erreur } from "./ComptaUi";
 import { LigneMouvement } from "./Noter";
-import { PAPIER, GRIS, BORD, CARTE, VERT_TXT, ROUGE_TXT, ORANGE, fmtF, lireMontant, fmtJourCourt } from "./styles";
+import { PAPIER, GRIS, BORD, VERT_TXT, ROUGE_TXT, ORANGE, fmtF, lireMontant, fmtJourCourt } from "./styles";
 
 const TITRE = { fontSize: 12, color: GRIS, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "4px 0 8px" };
 const signe = (n) => `${n > 0 ? "+ " : n < 0 ? "− " : ""}${fmtF(Math.abs(n))}`;
 
 /** L'argent disponible au départ (saisi une fois, modifiable). */
 export function FormDepart({ c, accent, onFini }) {
+  const primaryBtn = useBoutonPrincipal();
+  const CARTE = useCarteCompta();
   const d = c.depart;
   const [date, setDate] = useState(d?.date || aujourdhuiIso());
   const [m, setM] = useState({ especes: d ? String(d.especes) : "", mobile_money: d ? String(d.mobile_money) : "", banque: d ? String(d.banque) : "" });
@@ -136,6 +139,8 @@ function FeuilleBilan({ p, b, sous, c }) {
 }
 
 export function Bilans({ c, cote, accent, lectureSeule }) {
+  const primaryBtn = useBoutonPrincipal();
+  const CARTE = useCarteCompta();
   const [type, setType] = useState("mois");
   const [ref, setRef] = useState(aujourdhuiIso());
   const [depart, setDepart] = useState(false);
