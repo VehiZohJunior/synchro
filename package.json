@@ -13,7 +13,7 @@
     "db:remote": "wrangler d1 migrations apply synchro --remote",
     "test:compta": "node tests/compta-calculs.mjs",
     "deploy": "vite build && node pages/construire.mjs && cd pages && wrangler pages deploy --project-name synchro-coaching --branch main --commit-dirty=true",
-    "test:api": "node tests/api-securite.mjs http://127.0.0.1:8787 && node tests/api-parcours.mjs http://127.0.0.1:8787 && node tests/api-attaques.mjs http://127.0.0.1:8787 && node tests/api-demandes.mjs http://127.0.0.1:8787 && node tests/api-dossiers.mjs http://127.0.0.1:8787 && node tests/api-inscription.mjs http://127.0.0.1:8787 && node tests/api-messages.mjs http://127.0.0.1:8787 && node tests/api-fiches.mjs http://127.0.0.1:8787 && node tests/api-tour.mjs http://127.0.0.1:8787 && node tests/api-modules.mjs http://127.0.0.1:8787"
+    "test:api": "node tests/api-securite.mjs http://127.0.0.1:8787 && node tests/api-parcours.mjs http://127.0.0.1:8787 && node tests/api-attaques.mjs http://127.0.0.1:8787 && node tests/api-demandes.mjs http://127.0.0.1:8787 && node tests/api-dossiers.mjs http://127.0.0.1:8787 && node tests/api-inscription.mjs http://127.0.0.1:8787 && node tests/api-messages.mjs http://127.0.0.1:8787 && node tests/api-fiches.mjs http://127.0.0.1:8787 && node tests/api-planning.mjs http://127.0.0.1:8787 && node tests/api-tour.mjs http://127.0.0.1:8787 && node tests/api-modules.mjs http://127.0.0.1:8787"
   },
   "dependencies": {
     "qrcode-generator": "^2.0.4",

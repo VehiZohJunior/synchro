@@ -4,6 +4,7 @@ import { envoyerPointEnAttente, oublierPoint } from "./pointStore";
 import { envoyerComptaEnAttente, oublierCompta } from "./comptaStore";
 import { envoyerReperesEnAttente, oublierReperes } from "./reperesStore";
 import { envoyerMessagesEnAttente, oublierMessages } from "./messagesStore";
+import { envoyerPlanningEnAttente, oublierPlanning } from "./planningStore";
 import { oublierHorsLigne } from "./horsLigne";
 
 // Petit système d'abonnement : quand la connexion change (connexion,
@@ -41,7 +42,7 @@ export async function signupClient(payload) {
 
 export async function logout() {
   // Les fiches remplies sans réseau partent d'abord ; puis la copie locale est effacée de l'appareil.
-  await Promise.all([envoyerFichesEnAttente(), envoyerPointEnAttente(), envoyerComptaEnAttente(), envoyerReperesEnAttente(), envoyerMessagesEnAttente()]);
+  await Promise.all([envoyerFichesEnAttente(), envoyerPointEnAttente(), envoyerComptaEnAttente(), envoyerReperesEnAttente(), envoyerMessagesEnAttente(), envoyerPlanningEnAttente()]);
   try {
     await http("POST", "/api/auth/logout");
   } finally {
@@ -50,6 +51,7 @@ export async function logout() {
     oublierCompta();
     oublierReperes();
     oublierMessages();
+    oublierPlanning();
     oublierHorsLigne();
     notify();
   }

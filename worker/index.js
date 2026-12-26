@@ -10,6 +10,7 @@ import { handleModules } from "./modules.js";
 import { handleFiches } from "./fiches.js";
 import { handlePoints } from "./points.js";
 import { handleCompta } from "./compta.js";
+import { handlePlanning } from "./planning.js";
 import { handleMessages } from "./messages.js";
 import { handleBilan } from "./bilan.js";
 
@@ -755,6 +756,8 @@ async function route(request, env) {
   if (points) return points;
   const compta = await handleCompta({ request, env, auth, path, method, h });
   if (compta) return compta;
+  const planning = await handlePlanning({ request, env, auth, path, method, h });
+  if (planning) return planning;
   const messages = await handleMessages({ request, env, auth, path, method, h });
   if (messages) return messages;
   const bilan = await handleBilan({ request, env, auth, path, method, h });

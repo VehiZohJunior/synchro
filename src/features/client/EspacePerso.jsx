@@ -25,6 +25,9 @@ import { garderEspace, espaceGarde } from "../../lib/horsLigne";
 import { MesResultats, RappelReperes } from "../../components/suivi/ReperesClient";
 import { Comptabilite } from "../../components/compta/Comptabilite";
 import { PointSemaine, CartePoint } from "./PointSemaine";
+import { Planning, CarteAgenda } from "./Planning";
+import { usePlanning, relancerPlanningEnAttente } from "../../lib/planningStore";
+import { classer } from "../../../shared/planning.js";
 import { moduleParCle } from "../../../shared/modules.js";
 import { fetchModulesClient } from "../../lib/modulesApi";
 import { progressionIndicateur } from "../../components/suivi/Courbe";
@@ -42,6 +45,7 @@ const ECHELLE = { 1: "critique", 2: "fragile", 3: "moyen", 4: "solide", 5: "exce
 const SECTIONS = [
   { key: "accueil", icon: "◎", icone: "accueil", label: "Accueil" },
   { key: "point", icon: "◉", icone: "point", label: "Mon point de la semaine" },
+  { key: "planning", icon: "🗓", icone: "agenda", label: "Mon agenda" },
   { key: "compta", icon: "₣", icone: "compta", label: "Ma comptabilité" },
   { key: "plan", icon: "✓", icone: "taches", label: "Mon plan d'action" },
   { key: "seances", icon: "◷", icone: "seances", label: "Mes séances" },
@@ -54,7 +58,7 @@ const SECTIONS = [
 ];
 // Groupes de la barre en verre (le client) : l'accompagnement, puis le contact et le compte.
 const GROUPES = [
-  { titre: "Mon accompagnement", cles: ["accueil", "point", "compta", "plan", "seances", "diagnostic", "resultats", "outils", "leadership"] },
+  { titre: "Mon accompagnement", cles: ["accueil", "point", "planning", "compta", "plan", "seances", "diagnostic", "resultats", "outils", "leadership"] },
   { titre: "Contact et compte", cles: ["messages", "compte"] },
 ];
 
@@ -309,6 +313,7 @@ function Accueil({ client, clientId, actions, seances, indicateurs, messagesNonL
 
       {!lectureSeule && <CarteMessages nonLus={messagesNonLus} aller={aller} />}
       <CartePoint clientId={clientId} aller={aller} lectureSeule={lectureSeule} />
+      <CarteAgenda clientId={clientId} aller={aller} lectureSeule={lectureSeule} />
       <RappelReperes indicateurs={indicateurs} aller={aller} lectureSeule={lectureSeule} />
 
       <div className="synchro-grid-2" style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 24, alignItems: "start" }}>
@@ -664,6 +669,8 @@ export function EspacePerso({ clientId, client, apercu = false }) {
   const indicateurs = reperes.indicateurs;
   const messages = useMessages(clientId, "client");
   const messagesNonLus = apercu ? [] : messages.nonLus;
+  const planning = usePlanning(clientId);
+  const rappelsAgenda = apercu ? 0 : classer(planning.activites).rappels.length;
   const [taches, setTaches] = useState([]);
   const [modules, setModules] = useState([]);
   const [chargement, setChargement] = useState(true);
@@ -678,6 +685,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
     relancerComptaEnAttente();
     relancerReperesEnAttente();
     relancerMessagesEnAttente();
+    relancerPlanningEnAttente();
   }, []);
 
   useEffect(() => {
@@ -823,7 +831,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
               icone: x.icone,
               actif: section === x.key,
               onClick: () => setSection(x.key),
-              badge: x.key === "plan" ? { n: retards, alerte: true } : x.key === "seances" ? { n: seancesAVenir } : x.key === "messages" ? { n: messagesNonLus.length, alerte: true } : undefined,
+              badge: x.key === "plan" ? { n: retards, alerte: true } : x.key === "planning" ? { n: rappelsAgenda, alerte: true } : x.key === "seances" ? { n: seancesAVenir } : x.key === "messages" ? { n: messagesNonLus.length, alerte: true } : undefined,
             })),
           }))}
           pied={{ nom: client?.nom || "Mon compte", detail: client?.profil === "entreprise" && client?.entreprise ? client.entreprise : "Entrepreneur solo", onSortir: () => logout() }}
@@ -844,6 +852,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
           <>
             {section === "accueil" && <Accueil client={client} clientId={clientId} actions={actions} seances={seances} indicateurs={indicateurs} messagesNonLus={messagesNonLus} taches={taches} setTaches={setTaches} lectureSeule={apercu} onStatut={changerStatut} aller={setSection} />}
             {section === "point" && <PointSemaine clientId={clientId} actions={actions} setActions={setActions} lectureSeule={apercu} />}
+            {section === "planning" && <Planning clientId={clientId} lectureSeule={apercu} />}
             {section === "compta" && <Comptabilite clientId={clientId} cote="client" accent={VERT} lectureSeule={apercu} />}
             {section === "plan" && <Plan actions={actions} lectureSeule={apercu} onStatut={changerStatut} />}
             {section === "seances" && <Seances seances={seances} />}
