@@ -98,6 +98,18 @@ const CSS_PREMIUM = `
 .sy-stat-barre > span { display:block; height:100%; border-radius:999px; transition:width .6s cubic-bezier(.4,0,.2,1); }
 @media (max-width:760px){ .sy-stats { grid-template-columns:1fr !important; } .sy-topbar-date, .sy-topbar-crumb, .sy-topbar-sep { display:none; } }
 @media (min-width:761px) and (max-width:1100px){ .sy-stats { grid-template-columns:1fr 1fr !important; } }
+
+/* Mouvement « verre liquide » : chaque écran apparaît en douceur (fondu + léger glissé vers le haut)
+   quand on change de rubrique, et les boutons d'action ont un petit retour au clic. Sobre et fluide. */
+@keyframes sy-entree { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+.sy-section { animation:sy-entree .3s cubic-bezier(.4,0,.2,1) both; }
+.synchro-content button { transition:transform .12s ease; }
+.synchro-content button:active { transform:scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .sy-section { animation:none; }
+  .synchro-content button { transition:none; }
+  .synchro-content button:active { transform:none; }
+}
 `;
 
 function BarreHaut({ sectionLabel, initiale = "S" }) {
@@ -854,7 +866,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
         {chargement ? (
           <div style={{ color: MUTED }}>Chargement de votre espace…</div>
         ) : (
-          <>
+          <div className={apercu ? undefined : "sy-section"} key={section}>
             {section === "accueil" && <Accueil client={client} clientId={clientId} actions={actions} seances={seances} indicateurs={indicateurs} messagesNonLus={messagesNonLus} taches={taches} setTaches={setTaches} lectureSeule={apercu} onStatut={changerStatut} aller={setSection} />}
             {section === "point" && <PointSemaine clientId={clientId} actions={actions} setActions={setActions} lectureSeule={apercu} />}
             {section === "planning" && <Planning clientId={clientId} lectureSeule={apercu} />}
@@ -867,7 +879,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
             {section === "leadership" && <ParcoursSpace clientId={clientId} clientNom={client?.nom} readOnly={apercu} />}
             {section === "messages" && <Messages clientId={clientId} lectureSeule={apercu} />}
             {section === "compte" && <Compte client={client} lectureSeule={apercu} />}
-          </>
+          </div>
         )}
       </main>
     </div>
