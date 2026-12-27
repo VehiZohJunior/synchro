@@ -4,17 +4,20 @@ import { CONTACT, DOMAINES, OFFRE_LEADERSHIP, SIGNES, ETAPES, RESULTATS } from "
 import { CSS_VITRINE } from "./vitrineStyles";
 
 // Le niveau à bulle : l'image du cabinet (remettre une activité d'aplomb).
+// Il se redresse (sv-redresse), puis la bulle revient au centre (sv-bulle).
 function NiveauABulle() {
   return (
-    <svg className="sv-niveau" viewBox="0 0 420 120" role="img" aria-label="Un niveau à bulle dont la bulle revient au centre">
-      <rect x="6" y="30" width="408" height="60" rx="12" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="2" />
-      <rect x="150" y="42" width="120" height="36" rx="18" fill="rgba(107,143,113,0.18)" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" />
-      <line x1="196" y1="40" x2="196" y2="80" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" />
-      <line x1="224" y1="40" x2="224" y2="80" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" />
-      <ellipse className="sv-bulle" cx="210" cy="60" rx="13" ry="11" fill="#E2711D" />
-      {[40, 80, 340, 380].map((x) => (
-        <line key={x} x1={x} y1="30" x2={x} y2="40" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.5" />
-      ))}
+    <svg className="sv-niveau" viewBox="0 0 440 150" role="img" aria-label="Un niveau à bulle qui se redresse, la bulle revenant au centre">
+      <g className="sv-niveau-corps">
+        <rect x="8" y="50" width="424" height="60" rx="14" fill="rgba(246,244,239,0.04)" stroke="currentColor" strokeOpacity="0.55" strokeWidth="2" />
+        {Array.from({ length: 13 }, (_, i) => 40 + i * 30).map((x, i) => (
+          <line key={x} x1={x} y1="50" x2={x} y2={i % 3 === 0 ? 64 : 58} stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.5" />
+        ))}
+        <rect x="168" y="62" width="104" height="36" rx="18" fill="rgba(107,143,113,0.18)" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" />
+        <line x1="206" y1="60" x2="206" y2="100" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" />
+        <line x1="234" y1="60" x2="234" y2="100" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" />
+        <ellipse className="sv-bulle" cx="220" cy="80" rx="13" ry="11" fill="#E2711D" />
+      </g>
     </svg>
   );
 }
@@ -47,7 +50,7 @@ export function SiteVitrine({ connecte }) {
         <section className="sv-heros">
           <div className="sv-heros-texte">
             <p className="sv-surtitre">Cabinet de structuration, d'organisation, de planification et de productivité</p>
-            <h1>Remettre votre activité d'aplomb.</h1>
+            <h1>Remettre votre activité <span className="sv-accent">d'aplomb</span>.</h1>
             <p className="sv-chapeau">
               Pour les entreprises qui peinent à s'organiser, et pour les entrepreneurs qui veulent retomber sur leurs deux pieds.
               Nous trouvons les solutions avec vous, puis nous vous accompagnons jusqu'aux résultats.
