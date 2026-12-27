@@ -42,3 +42,14 @@ export const ETAPES = [
   { n: "03", titre: "Accompagnement", texte: "Des séances régulières pour avancer, ajuster et lever les obstacles au fil de l'eau." },
   { n: "04", titre: "Résultats", texte: "Des repères mesurés au départ puis en cours de route, pour voir le chemin parcouru." },
 ];
+
+// Ce que l'accompagnement cherche à obtenir (objectifs visés, pas de résultats promis ni chiffrés).
+// Chaque ligne répond à un signe de la section « Vous vous reconnaissez ? ».
+export const RESULTATS = [
+  { avant: "Tout reposait sur vos épaules.", apres: "L'activité tourne même quand vous n'êtes pas là : les rôles et les façons de faire sont posés." },
+  { avant: "Les tâches tombaient entre deux personnes.", apres: "Chaque tâche a un responsable, et plus rien ne se perd." },
+  { avant: "Vous ne saviez plus où en étaient vos comptes.", apres: "Vous savez, à tout moment, ce que l'activité a et ce qu'elle gagne vraiment." },
+  { avant: "L'argent de l'activité et le vôtre se mélangeaient.", apres: "Deux poches bien séparées, et une rémunération fixe que vous vous versez." },
+  { avant: "Beaucoup de ventes, mais rien à la fin du mois.", apres: "Des prix qui couvrent vos coûts et votre temps : chaque vente rapporte." },
+  { avant: "Vous avanciez sans cap ni repères.", apres: "Un cap écrit et quelques chiffres qui vous disent, chaque semaine, si vous allez bien." },
+];

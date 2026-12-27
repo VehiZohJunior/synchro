@@ -1,6 +1,6 @@
 import { LOGO_SRC } from "../../assets/logo";
 import { DemandeForm } from "./DemandeForm";
-import { CONTACT, DOMAINES, OFFRE_LEADERSHIP, SIGNES, ETAPES } from "./contenu";
+import { CONTACT, DOMAINES, OFFRE_LEADERSHIP, SIGNES, ETAPES, RESULTATS } from "./contenu";
 import { CSS_VITRINE } from "./vitrineStyles";
 
 // Le niveau à bulle : l'image du cabinet (remettre une activité d'aplomb).
@@ -136,6 +136,24 @@ export function SiteVitrine({ connecte }) {
             <p className="sv-espace-note">
               Entre les séances, chaque client dispose de son <strong>Espace client</strong> pour suivre ses actions et ses progrès.
             </p>
+          </div>
+        </section>
+
+        <section id="resultats" className="sv-bande" aria-labelledby="t-change">
+          <div className="sv-cadre">
+            <p className="sv-repere">Ce que vous y gagnez</p>
+            <h2 id="t-change">Ce que ça change, concrètement</h2>
+            <p className="sv-change-intro">
+              Voici le genre de changements que nous visons ensemble — l'inverse, point par point, de ce qui vous bloque aujourd'hui.
+            </p>
+            <div className="sv-change">
+              {RESULTATS.map((r) => (
+                <article key={r.apres}>
+                  <p className="av">{r.avant}</p>
+                  <p className="ap">{r.apres}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 

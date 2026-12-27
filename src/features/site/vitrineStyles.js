@@ -75,6 +75,13 @@ body:has(.sv) { padding:0; display:block; background:#1C2321; }
 .sv-etapes p { margin:0; color:var(--gris); font-size:14.5px; }
 .sv-espace-note { margin:36px 0 0; padding:16px 20px; background:var(--sand); border-radius:4px; font-size:15px; }
 
+.sv-change-intro { max-width:62ch; color:var(--gris); font-size:16px; margin:0 0 26px; }
+.sv-change { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--sand); border:1px solid var(--sand); }
+.sv-change article { background:var(--paper); padding:22px 22px 24px; }
+.sv-change .av { margin:0 0 12px; color:var(--gris); font-size:14px; text-decoration:line-through; text-decoration-color:var(--ember); text-decoration-thickness:1.5px; }
+.sv-change .ap { margin:0; font-size:16px; font-weight:600; position:relative; padding-left:28px; line-height:1.45; }
+.sv-change .ap::before { content:"→"; position:absolute; left:0; top:0; color:var(--sage-fonce); font-weight:700; }
+
 .sv-confiance { background:rgba(107,143,113,0.1); }
 .sv-confiance-grille { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; }
 .sv-confiance h2 { margin:0; }
@@ -119,7 +126,7 @@ body:has(.sv) { padding:0; display:block; background:#1C2321; }
 .sv-copyright { font-size:12.5px; margin:0; }
 
 @media (max-width: 900px) {
-  .sv-heros, .sv-diag, .sv-confiance-grille, .sv-publics { grid-template-columns:1fr; }
+  .sv-heros, .sv-diag, .sv-confiance-grille, .sv-publics, .sv-change { grid-template-columns:1fr; }
   .sv-plan, .sv-etapes { grid-template-columns:1fr 1fr; }
   .sv-etapes { row-gap:30px; }
   .sv-entete nav { display:none; }
