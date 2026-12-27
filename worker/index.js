@@ -11,6 +11,7 @@ import { handleFiches } from "./fiches.js";
 import { handlePoints } from "./points.js";
 import { handleCompta } from "./compta.js";
 import { handlePlanning } from "./planning.js";
+import { handlePush } from "./push.js";
 import { handleAutoDiagnostic } from "./diagnostic.js";
 import { handleMessages } from "./messages.js";
 import { handleBilan } from "./bilan.js";
@@ -759,6 +760,8 @@ async function route(request, env) {
   if (compta) return compta;
   const planning = await handlePlanning({ request, env, auth, path, method, h });
   if (planning) return planning;
+  const push = await handlePush({ request, env, auth, path, method, h });
+  if (push) return push;
   const autoDiag = await handleAutoDiagnostic({ request, env, auth, path, method, h });
   if (autoDiag) return autoDiag;
   const messages = await handleMessages({ request, env, auth, path, method, h });

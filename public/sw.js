@@ -52,6 +52,32 @@ self.addEventListener("message", (e) => {
   );
 });
 
+// Rappels « Mon agenda » : le serveur envoie un signal (sans contenu), on affiche un message générique.
+self.addEventListener("push", (e) => {
+  e.waitUntil(
+    self.registration.showNotification("SYNCHRO", {
+      body: "Vous avez des activités à ne pas oublier.",
+      icon: "/icones/icone-192.png",
+      badge: "/icones/favicon.png",
+      tag: "synchro-agenda",
+      data: { url: "/espace" },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const cible = new URL(e.notification.data?.url || "/espace", self.location.origin).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((liste) => {
+      for (const c of liste) {
+        if (c.url.includes("/espace") && "focus" in c) return c.focus();
+      }
+      return self.clients.openWindow(cible);
+    })
+  );
+});
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;

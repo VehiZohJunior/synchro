@@ -1,0 +1,22 @@
+# SYNCHRO — worker d'envoi des rappels « Mon agenda » (notifications push appli fermée).
+# Tourne côté Cloudflare à heures fixes (gratuit), même quand le PC du fondateur est éteint.
+# Aucune route publique (workers_dev = false) : il ne répond qu'au déclencheur horaire.
+# Mise en ligne : depuis ce dossier, « npx wrangler deploy ».
+name = "synchro-rappels"
+main = "index.js"
+workers_dev = false
+compatibility_date = "2026-12-01"
+
+[triggers]
+# 7h, 12h et 18h — heure d'Abidjan = UTC (pas de changement d'heure).
+crons = ["0 7,12,18 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "synchro"
+database_id = "1445f77c-21d0-4873-9b1d-1308244a8604"
+
+[vars]
+VAPID_PUBLIQUE = "BPgsQPQ7rfOXugO-MVhyN5EllGvn92HLN9x2pov7E1BCjdjgaZ64aFV6KWF5YBCBIEODSldA_zkePgGM3Q6IG-g"
+VAPID_SUJET = "mailto:zohjunior@gmail.com"
+# Secret (clé privée PKCS8) posé à part : wrangler secret put VAPID_PRIVE --name synchro-rappels

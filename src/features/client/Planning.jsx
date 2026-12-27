@@ -1,12 +1,13 @@
 // MON ESPACE PERSO — Mon agenda : le client note ce qu'il veut planifier et ne pas oublier.
 // SYNCHRO range tout par date (en retard / aujourd'hui / à venir) et met en avant les rappels.
 // Enregistrement immédiat sur l'appareil, envoi automatique au retour du réseau (voir lib/planningStore).
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { TOKENS, inputStyle, secondaryBtn } from "../../styles/tokens";
 import { Carte, Libelle, Puce, MUTED, fmtJour, aujourdhui, useBoutonPrincipal } from "../../components/suivi/ui";
 import { EmptyState } from "../../components/Shared";
 import { RAPPELS, classer, libelleEcheance } from "../../../shared/planning.js";
 import { usePlanning } from "../../lib/planningStore";
+import { etatPush, activerPush, couperPush } from "../../lib/push";
 
 const VERT = TOKENS.sage;
 const ARGILE = "rgba(180,101,74,0.5)";
@@ -93,6 +94,74 @@ function Groupe({ titre, couleur, activites, accent, lectureSeule, onFait, onSup
   );
 }
 
+function BlocNotifications({ clientId, btnP }) {
+  const [etat, setEtat] = useState(null); // { supporte, permission, abonne }
+  const [occupe, setOccupe] = useState(false);
+  const [msg, setMsg] = useState(null); // { texte, couleur }
+
+  useEffect(() => {
+    let vivant = true;
+    etatPush().then((e) => vivant && setEtat(e));
+    return () => { vivant = false; };
+  }, []);
+
+  if (!etat) return null;
+
+  const rafraichir = async () => setEtat(await etatPush());
+
+  const activer = async () => {
+    setOccupe(true); setMsg(null);
+    try {
+      await activerPush(clientId);
+      await rafraichir();
+      setMsg({ texte: "C'est bon : vous serez prévenu(e) sur ce téléphone. 👍", couleur: TOKENS.sageText });
+    } catch (e) {
+      setMsg({ texte: e.message || "Impossible d'activer les notifications.", couleur: TOKENS.clayText });
+    } finally { setOccupe(false); }
+  };
+
+  const couper = async () => {
+    setOccupe(true); setMsg(null);
+    try {
+      await couperPush(clientId);
+      await rafraichir();
+      setMsg({ texte: "Notifications coupées sur cet appareil.", couleur: MUTED });
+    } catch (e) {
+      setMsg({ texte: e.message || "Impossible de couper les notifications.", couleur: TOKENS.clayText });
+    } finally { setOccupe(false); }
+  };
+
+  return (
+    <Carte style={{ marginBottom: 24 }} accent="rgba(226,113,29,0.4)">
+      <Libelle color={TOKENS.ember}>Rappels sur ce téléphone</Libelle>
+      {!etat.supporte ? (
+        <p style={{ fontSize: 13.5, color: MUTED, margin: "6px 0 0", lineHeight: 1.55 }}>
+          Ce navigateur ne gère pas les notifications. Astuce : installez l'application sur l'écran d'accueil pour en profiter.
+        </p>
+      ) : etat.abonne ? (
+        <>
+          <p style={{ fontSize: 13.5, color: MUTED, margin: "6px 0 12px", lineHeight: 1.55 }}>
+            Ce téléphone est prévenu les jours où une activité est à rappeler (matin, midi et soir).
+          </p>
+          <button type="button" onClick={couper} disabled={occupe} style={{ ...secondaryBtn, fontSize: 13 }}>
+            {occupe ? "…" : "Ne plus être prévenu sur ce téléphone"}
+          </button>
+        </>
+      ) : (
+        <>
+          <p style={{ fontSize: 13.5, color: MUTED, margin: "6px 0 12px", lineHeight: 1.55 }}>
+            Soyez prévenu(e) même quand l'application est fermée, les jours où une activité est à rappeler (matin, midi et soir).
+          </p>
+          <button type="button" onClick={activer} disabled={occupe} style={{ ...btnP(TOKENS.ember), opacity: occupe ? 0.6 : 1 }}>
+            {occupe ? "…" : "Me prévenir sur ce téléphone"}
+          </button>
+        </>
+      )}
+      {msg && <div role="status" aria-live="polite" style={{ fontSize: 12.5, color: msg.couleur, fontWeight: 600, marginTop: 10 }}>{msg.texte}</div>}
+    </Carte>
+  );
+}
+
 const FORM_VIDE = () => ({ titre: "", date: aujourdhui(), heure: "", note: "", rappel: 0 });
 
 export function Planning({ clientId, lectureSeule }) {
@@ -125,6 +194,8 @@ export function Planning({ clientId, lectureSeule }) {
       />
 
       {!lectureSeule && <Statut p={p} />}
+
+      {!lectureSeule && <BlocNotifications clientId={clientId} btnP={btnP} />}
 
       {!lectureSeule && (
         <Carte style={{ marginBottom: 24 }} accent="rgba(107,143,113,0.35)">
