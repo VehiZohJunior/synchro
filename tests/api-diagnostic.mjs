@@ -1,7 +1,8 @@
-// Tests du Diagnostic express (migration 0015, worker/diagnostic.js).
-// Le client s'auto-évalue, entreprise par entreprise (PUT idempotent par identifiant d'appareil) ;
-// le consultant lit seulement. Usage : node tests/api-diagnostic.mjs <urlDeBase>
-import { CAUSE_CLES } from "../shared/diagnostic.js";
+// Tests du Diagnostic (migrations 0015 + 0016, worker/diagnostic.js).
+// Le client s'auto-évalue, entreprise par entreprise, en deux profondeurs (express 15, approfondi 30) ;
+// PUT idempotent par identifiant d'appareil ; le consultant lit seulement.
+// Usage : node tests/api-diagnostic.mjs <urlDeBase>
+import { CAUSE_CLES, idsAttendus } from "../shared/diagnostic.js";
 
 const BASE = process.argv[2] || "http://127.0.0.1:8787";
 const run = Date.now().toString(36);
@@ -11,8 +12,10 @@ let ok = 0, ko = 0;
 const check = (n, c, extra = "") => { if (c) { ok++; console.log("  ✓", n); } else { ko++; console.log("  ✗ ÉCHEC :", n, extra); } };
 const uuid = () => globalThis.crypto.randomUUID();
 
-// Un jeu de réponses complet (une par cause). Par défaut « oui ».
+// Un jeu de réponses complet (une par cause, express). Par défaut « oui ».
 const reps = (val = "oui") => Object.fromEntries(CAUSE_CLES.map((k) => [k, val]));
+// Un jeu complet pour une profondeur donnée (toutes les questions attendues).
+const repsProf = (profondeur, val = "oui") => Object.fromEntries(idsAttendus(profondeur).map((id) => [id, val]));
 
 class S {
   cookie = "";
@@ -114,6 +117,22 @@ r = await D.call("PUT", `/api/clients/${cid2}/auto-diagnostics/${dChezD}`, { ent
 check("c2 crée un diagnostic chez lui", r.status === 201);
 r = await C.call("PUT", `${base}/${dChezD}`, { entreprise: "vol d'identifiant", reponses: reps() });
 check("un identifiant d'un autre dossier → 404", r.status === 404);
+
+console.log("\n6. Diagnostic approfondi (30 questions)");
+const prof30 = repsProf("approfondi");
+check("l'approfondi attend bien 30 réponses", Object.keys(prof30).length === 30);
+const dA = uuid();
+r = await C.call("PUT", `${base}/${dA}`, { entreprise: "Grossiste", reponses: prof30, profondeur: "approfondi" });
+check("approfondi créé (201, profondeur enregistrée)", r.status === 201 && r.data?.profondeur === "approfondi", `statut ${r.status}`);
+check("les 30 réponses sont gardées", typeof r.data?.reponses === "string" && Object.keys(JSON.parse(r.data.reponses)).length === 30);
+r = await C.call("PUT", `${base}/${uuid()}`, { entreprise: "x", reponses: reps(), profondeur: "approfondi" });
+check("approfondi avec 15 réponses seulement → refusé (400)", r.status === 400);
+r = await C.call("PUT", `${base}/${uuid()}`, { entreprise: "x", reponses: prof30, profondeur: "express" });
+check("express avec 30 réponses → refusé (400)", r.status === 400);
+r = await C.call("PUT", `${base}/${uuid()}`, { entreprise: "x", reponses: prof30, profondeur: "xxl" });
+check("profondeur inconnue → refusé (400, pas d'express à 30)", r.status === 400);
+r = await C.call("GET", base);
+check("la liste renvoie la profondeur", r.data.some((x) => x.id === dA && x.profondeur === "approfondi"));
 
 console.log(`\nRésultat : ${ok} réussis, ${ko} échecs`);
 process.exit(ko ? 1 : 0);

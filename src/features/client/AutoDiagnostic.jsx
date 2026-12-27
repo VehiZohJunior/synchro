@@ -1,5 +1,5 @@
-// MON DIAGNOSTIC — Diagnostic express : le client s'auto-évalue, entreprise par entreprise.
-// Il nomme l'entreprise, répond aux 15 questions (Oui / Parfois / Non), enregistre.
+// MON DIAGNOSTIC — Le client s'auto-évalue, entreprise par entreprise, en deux profondeurs :
+// express (15 questions) ou approfondi (30). Il nomme l'entreprise, répond (Oui / Parfois / Non), enregistre.
 // Le résultat nomme franchement les points faibles (coût repris des modules), puis assemble un plan
 // d'activités automatique (un chantier par cause faible, avec les étapes des modules), le plus douloureux d'abord.
 // Enregistrement immédiat sur l'appareil, envoi automatique au retour du réseau (voir lib/diagnosticStore).
@@ -7,7 +7,7 @@ import { useState } from "react";
 import { TOKENS, inputStyle, secondaryBtn } from "../../styles/tokens";
 import { Carte, Libelle, MUTED, fmtJour, useBoutonPrincipal } from "../../components/suivi/ui";
 import { EmptyState } from "../../components/Shared";
-import { CAUSES, FAMILLES, REPONSES, LIBELLE_REPONSE, noterDiagnostic, reponsesCompletes, verdict } from "../../../shared/diagnostic.js";
+import { FAMILLES, REPONSES, LIBELLE_REPONSE, PROFONDEURS, questionsPour, noterDiagnostic, reponsesCompletes, verdict } from "../../../shared/diagnostic.js";
 import { moduleParCle, actionsPour } from "../../../shared/modules.js";
 import { useDiagnostics } from "../../lib/diagnosticStore";
 
@@ -31,17 +31,22 @@ function Statut({ p }) {
 
 const FORM_VIDE = () => ({ entreprise: "", reponses: {} });
 
-// Le formulaire : nom de l'entreprise, puis les 15 questions groupées par famille.
-function FormDiagnostic({ onEnregistrer, onAnnuler }) {
+// Le formulaire : nom de l'entreprise, puis les questions de la profondeur choisie, groupées par famille.
+function FormDiagnostic({ profondeur, onEnregistrer, onAnnuler }) {
   const btnP = useBoutonPrincipal();
   const [f, setF] = useState(FORM_VIDE);
-  const repondre = (key, r) => setF((prev) => ({ ...prev, reponses: { ...prev.reponses, [key]: r } }));
-  const nb = Object.keys(f.reponses).length;
-  const complet = f.entreprise.trim() && reponsesCompletes(f.reponses);
+  const questions = questionsPour(profondeur);
+  const prof = PROFONDEURS.find((p) => p.key === profondeur) || PROFONDEURS[0];
+  const repondre = (id, r) => setF((prev) => ({ ...prev, reponses: { ...prev.reponses, [id]: r } }));
+  const nb = questions.filter((q) => f.reponses[q.id]).length;
+  const complet = f.entreprise.trim() && reponsesCompletes(f.reponses, profondeur);
   const apercu = complet ? noterDiagnostic(f.reponses) : null;
 
   return (
     <Carte accent="rgba(107,143,113,0.35)">
+      <div style={{ fontSize: 12, color: VERT, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 12 }}>
+        Diagnostic {prof.label} · {prof.sousTitre}
+      </div>
       <Libelle>L'entreprise concernée</Libelle>
       <input
         value={f.entreprise}
@@ -54,43 +59,47 @@ function FormDiagnostic({ onEnregistrer, onAnnuler }) {
         Si vous gérez plusieurs entreprises, faites un diagnostic pour chacune : c'est souvent là que la gestion se complique.
       </div>
 
-      {FAMILLES.map((famille) => (
-        <div key={famille} style={{ marginBottom: 18 }}>
-          <Libelle color={VERT}>{famille}</Libelle>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {CAUSES.filter((c) => c.famille === famille).map((c) => (
-              <div key={c.key} style={{ paddingBottom: 12, borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-                <div id={`dq-${c.key}`} style={{ fontSize: 14, color: TOKENS.paper, lineHeight: 1.45, marginBottom: 8 }}>
-                  {c.question}
+      {FAMILLES.map((famille) => {
+        const qs = questions.filter((q) => q.famille === famille);
+        if (!qs.length) return null;
+        return (
+          <div key={famille} style={{ marginBottom: 18 }}>
+            <Libelle color={VERT}>{famille}</Libelle>
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {qs.map((q) => (
+                <div key={q.id} style={{ paddingBottom: 12, borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                  <div id={`dq-${q.id}`} style={{ fontSize: 14, color: TOKENS.paper, lineHeight: 1.45, marginBottom: 8 }}>
+                    {q.texte}
+                  </div>
+                  <div role="radiogroup" aria-labelledby={`dq-${q.id}`} style={{ display: "flex", gap: 6 }}>
+                    {REPONSES.map((r) => {
+                      const on = f.reponses[q.id] === r;
+                      return (
+                        <button
+                          key={r}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          onClick={() => repondre(q.id, r)}
+                          style={{ ...secondaryBtn, flex: 1, maxWidth: 140, padding: "8px 0", fontSize: 12.5, borderColor: on ? VERT : "rgba(255,255,255,0.15)", color: on ? TOKENS.sageText : TOKENS.paper, background: on ? "rgba(107,143,113,0.14)" : "transparent" }}
+                        >
+                          {LIBELLE_REPONSE[r]}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div role="radiogroup" aria-labelledby={`dq-${c.key}`} style={{ display: "flex", gap: 6 }}>
-                  {REPONSES.map((r) => {
-                    const on = f.reponses[c.key] === r;
-                    return (
-                      <button
-                        key={r}
-                        type="button"
-                        role="radio"
-                        aria-checked={on}
-                        onClick={() => repondre(c.key, r)}
-                        style={{ ...secondaryBtn, flex: 1, maxWidth: 140, padding: "8px 0", fontSize: 12.5, borderColor: on ? VERT : "rgba(255,255,255,0.15)", color: on ? TOKENS.sageText : TOKENS.paper, background: on ? "rgba(107,143,113,0.14)" : "transparent" }}
-                      >
-                        {LIBELLE_REPONSE[r]}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
 
       <div aria-live="polite" style={{ fontSize: 13.5, color: apercu ? TOKENS.paper : MUTED, marginBottom: 12 }}>
-        {apercu ? `${apercu.points} points sur ${apercu.max}` : `${nb} réponse(s) sur ${CAUSES.length}`}
+        {apercu ? `${apercu.points} points sur ${apercu.max}` : `${nb} réponse(s) sur ${questions.length}`}
       </div>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <button onClick={() => onEnregistrer({ entreprise: f.entreprise.trim(), reponses: f.reponses })} disabled={!complet} style={{ ...btnP(VERT), opacity: complet ? 1 : 0.5 }}>
+        <button onClick={() => onEnregistrer({ entreprise: f.entreprise.trim(), reponses: f.reponses, profondeur })} disabled={!complet} style={{ ...btnP(VERT), opacity: complet ? 1 : 0.5 }}>
           Enregistrer mon diagnostic
         </button>
         <button type="button" onClick={onAnnuler} style={{ ...secondaryBtn, fontSize: 13 }}>
@@ -195,13 +204,14 @@ function ResultatDiagnostic({ d, profil }) {
   const r = noterDiagnostic(d.reponses);
   const v = verdict(r.note);
   const forts = r.parCause.filter((x) => x.score === 2);
+  const prof = PROFONDEURS.find((p) => p.key === (d.profondeur || "express")) || PROFONDEURS[0];
   return (
     <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 16 }}>
       <Carte accent={`${COULEUR_VERDICT(v.niveau)}66`}>
         <Libelle color={COULEUR_VERDICT(v.niveau)}>Le constat</Libelle>
         <div style={{ fontSize: 15.5, color: TOKENS.paper, lineHeight: 1.55, fontWeight: 600 }}>{v.phrase}</div>
         <div style={{ fontSize: 12.5, color: MUTED, marginTop: 10 }}>
-          {r.points} points sur {r.max} · note {r.note}/5
+          {r.points} points sur {r.max} · note {r.note}/5 · diagnostic {prof.label.toLowerCase()}
         </div>
       </Carte>
 
@@ -211,11 +221,18 @@ function ResultatDiagnostic({ d, profil }) {
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {r.faibles.map((c) => {
               const mod = moduleParCle(c.module);
-              const col = c.score === 0 ? TOKENS.clayText : TOKENS.ember;
+              const col = c.score < 1 ? TOKENS.clayText : TOKENS.ember;
               return (
-                <Carte key={c.key} accent={c.score === 0 ? "rgba(180,101,74,0.5)" : "rgba(226,113,29,0.4)"}>
+                <Carte key={c.key} accent={c.score < 1 ? "rgba(180,101,74,0.5)" : "rgba(226,113,29,0.4)"}>
                   <div style={{ fontSize: 14.5, fontWeight: 700, color: TOKENS.paper }}>{c.titre}</div>
-                  <div style={{ fontSize: 12.5, color: col, fontWeight: 600, marginTop: 3 }}>Votre réponse : {LIBELLE_REPONSE[c.reponse]}</div>
+                  <div style={{ marginTop: 5, display: "flex", flexDirection: "column", gap: 3 }}>
+                    {c.reponses.map((rep) => (
+                      <div key={rep.id} style={{ fontSize: 12.5, color: rep.score === 2 ? MUTED : col, lineHeight: 1.4 }}>
+                        {c.reponses.length > 1 && <span style={{ color: MUTED }}>• {rep.texte} — </span>}
+                        <span style={{ fontWeight: 600 }}>{LIBELLE_REPONSE[rep.reponse]}</span>
+                      </div>
+                    ))}
+                  </div>
                   {mod?.probleme && <div style={{ fontSize: 13.5, color: MUTED, marginTop: 8, lineHeight: 1.55 }}>{mod.probleme}</div>}
                 </Carte>
               );
@@ -252,7 +269,9 @@ function CarteDiagnostic({ d, lectureSeule, profil, ouvert, onToggle, onSupprime
     <Carte>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
         <div style={{ fontSize: 15.5, fontWeight: 700, color: TOKENS.paper }}>{d.entreprise}</div>
-        <div style={{ fontSize: 12.5, color: MUTED }}>{fmtJour((d.created_at || "").slice(0, 10))}</div>
+        <div style={{ fontSize: 12.5, color: MUTED }}>
+          {(d.profondeur || "express") === "approfondi" ? "Approfondi · " : ""}{fmtJour((d.created_at || "").slice(0, 10))}
+        </div>
       </div>
       <div style={{ fontSize: 13.5, color: TOKENS.paper, marginTop: 8 }}>
         {r.points} points sur {r.max}
@@ -277,13 +296,13 @@ function CarteDiagnostic({ d, lectureSeule, profil, ouvert, onToggle, onSupprime
 export function MonDiagnostic({ clientId, profil, lectureSeule }) {
   const btnP = useBoutonPrincipal();
   const p = useDiagnostics(clientId);
-  const [formOuvert, setFormOuvert] = useState(false);
+  const [formProfondeur, setFormProfondeur] = useState(null); // null | "express" | "approfondi"
   const [ouvertId, setOuvertId] = useState(null);
 
-  const enregistrer = ({ entreprise, reponses }) => {
-    const id = p.noter({ entreprise, reponses });
+  const enregistrer = ({ entreprise, reponses, profondeur }) => {
+    const id = p.noter({ entreprise, reponses, profondeur });
     setOuvertId(id); // on montre tout de suite le résultat du diagnostic qu'on vient de faire
-    setFormOuvert(false);
+    setFormProfondeur(null);
   };
   const supprimer = (d) => {
     if (typeof window !== "undefined" && !window.confirm(`Supprimer le diagnostic de « ${d.entreprise} » ?`)) return;
@@ -291,24 +310,31 @@ export function MonDiagnostic({ clientId, profil, lectureSeule }) {
   };
 
   const liste = p.diagnostics;
+  const formOuvert = formProfondeur !== null;
 
   return (
     <div style={{ marginBottom: 28 }}>
-      <Libelle color={VERT}>Mon diagnostic express</Libelle>
+      <Libelle color={VERT}>Mon diagnostic</Libelle>
       <p style={{ fontSize: 14, color: MUTED, margin: "0 0 16px", lineHeight: 1.55, maxWidth: 620 }}>
-        Répondez franchement à 15 questions sur votre entreprise. SYNCHRO voit tout de suite où ça coince — et vous propose quoi faire pour avancer.
+        Répondez franchement sur votre entreprise : SYNCHRO voit tout de suite où ça coince — et vous propose quoi faire pour avancer.
+        L'express va à l'essentiel ; l'approfondi creuse davantage, à faire quand vous avez un moment.
       </p>
 
       {!lectureSeule && !formOuvert && (
-        <button onClick={() => setFormOuvert(true)} style={{ ...btnP(VERT), marginBottom: liste.length ? 18 : 0 }}>
-          {liste.length ? "Diagnostiquer une autre entreprise" : "Faire mon diagnostic"}
-        </button>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: liste.length ? 18 : 0 }}>
+          <button onClick={() => setFormProfondeur("express")} style={{ ...btnP(VERT) }}>
+            {liste.length ? "Diagnostic express" : "Faire mon diagnostic express"}
+          </button>
+          <button type="button" onClick={() => setFormProfondeur("approfondi")} style={{ ...secondaryBtn, fontSize: 13, borderColor: VERT, color: TOKENS.sageText }}>
+            Diagnostic approfondi (30 questions)
+          </button>
+        </div>
       )}
 
       {!lectureSeule && formOuvert && (
         <>
           <Statut p={p} />
-          <FormDiagnostic onEnregistrer={enregistrer} onAnnuler={() => setFormOuvert(false)} />
+          <FormDiagnostic profondeur={formProfondeur} onEnregistrer={enregistrer} onAnnuler={() => setFormProfondeur(null)} />
         </>
       )}
 

@@ -9,7 +9,7 @@ const PREFIXE = "synchro-diagnostic-";
 const RELANCE_MS = 15000;
 const magasins = new Map();
 
-const CHAMPS = ["entreprise", "reponses"];
+const CHAMPS = ["entreprise", "reponses", "profondeur"];
 
 // Les réponses voyagent en objet ; le serveur les range en JSON. On revient toujours à un objet.
 function normaliser(d) {
@@ -21,7 +21,7 @@ function normaliser(d) {
       reponses = {};
     }
   }
-  return { ...d, reponses: reponses && typeof reponses === "object" ? reponses : {} };
+  return { ...d, reponses: reponses && typeof reponses === "object" ? reponses : {}, profondeur: d.profondeur || "express" };
 }
 
 function lireLocal(clientId) {

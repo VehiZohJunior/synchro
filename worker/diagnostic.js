@@ -1,16 +1,17 @@
-// SYNCHRO — Diagnostic express (migration 0015).
-// Le client s'auto-évalue, entreprise par entreprise (15 questions Oui / Parfois / Non).
+// SYNCHRO — Diagnostic (migrations 0015 + 0016).
+// Le client s'auto-évalue, entreprise par entreprise (express = 15 questions, approfondi = 30),
+// réponses Oui / Parfois / Non.
 // PUT idempotent par identifiant créé par l'appareil (renvoi sans doublon même après une coupure réseau).
 // Seul le client gère ses diagnostics ; le consultant les voit en lecture seule depuis son aperçu.
 
-import { reponsesCompletes, CAUSE_CLES, MAX_NOM_ENTREPRISE, MAX_DIAGNOSTICS_PAR_CLIENT } from "../shared/diagnostic.js";
+import { reponsesCompletes, estProfondeur, idsAttendus, PROFONDEUR_DEFAUT, MAX_NOM_ENTREPRISE, MAX_DIAGNOSTICS_PAR_CLIENT } from "../shared/diagnostic.js";
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-// Ne garde que les 15 réponses attendues, dans l'ordre des causes (ignore tout le reste).
-function reponsesPropres(reponses) {
+// Ne garde que les réponses attendues pour la profondeur, dans l'ordre (ignore tout le reste).
+function reponsesPropres(reponses, profondeur) {
   const out = {};
-  for (const k of CAUSE_CLES) out[k] = reponses[k];
+  for (const id of idsAttendus(profondeur)) out[id] = reponses[id];
   return out;
 }
 
@@ -51,8 +52,9 @@ export async function handleAutoDiagnostic({ request, env, auth, path, method, h
     if (!entreprise) throw new HttpError(400, "Indiquez l'entreprise concernée.");
     if (entreprise.length > MAX_NOM_ENTREPRISE) throw new HttpError(400, `Nom d'entreprise trop long (${MAX_NOM_ENTREPRISE} caractères au plus).`);
 
-    if (!reponsesCompletes(b.reponses)) throw new HttpError(400, "Répondez à toutes les questions du diagnostic.");
-    const reponses = JSON.stringify(reponsesPropres(b.reponses));
+    const profondeur = typeof b.profondeur === "string" && estProfondeur(b.profondeur) ? b.profondeur : PROFONDEUR_DEFAUT;
+    if (!reponsesCompletes(b.reponses, profondeur)) throw new HttpError(400, "Répondez à toutes les questions du diagnostic.");
+    const reponses = JSON.stringify(reponsesPropres(b.reponses, profondeur));
 
     if (!existant) {
       const n = await env.DB.prepare("select count(*) as n from diagnostics_auto where client_id = ?").bind(clientId).first();
@@ -63,10 +65,10 @@ export async function handleAutoDiagnostic({ request, env, auth, path, method, h
     const createdAt = existant?.created_at || now;
 
     await env.DB.prepare(
-      `insert into diagnostics_auto (id, client_id, entreprise, reponses, created_at, updated_at)
-       values (?, ?, ?, ?, ?, ?)
-       on conflict(id) do update set entreprise = excluded.entreprise, reponses = excluded.reponses, updated_at = excluded.updated_at`
-    ).bind(id, clientId, entreprise, reponses, createdAt, now).run();
+      `insert into diagnostics_auto (id, client_id, entreprise, reponses, profondeur, created_at, updated_at)
+       values (?, ?, ?, ?, ?, ?, ?)
+       on conflict(id) do update set entreprise = excluded.entreprise, reponses = excluded.reponses, profondeur = excluded.profondeur, updated_at = excluded.updated_at`
+    ).bind(id, clientId, entreprise, reponses, profondeur, createdAt, now).run();
 
     const row = await env.DB.prepare("select * from diagnostics_auto where id = ?").bind(id).first();
     return json(row, existant ? 200 : 201);
