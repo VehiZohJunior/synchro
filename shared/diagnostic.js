@@ -66,3 +66,14 @@ export function noterDiagnostic(reponses) {
     .sort((a, b) => a.score - b.score || CAUSE_CLES.indexOf(a.key) - CAUSE_CLES.indexOf(b.key));
   return { points, max, pct, note, parCause, faibles };
 }
+
+// Le constat d'ensemble : une phrase franche selon la note (1 = critique … 5 = excellent).
+// niveau sert à la couleur (rouge pour critique/fragile, orange pour moyen, vert sinon).
+const VERDICTS = {
+  1: { niveau: "critique", phrase: "Aujourd'hui, votre entreprise marche sur une corde raide : presque tout reste à mettre en place, et le moindre imprévu peut tout arrêter." },
+  2: { niveau: "fragile", phrase: "Votre entreprise avance à l'aveugle. Plusieurs failles sérieuses lui coûtent de l'argent et du temps chaque mois, souvent sans que vous le voyiez." },
+  3: { niveau: "moyen", phrase: "Votre entreprise tient debout, mais des failles freinent sa croissance et grignotent vos gains. Vous pouvez faire bien mieux." },
+  4: { niveau: "bon", phrase: "Votre entreprise est plutôt bien tenue. Il reste quelques points à verrouiller pour passer un cap." },
+  5: { niveau: "excellent", phrase: "Votre entreprise est solidement gérée. Gardez le cap et surveillez les rares points encore à parfaire." },
+};
+export const verdict = (note) => VERDICTS[note] || VERDICTS[3];

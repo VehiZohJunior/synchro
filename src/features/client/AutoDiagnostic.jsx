@@ -1,12 +1,13 @@
 // MON DIAGNOSTIC — Diagnostic express : le client s'auto-évalue, entreprise par entreprise.
 // Il nomme l'entreprise, répond aux 15 questions (Oui / Parfois / Non), enregistre.
-// Le résultat détaillé et le plan automatique viennent ensuite (éléments 2 et 3).
+// Le résultat nomme franchement les points faibles (coût repris des modules) ; le plan auto vient ensuite (élément 3).
 // Enregistrement immédiat sur l'appareil, envoi automatique au retour du réseau (voir lib/diagnosticStore).
 import { useState } from "react";
 import { TOKENS, inputStyle, secondaryBtn } from "../../styles/tokens";
 import { Carte, Libelle, MUTED, fmtJour, useBoutonPrincipal } from "../../components/suivi/ui";
 import { EmptyState } from "../../components/Shared";
-import { CAUSES, FAMILLES, REPONSES, LIBELLE_REPONSE, noterDiagnostic, reponsesCompletes } from "../../../shared/diagnostic.js";
+import { CAUSES, FAMILLES, REPONSES, LIBELLE_REPONSE, noterDiagnostic, reponsesCompletes, verdict } from "../../../shared/diagnostic.js";
+import { moduleParCle } from "../../../shared/modules.js";
 import { useDiagnostics } from "../../lib/diagnosticStore";
 
 const VERT = TOKENS.sage;
@@ -99,8 +100,64 @@ function FormDiagnostic({ onEnregistrer, onAnnuler }) {
   );
 }
 
-// Une carte résumé d'un diagnostic enregistré (le résultat détaillé viendra à l'élément suivant).
-function CarteDiagnostic({ d, lectureSeule, onSupprimer }) {
+const COULEUR_VERDICT = (niveau) => (niveau === "critique" || niveau === "fragile" ? TOKENS.clayText : niveau === "moyen" ? TOKENS.ember : TOKENS.sageText);
+
+// Le résultat détaillé d'un diagnostic : le constat franc, là où ça coince (avec le coût réel
+// repris des modules), et les points d'appui. Le plan d'activités viendra à l'étape suivante.
+function ResultatDiagnostic({ d }) {
+  const r = noterDiagnostic(d.reponses);
+  const v = verdict(r.note);
+  const forts = r.parCause.filter((x) => x.score === 2);
+  return (
+    <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 16 }}>
+      <Carte accent={`${COULEUR_VERDICT(v.niveau)}66`}>
+        <Libelle color={COULEUR_VERDICT(v.niveau)}>Le constat</Libelle>
+        <div style={{ fontSize: 15.5, color: TOKENS.paper, lineHeight: 1.55, fontWeight: 600 }}>{v.phrase}</div>
+        <div style={{ fontSize: 12.5, color: MUTED, marginTop: 10 }}>
+          {r.points} points sur {r.max} · note {r.note}/5
+        </div>
+      </Carte>
+
+      {r.faibles.length > 0 && (
+        <div>
+          <Libelle color={TOKENS.clayText}>Là où ça coince · {r.faibles.length}</Libelle>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {r.faibles.map((c) => {
+              const mod = moduleParCle(c.module);
+              const col = c.score === 0 ? TOKENS.clayText : TOKENS.ember;
+              return (
+                <Carte key={c.key} accent={c.score === 0 ? "rgba(180,101,74,0.5)" : "rgba(226,113,29,0.4)"}>
+                  <div style={{ fontSize: 14.5, fontWeight: 700, color: TOKENS.paper }}>{c.titre}</div>
+                  <div style={{ fontSize: 12.5, color: col, fontWeight: 600, marginTop: 3 }}>Votre réponse : {LIBELLE_REPONSE[c.reponse]}</div>
+                  {mod?.probleme && <div style={{ fontSize: 13.5, color: MUTED, marginTop: 8, lineHeight: 1.55 }}>{mod.probleme}</div>}
+                </Carte>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {forts.length > 0 && (
+        <div>
+          <Libelle color={TOKENS.sageText}>Vos points d'appui · {forts.length}</Libelle>
+          <Carte>
+            <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+              {forts.map((c) => (
+                <div key={c.key} style={{ fontSize: 13.5, color: TOKENS.paper, lineHeight: 1.4 }}>
+                  <span style={{ color: TOKENS.sageText, fontWeight: 700 }}>✓ </span>
+                  {c.titre}
+                </div>
+              ))}
+            </div>
+          </Carte>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Carte résumé d'un diagnostic enregistré, dépliable sur le résultat détaillé.
+function CarteDiagnostic({ d, lectureSeule, ouvert, onToggle, onSupprimer }) {
   const r = noterDiagnostic(d.reponses);
   return (
     <Carte>
@@ -112,11 +169,17 @@ function CarteDiagnostic({ d, lectureSeule, onSupprimer }) {
         {r.points} points sur {r.max}
         {r.faibles.length > 0 && <span style={{ color: TOKENS.clayText }}> · {r.faibles.length} point(s) à travailler</span>}
       </div>
-      {!lectureSeule && (
-        <button type="button" onClick={() => onSupprimer(d)} style={{ ...secondaryBtn, fontSize: 12.5, marginTop: 12, color: MUTED }}>
-          Supprimer
+      <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+        <button type="button" onClick={onToggle} aria-expanded={ouvert} style={{ ...secondaryBtn, fontSize: 12.5, borderColor: ouvert ? VERT : "rgba(255,255,255,0.15)", color: ouvert ? TOKENS.sageText : TOKENS.paper }}>
+          {ouvert ? "Masquer le résultat" : "Voir le résultat"}
         </button>
-      )}
+        {!lectureSeule && (
+          <button type="button" onClick={() => onSupprimer(d)} style={{ ...secondaryBtn, fontSize: 12.5, color: MUTED }}>
+            Supprimer
+          </button>
+        )}
+      </div>
+      {ouvert && <ResultatDiagnostic d={d} />}
     </Carte>
   );
 }
@@ -126,9 +189,11 @@ export function MonDiagnostic({ clientId, lectureSeule }) {
   const btnP = useBoutonPrincipal();
   const p = useDiagnostics(clientId);
   const [formOuvert, setFormOuvert] = useState(false);
+  const [ouvertId, setOuvertId] = useState(null);
 
   const enregistrer = ({ entreprise, reponses }) => {
-    p.noter({ entreprise, reponses });
+    const id = p.noter({ entreprise, reponses });
+    setOuvertId(id); // on montre tout de suite le résultat du diagnostic qu'on vient de faire
     setFormOuvert(false);
   };
   const supprimer = (d) => {
@@ -162,7 +227,7 @@ export function MonDiagnostic({ clientId, lectureSeule }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: liste.length ? 4 : 0 }}>
           {p.charge && liste.length === 0 && lectureSeule && <EmptyState text="Ce client n'a pas encore fait de diagnostic." />}
           {liste.map((d) => (
-            <CarteDiagnostic key={d.id} d={d} lectureSeule={lectureSeule} onSupprimer={supprimer} />
+            <CarteDiagnostic key={d.id} d={d} lectureSeule={lectureSeule} ouvert={ouvertId === d.id} onToggle={() => setOuvertId(ouvertId === d.id ? null : d.id)} onSupprimer={supprimer} />
           ))}
         </div>
       )}
