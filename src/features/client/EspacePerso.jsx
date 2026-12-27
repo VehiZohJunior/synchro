@@ -458,7 +458,7 @@ function Diagnostic({ diagnostics, profil, clientId, lectureSeule }) {
     <div>
       <Titre sur="Accompagnement" titre="Mon diagnostic" texte="Faites le point sur votre entreprise, voyez où ça coince et ce qu'il faut travailler. Retrouvez aussi ici ce que votre consultant partage avec vous." />
 
-      <MonDiagnostic clientId={clientId} lectureSeule={lectureSeule} />
+      <MonDiagnostic clientId={clientId} profil={profil} lectureSeule={lectureSeule} />
 
       <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 22 }}>
         <Libelle color={TOKENS.ember}>Le point avec votre consultant</Libelle>

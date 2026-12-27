@@ -1,13 +1,14 @@
 // MON DIAGNOSTIC — Diagnostic express : le client s'auto-évalue, entreprise par entreprise.
 // Il nomme l'entreprise, répond aux 15 questions (Oui / Parfois / Non), enregistre.
-// Le résultat nomme franchement les points faibles (coût repris des modules) ; le plan auto vient ensuite (élément 3).
+// Le résultat nomme franchement les points faibles (coût repris des modules), puis assemble un plan
+// d'activités automatique (un chantier par cause faible, avec les étapes des modules), le plus douloureux d'abord.
 // Enregistrement immédiat sur l'appareil, envoi automatique au retour du réseau (voir lib/diagnosticStore).
 import { useState } from "react";
 import { TOKENS, inputStyle, secondaryBtn } from "../../styles/tokens";
 import { Carte, Libelle, MUTED, fmtJour, useBoutonPrincipal } from "../../components/suivi/ui";
 import { EmptyState } from "../../components/Shared";
 import { CAUSES, FAMILLES, REPONSES, LIBELLE_REPONSE, noterDiagnostic, reponsesCompletes, verdict } from "../../../shared/diagnostic.js";
-import { moduleParCle } from "../../../shared/modules.js";
+import { moduleParCle, actionsPour } from "../../../shared/modules.js";
 import { useDiagnostics } from "../../lib/diagnosticStore";
 
 const VERT = TOKENS.sage;
@@ -102,9 +103,95 @@ function FormDiagnostic({ onEnregistrer, onAnnuler }) {
 
 const COULEUR_VERDICT = (niveau) => (niveau === "critique" || niveau === "fragile" ? TOKENS.clayText : niveau === "moyen" ? TOKENS.ember : TOKENS.sageText);
 
+const RESPONSABLE = { client: "Vous", ensemble: "Avec votre consultant", consultant: "Votre consultant" };
+
+// Un chantier du plan = une cause faible et les étapes de son module, dans l'ordre des semaines.
+// Le premier chantier est ouvert ; les étapes des autres se déplient à la demande.
+function Chantier({ numero, cause, profil, ouvertParDefaut }) {
+  const [ouvert, setOuvert] = useState(ouvertParDefaut);
+  const mod = moduleParCle(cause.module);
+  if (!mod) return null;
+  const actions = actionsPour(mod, profil || "solo");
+  const col = cause.score === 0 ? TOKENS.clayText : TOKENS.ember;
+  return (
+    <Carte accent={cause.score === 0 ? "rgba(180,101,74,0.45)" : "rgba(226,113,29,0.35)"}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
+        <div style={{ fontSize: 14.5, fontWeight: 700, color: TOKENS.paper }}>
+          <span style={{ color: col }}>Chantier {numero} · </span>
+          {cause.titre}
+        </div>
+        {mod.duree_semaines ? <div style={{ fontSize: 12, color: MUTED }}>~{mod.duree_semaines} semaines</div> : null}
+      </div>
+
+      {Array.isArray(mod.buts) && mod.buts.length > 0 && (
+        <div style={{ marginTop: 10 }}>
+          <div style={{ fontSize: 12, color: VERT, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 6 }}>Ce que vous allez obtenir</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+            {mod.buts.map((b, i) => (
+              <div key={i} style={{ fontSize: 13.5, color: TOKENS.paper, lineHeight: 1.45 }}>
+                <span style={{ color: TOKENS.sageText, fontWeight: 700 }}>✓ </span>
+                {b}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {actions.length > 0 && (
+        <div style={{ marginTop: 12 }}>
+          <button type="button" onClick={() => setOuvert((v) => !v)} aria-expanded={ouvert} style={{ ...secondaryBtn, fontSize: 12.5 }}>
+            {ouvert ? "Masquer les étapes" : `Voir les ${actions.length} étapes`}
+          </button>
+          {ouvert && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
+              {actions.map((a) => (
+                <div key={a.key} style={{ borderLeft: `2px solid ${col}`, paddingLeft: 10 }}>
+                  <div style={{ fontSize: 11.5, color: MUTED, fontWeight: 600 }}>
+                    Semaine {a.semaine} · {a.etape}
+                    {a.priorite === "haute" ? " · priorité" : ""}
+                  </div>
+                  <div style={{ fontSize: 13.5, color: TOKENS.paper, lineHeight: 1.45, marginTop: 2 }}>{a.titre}</div>
+                  <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>{RESPONSABLE[a.responsable] || "Vous"}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </Carte>
+  );
+}
+
+// Le plan : un chantier par cause faible, du plus douloureux au moins douloureux.
+function PlanDiagnostic({ faibles, profil }) {
+  if (!faibles.length) {
+    return (
+      <Carte accent="rgba(107,143,113,0.35)">
+        <Libelle color={TOKENS.sageText}>Votre plan</Libelle>
+        <div style={{ fontSize: 13.5, color: TOKENS.paper, lineHeight: 1.55 }}>
+          Rien d'urgent à corriger : continuez comme vous faites et gardez le cap. Refaites ce diagnostic dans quelques mois pour suivre votre progression.
+        </div>
+      </Carte>
+    );
+  }
+  return (
+    <div>
+      <Libelle color={VERT}>Votre plan pour avancer · {faibles.length} chantier{faibles.length > 1 ? "s" : ""}</Libelle>
+      <p style={{ fontSize: 13.5, color: MUTED, margin: "0 0 12px", lineHeight: 1.5, maxWidth: 620 }}>
+        On attaque le plus douloureux d'abord, un chantier à la fois. Chaque chantier vous dit ce que vous allez obtenir et les étapes pour y arriver.
+      </p>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {faibles.map((c, i) => (
+          <Chantier key={c.key} numero={i + 1} cause={c} profil={profil} ouvertParDefaut={i === 0} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // Le résultat détaillé d'un diagnostic : le constat franc, là où ça coince (avec le coût réel
-// repris des modules), et les points d'appui. Le plan d'activités viendra à l'étape suivante.
-function ResultatDiagnostic({ d }) {
+// repris des modules), les points d'appui, puis le plan d'activités assemblé automatiquement.
+function ResultatDiagnostic({ d, profil }) {
   const r = noterDiagnostic(d.reponses);
   const v = verdict(r.note);
   const forts = r.parCause.filter((x) => x.score === 2);
@@ -152,12 +239,14 @@ function ResultatDiagnostic({ d }) {
           </Carte>
         </div>
       )}
+
+      <PlanDiagnostic faibles={r.faibles} profil={profil} />
     </div>
   );
 }
 
 // Carte résumé d'un diagnostic enregistré, dépliable sur le résultat détaillé.
-function CarteDiagnostic({ d, lectureSeule, ouvert, onToggle, onSupprimer }) {
+function CarteDiagnostic({ d, lectureSeule, profil, ouvert, onToggle, onSupprimer }) {
   const r = noterDiagnostic(d.reponses);
   return (
     <Carte>
@@ -179,13 +268,13 @@ function CarteDiagnostic({ d, lectureSeule, ouvert, onToggle, onSupprimer }) {
           </button>
         )}
       </div>
-      {ouvert && <ResultatDiagnostic d={d} />}
+      {ouvert && <ResultatDiagnostic d={d} profil={profil} />}
     </Carte>
   );
 }
 
 /** Bloc « diagnostic express » en haut de la section « Mon diagnostic ». */
-export function MonDiagnostic({ clientId, lectureSeule }) {
+export function MonDiagnostic({ clientId, profil, lectureSeule }) {
   const btnP = useBoutonPrincipal();
   const p = useDiagnostics(clientId);
   const [formOuvert, setFormOuvert] = useState(false);
@@ -227,7 +316,7 @@ export function MonDiagnostic({ clientId, lectureSeule }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: liste.length ? 4 : 0 }}>
           {p.charge && liste.length === 0 && lectureSeule && <EmptyState text="Ce client n'a pas encore fait de diagnostic." />}
           {liste.map((d) => (
-            <CarteDiagnostic key={d.id} d={d} lectureSeule={lectureSeule} ouvert={ouvertId === d.id} onToggle={() => setOuvertId(ouvertId === d.id ? null : d.id)} onSupprimer={supprimer} />
+            <CarteDiagnostic key={d.id} d={d} lectureSeule={lectureSeule} profil={profil} ouvert={ouvertId === d.id} onToggle={() => setOuvertId(ouvertId === d.id ? null : d.id)} onSupprimer={supprimer} />
           ))}
         </div>
       )}
