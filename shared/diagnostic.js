@@ -1,12 +1,17 @@
 // SYNCHRO — Diagnostic (auto-diagnostic rempli par le client, par entreprise).
 // Logique partagée (worker, interface et tests). Une seule source de vérité.
 //
-// Deux profondeurs :
+// Trois profondeurs :
 //  - express    : 1 question forte par cause  (15 questions)
 //  - approfondi  : 2 questions par cause       (30 questions)
+//  - complet     : toutes les questions des modules (jusqu'à ~135, selon le profil)
+// Les 2 premières questions de chaque cause sont figées ici (express/approfondi, déjà validées) ;
+// les suivantes du bilan complet sont lues dans shared/modules.js (source unique), filtrées par profil.
 // Chaque question porte sa « bonne » réponse (parfois « non »). Notation d'une réponse :
 // bonne = 2, « parfois » = 1, mauvaise = 0. Le score d'une cause est la moyenne de ses réponses
-// (0 à 2), donc l'express et l'approfondi se notent sur la même échelle et partagent le même plan.
+// (0 à 2), donc toutes les profondeurs se notent sur la même échelle et partagent le même plan.
+
+import { moduleParCle } from "./modules.js";
 
 export const REPONSES = ["oui", "parfois", "non"];
 export const LIBELLE_REPONSE = { oui: "Oui", parfois: "Parfois", non: "Non" };
@@ -19,7 +24,9 @@ export const PROFONDEUR_DEFAUT = "express";
 export const PROFONDEURS = [
   { key: "express", questionsParCause: 1, label: "Express", sousTitre: "15 questions · ~5 min" },
   { key: "approfondi", questionsParCause: 2, label: "Approfondi", sousTitre: "30 questions · ~10 min" },
+  { key: "complet", questionsParCause: null, label: "Complet", sousTitre: "toutes les questions · ~20 min" },
 ];
+// Nombre de questions par cause : null = toutes (bilan complet).
 const PAR_CAUSE = Object.fromEntries(PROFONDEURS.map((p) => [p.key, p.questionsParCause]));
 
 // Les 15 causes, dans l'ordre d'affichage, groupées par famille.
@@ -94,27 +101,42 @@ export const FAMILLES = [...new Set(CAUSES.map((c) => c.famille))];
 export const estReponse = (r) => REPONSES.includes(r);
 export const estProfondeur = (p) => PAR_CAUSE[p] !== undefined;
 
-// Les questions d'une profondeur, dans l'ordre d'affichage (avec leur cause et famille).
-export function questionsPour(profondeur = PROFONDEUR_DEFAUT) {
-  const n = PAR_CAUSE[profondeur] || 1;
+// Toutes les questions possibles d'une cause, dans l'ordre : les 2 figées ici (express/approfondi),
+// puis les suivantes du module (bilan complet). Chaque question garde un id stable et ses profils.
+function toutesQuestionsCause(cause) {
+  const base = cause.questions.map((q) => ({ id: q.id, texte: q.texte, bonne: q.bonne, profils: ["entreprise", "solo"] }));
+  const mod = moduleParCle(cause.module);
+  const suite = (mod?.questions || []).slice(base.length).map((q, i) => ({
+    id: `${cause.key}__${base.length + i + 1}`,
+    texte: q.texte,
+    bonne: q.bonne,
+    profils: Array.isArray(q.profils) ? q.profils : ["entreprise", "solo"],
+  }));
+  return [...base, ...suite];
+}
+
+// Les questions d'une profondeur et d'un profil, dans l'ordre d'affichage (avec cause et famille).
+// profil ("entreprise" | "solo") ne joue que pour le bilan complet (certaines questions ne
+// concernent que les entreprises) ; l'express et l'approfondi sont les mêmes pour tous.
+export function questionsPour(profondeur = PROFONDEUR_DEFAUT, profil = "solo") {
+  const n = PAR_CAUSE[profondeur];
   const out = [];
   for (const c of CAUSES) {
-    for (let i = 0; i < n && i < c.questions.length; i++) {
-      const q = c.questions[i];
-      out.push({ causeKey: c.key, famille: c.famille, titre: c.titre, id: q.id, texte: q.texte, bonne: q.bonne });
-    }
+    const dispo = toutesQuestionsCause(c).filter((q) => q.profils.includes(profil));
+    const lot = n == null ? dispo : dispo.slice(0, n);
+    for (const q of lot) out.push({ causeKey: c.key, famille: c.famille, titre: c.titre, id: q.id, texte: q.texte, bonne: q.bonne });
   }
   return out;
 }
 
-// Les identifiants de réponse attendus pour une profondeur.
-export const idsAttendus = (profondeur = PROFONDEUR_DEFAUT) => questionsPour(profondeur).map((q) => q.id);
+// Les identifiants de réponse attendus pour une profondeur et un profil.
+export const idsAttendus = (profondeur = PROFONDEUR_DEFAUT, profil = "solo") => questionsPour(profondeur, profil).map((q) => q.id);
 
-// Vrai si l'objet contient exactement les réponses attendues pour la profondeur, toutes valides.
-export function reponsesCompletes(reponses, profondeur = PROFONDEUR_DEFAUT) {
+// Vrai si l'objet contient exactement les réponses attendues (profondeur + profil), toutes valides.
+export function reponsesCompletes(reponses, profondeur = PROFONDEUR_DEFAUT, profil = "solo") {
   if (!reponses || typeof reponses !== "object") return false;
   if (!estProfondeur(profondeur)) return false;
-  const ids = idsAttendus(profondeur);
+  const ids = idsAttendus(profondeur, profil);
   if (Object.keys(reponses).length !== ids.length) return false;
   return ids.every((id) => estReponse(reponses[id]));
 }
@@ -127,7 +149,7 @@ export const scoreReponse = (reponse, bonne) => (reponse === bonne ? 2 : reponse
 // des points faibles (score < 2), du plus douloureux au moins douloureux, dans l'ordre des familles.
 export function noterDiagnostic(reponses) {
   const parCause = CAUSES.map((c) => {
-    const details = c.questions
+    const details = toutesQuestionsCause(c)
       .filter((q) => estReponse(reponses?.[q.id]))
       .map((q) => ({ id: q.id, texte: q.texte, bonne: q.bonne, reponse: reponses[q.id], score: scoreReponse(reponses[q.id], q.bonne) }));
     const score = details.length ? details.reduce((s, d) => s + d.score, 0) / details.length : 0;

@@ -8,10 +8,10 @@ import { reponsesCompletes, estProfondeur, idsAttendus, PROFONDEUR_DEFAUT, MAX_N
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-// Ne garde que les réponses attendues pour la profondeur, dans l'ordre (ignore tout le reste).
-function reponsesPropres(reponses, profondeur) {
+// Ne garde que les réponses attendues (profondeur + profil), dans l'ordre (ignore tout le reste).
+function reponsesPropres(reponses, profondeur, profil) {
   const out = {};
-  for (const id of idsAttendus(profondeur)) out[id] = reponses[id];
+  for (const id of idsAttendus(profondeur, profil)) out[id] = reponses[id];
   return out;
 }
 
@@ -53,8 +53,11 @@ export async function handleAutoDiagnostic({ request, env, auth, path, method, h
     if (entreprise.length > MAX_NOM_ENTREPRISE) throw new HttpError(400, `Nom d'entreprise trop long (${MAX_NOM_ENTREPRISE} caractères au plus).`);
 
     const profondeur = typeof b.profondeur === "string" && estProfondeur(b.profondeur) ? b.profondeur : PROFONDEUR_DEFAUT;
-    if (!reponsesCompletes(b.reponses, profondeur)) throw new HttpError(400, "Répondez à toutes les questions du diagnostic.");
-    const reponses = JSON.stringify(reponsesPropres(b.reponses, profondeur));
+    // Le bilan complet dépend du profil du client (certaines questions ne concernent que les entreprises).
+    const client = await env.DB.prepare("select profil from clients where id = ?").bind(clientId).first();
+    const profil = client?.profil === "entreprise" ? "entreprise" : "solo";
+    if (!reponsesCompletes(b.reponses, profondeur, profil)) throw new HttpError(400, "Répondez à toutes les questions du diagnostic.");
+    const reponses = JSON.stringify(reponsesPropres(b.reponses, profondeur, profil));
 
     if (!existant) {
       const n = await env.DB.prepare("select count(*) as n from diagnostics_auto where client_id = ?").bind(clientId).first();

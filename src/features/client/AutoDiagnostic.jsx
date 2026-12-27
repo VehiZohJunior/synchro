@@ -1,5 +1,6 @@
-// MON DIAGNOSTIC — Le client s'auto-évalue, entreprise par entreprise, en deux profondeurs :
-// express (15 questions) ou approfondi (30). Il nomme l'entreprise, répond (Oui / Parfois / Non), enregistre.
+// MON DIAGNOSTIC — Le client s'auto-évalue, entreprise par entreprise, en trois profondeurs :
+// express (15 questions), approfondi (30) ou complet (toutes les questions des modules, selon le profil).
+// Il nomme l'entreprise, répond (Oui / Parfois / Non), enregistre.
 // Le résultat nomme franchement les points faibles (coût repris des modules), puis assemble un plan
 // d'activités automatique (un chantier par cause faible, avec les étapes des modules), le plus douloureux d'abord.
 // Enregistrement immédiat sur l'appareil, envoi automatique au retour du réseau (voir lib/diagnosticStore).
@@ -32,14 +33,14 @@ function Statut({ p }) {
 const FORM_VIDE = () => ({ entreprise: "", reponses: {} });
 
 // Le formulaire : nom de l'entreprise, puis les questions de la profondeur choisie, groupées par famille.
-function FormDiagnostic({ profondeur, onEnregistrer, onAnnuler }) {
+function FormDiagnostic({ profondeur, profil, onEnregistrer, onAnnuler }) {
   const btnP = useBoutonPrincipal();
   const [f, setF] = useState(FORM_VIDE);
-  const questions = questionsPour(profondeur);
+  const questions = questionsPour(profondeur, profil);
   const prof = PROFONDEURS.find((p) => p.key === profondeur) || PROFONDEURS[0];
   const repondre = (id, r) => setF((prev) => ({ ...prev, reponses: { ...prev.reponses, [id]: r } }));
   const nb = questions.filter((q) => f.reponses[q.id]).length;
-  const complet = f.entreprise.trim() && reponsesCompletes(f.reponses, profondeur);
+  const complet = f.entreprise.trim() && reponsesCompletes(f.reponses, profondeur, profil);
   const apercu = complet ? noterDiagnostic(f.reponses) : null;
 
   return (
@@ -62,34 +63,45 @@ function FormDiagnostic({ profondeur, onEnregistrer, onAnnuler }) {
       {FAMILLES.map((famille) => {
         const qs = questions.filter((q) => q.famille === famille);
         if (!qs.length) return null;
+        const causes = [...new Set(qs.map((q) => q.causeKey))];
         return (
           <div key={famille} style={{ marginBottom: 18 }}>
             <Libelle color={VERT}>{famille}</Libelle>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              {qs.map((q) => (
-                <div key={q.id} style={{ paddingBottom: 12, borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-                  <div id={`dq-${q.id}`} style={{ fontSize: 14, color: TOKENS.paper, lineHeight: 1.45, marginBottom: 8 }}>
-                    {q.texte}
+              {causes.map((ck) => {
+                const qc = qs.filter((q) => q.causeKey === ck);
+                return (
+                  <div key={ck}>
+                    {profondeur === "complet" && (
+                      <div style={{ fontSize: 12.5, color: TOKENS.paper, fontWeight: 700, margin: "6px 0 2px" }}>{qc[0].titre}</div>
+                    )}
+                    {qc.map((q) => (
+                      <div key={q.id} style={{ paddingBottom: 12, borderBottom: "1px solid rgba(255,255,255,0.06)", marginTop: 8 }}>
+                        <div id={`dq-${q.id}`} style={{ fontSize: 14, color: TOKENS.paper, lineHeight: 1.45, marginBottom: 8 }}>
+                          {q.texte}
+                        </div>
+                        <div role="radiogroup" aria-labelledby={`dq-${q.id}`} style={{ display: "flex", gap: 6 }}>
+                          {REPONSES.map((r) => {
+                            const on = f.reponses[q.id] === r;
+                            return (
+                              <button
+                                key={r}
+                                type="button"
+                                role="radio"
+                                aria-checked={on}
+                                onClick={() => repondre(q.id, r)}
+                                style={{ ...secondaryBtn, flex: 1, maxWidth: 140, padding: "8px 0", fontSize: 12.5, borderColor: on ? VERT : "rgba(255,255,255,0.15)", color: on ? TOKENS.sageText : TOKENS.paper, background: on ? "rgba(107,143,113,0.14)" : "transparent" }}
+                              >
+                                {LIBELLE_REPONSE[r]}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <div role="radiogroup" aria-labelledby={`dq-${q.id}`} style={{ display: "flex", gap: 6 }}>
-                    {REPONSES.map((r) => {
-                      const on = f.reponses[q.id] === r;
-                      return (
-                        <button
-                          key={r}
-                          type="button"
-                          role="radio"
-                          aria-checked={on}
-                          onClick={() => repondre(q.id, r)}
-                          style={{ ...secondaryBtn, flex: 1, maxWidth: 140, padding: "8px 0", fontSize: 12.5, borderColor: on ? VERT : "rgba(255,255,255,0.15)", color: on ? TOKENS.sageText : TOKENS.paper, background: on ? "rgba(107,143,113,0.14)" : "transparent" }}
-                        >
-                          {LIBELLE_REPONSE[r]}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         );
@@ -270,7 +282,7 @@ function CarteDiagnostic({ d, lectureSeule, profil, ouvert, onToggle, onSupprime
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
         <div style={{ fontSize: 15.5, fontWeight: 700, color: TOKENS.paper }}>{d.entreprise}</div>
         <div style={{ fontSize: 12.5, color: MUTED }}>
-          {(d.profondeur || "express") === "approfondi" ? "Approfondi · " : ""}{fmtJour((d.created_at || "").slice(0, 10))}
+          {d.profondeur && d.profondeur !== "express" ? `${(PROFONDEURS.find((p) => p.key === d.profondeur) || {}).label || ""} · ` : ""}{fmtJour((d.created_at || "").slice(0, 10))}
         </div>
       </div>
       <div style={{ fontSize: 13.5, color: TOKENS.paper, marginTop: 8 }}>
@@ -317,7 +329,7 @@ export function MonDiagnostic({ clientId, profil, lectureSeule }) {
       <Libelle color={VERT}>Mon diagnostic</Libelle>
       <p style={{ fontSize: 14, color: MUTED, margin: "0 0 16px", lineHeight: 1.55, maxWidth: 620 }}>
         Répondez franchement sur votre entreprise : SYNCHRO voit tout de suite où ça coince — et vous propose quoi faire pour avancer.
-        L'express va à l'essentiel ; l'approfondi creuse davantage, à faire quand vous avez un moment.
+        L'express va à l'essentiel ; l'approfondi creuse davantage ; le bilan complet passe tout en revue, à faire quand vous avez un moment.
       </p>
 
       {!lectureSeule && !formOuvert && (
@@ -326,7 +338,10 @@ export function MonDiagnostic({ clientId, profil, lectureSeule }) {
             {liste.length ? "Diagnostic express" : "Faire mon diagnostic express"}
           </button>
           <button type="button" onClick={() => setFormProfondeur("approfondi")} style={{ ...secondaryBtn, fontSize: 13, borderColor: VERT, color: TOKENS.sageText }}>
-            Diagnostic approfondi (30 questions)
+            Approfondi (30 questions)
+          </button>
+          <button type="button" onClick={() => setFormProfondeur("complet")} style={{ ...secondaryBtn, fontSize: 13, color: MUTED }}>
+            Bilan complet
           </button>
         </div>
       )}
@@ -334,7 +349,7 @@ export function MonDiagnostic({ clientId, profil, lectureSeule }) {
       {!lectureSeule && formOuvert && (
         <>
           <Statut p={p} />
-          <FormDiagnostic profondeur={formProfondeur} onEnregistrer={enregistrer} onAnnuler={() => setFormProfondeur(null)} />
+          <FormDiagnostic profondeur={formProfondeur} profil={profil} onEnregistrer={enregistrer} onAnnuler={() => setFormProfondeur(null)} />
         </>
       )}
 

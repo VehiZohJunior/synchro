@@ -1,5 +1,6 @@
 // Tests du Diagnostic (migrations 0015 + 0016, worker/diagnostic.js).
-// Le client s'auto-évalue, entreprise par entreprise, en deux profondeurs (express 15, approfondi 30) ;
+// Le client s'auto-évalue, entreprise par entreprise, en trois profondeurs (express 15, approfondi 30,
+// complet = toutes les questions des modules selon le profil) ;
 // PUT idempotent par identifiant d'appareil ; le consultant lit seulement.
 // Usage : node tests/api-diagnostic.mjs <urlDeBase>
 import { CAUSE_CLES, idsAttendus } from "../shared/diagnostic.js";
@@ -133,6 +134,18 @@ r = await C.call("PUT", `${base}/${uuid()}`, { entreprise: "x", reponses: prof30
 check("profondeur inconnue → refusé (400, pas d'express à 30)", r.status === 400);
 r = await C.call("GET", base);
 check("la liste renvoie la profondeur", r.data.some((x) => x.id === dA && x.profondeur === "approfondi"));
+
+console.log("\n7. Bilan complet (toutes les questions, selon le profil)");
+// Le client de test est « solo » : le bilan complet retire les questions réservées aux entreprises.
+const complSolo = repsProf("complet", "oui"); // idsAttendus défaut profil = solo
+const nbComplet = Object.keys(complSolo).length;
+check("le bilan complet dépasse l'approfondi", nbComplet > 30, `${nbComplet} questions`);
+const dC = uuid();
+r = await C.call("PUT", `${base}/${dC}`, { entreprise: "Coopérative", reponses: complSolo, profondeur: "complet" });
+check("bilan complet créé (201, profondeur complet)", r.status === 201 && r.data?.profondeur === "complet", `statut ${r.status}`);
+check("toutes les réponses du profil solo sont gardées", typeof r.data?.reponses === "string" && Object.keys(JSON.parse(r.data.reponses)).length === nbComplet);
+r = await C.call("PUT", `${base}/${uuid()}`, { entreprise: "x", reponses: repsProf("approfondi"), profondeur: "complet" });
+check("complet avec seulement 30 réponses → refusé (400)", r.status === 400);
 
 console.log(`\nRésultat : ${ok} réussis, ${ko} échecs`);
 process.exit(ko ? 1 : 0);
