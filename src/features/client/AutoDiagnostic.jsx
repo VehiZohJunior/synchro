@@ -364,3 +364,27 @@ export function MonDiagnostic({ clientId, profil, lectureSeule }) {
     </div>
   );
 }
+
+/** Carte de rappel sur l'accueil : invite à faire le diagnostic, ou à le refaire pour mesurer les progrès. */
+export function RappelDiagnostic({ clientId, aller, lectureSeule }) {
+  const btnP = useBoutonPrincipal();
+  const p = useDiagnostics(clientId);
+  if (lectureSeule || !p.charge) return null;
+  const aDejaFait = p.diagnostics.length > 0;
+  const [titre, texte, couleur] = aDejaFait
+    ? ["Refaites votre diagnostic", "Refaites-le de temps en temps pour voir vos progrès, noir sur blanc.", TOKENS.sageText]
+    : ["Faites votre diagnostic", "Quelques minutes pour voir où ça coince dans votre entreprise — et ce qu'il faut travailler pour avancer.", TOKENS.ember];
+  return (
+    <button type="button" onClick={() => aller("diagnostic")} style={{ all: "unset", cursor: "pointer", display: "block", marginBottom: 16 }}>
+      <Carte accent={aDejaFait ? "rgba(107,143,113,0.45)" : "rgba(226,113,29,0.5)"}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+            <Libelle color={couleur} style={{ marginBottom: 4 }}>{titre}</Libelle>
+            <div style={{ fontSize: 14, color: TOKENS.paper, lineHeight: 1.45 }}>{texte}</div>
+          </div>
+          {!aDejaFait && <span style={{ ...btnP(TOKENS.ember), padding: "10px 16px", fontSize: 14, flex: "1 1 auto", textAlign: "center", maxWidth: 260 }}>Faire mon diagnostic</span>}
+        </div>
+      </Carte>
+    </button>
+  );
+}

@@ -28,7 +28,7 @@ import { PointSemaine, CartePoint } from "./PointSemaine";
 import { Planning, CarteAgenda } from "./Planning";
 import { usePlanning, relancerPlanningEnAttente } from "../../lib/planningStore";
 import { relancerDiagnosticsEnAttente } from "../../lib/diagnosticStore";
-import { MonDiagnostic } from "./AutoDiagnostic";
+import { MonDiagnostic, RappelDiagnostic } from "./AutoDiagnostic";
 import { classer } from "../../../shared/planning.js";
 import { moduleParCle } from "../../../shared/modules.js";
 import { fetchModulesClient } from "../../lib/modulesApi";
@@ -330,6 +330,7 @@ function Accueil({ client, clientId, actions, seances, indicateurs, messagesNonL
       {!lectureSeule && <CarteMessages nonLus={messagesNonLus} aller={aller} />}
       <CartePoint clientId={clientId} aller={aller} lectureSeule={lectureSeule} />
       <CarteAgenda clientId={clientId} aller={aller} lectureSeule={lectureSeule} />
+      <RappelDiagnostic clientId={clientId} aller={aller} lectureSeule={lectureSeule} />
       <RappelReperes indicateurs={indicateurs} aller={aller} lectureSeule={lectureSeule} />
 
       <div className="synchro-grid-2" style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 24, alignItems: "start" }}>
