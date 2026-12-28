@@ -1,5 +1,5 @@
 // Tests de Mon agenda (migration 0014, worker/planning.js).
-// Le client note ses activités datées (PUT idempotent par identifiant d'appareil) ; le consultant les lit seulement.
+// Le client gère toutes ses activités ; le consultant propriétaire peut en ajouter et ne gérer que les siennes.
 // Usage : node tests/api-planning.mjs <urlDeBase>   (CODE_COACH=... si le code d'inscription est exigé)
 import { occurrencesSerie, decalerMois, MAX_OCCURRENCES } from "../shared/planning.js";
 const BASE = process.argv[2] || "http://127.0.0.1:8787";
@@ -104,8 +104,8 @@ check("re-supprimer est sans effet (200)", r.status === 200);
 console.log("\n6. Cloisonnement");
 r = await anon.call("GET", base);
 check("non connecté → 401", r.status === 401);
-r = await A.call("PUT", `${base}/${uuid()}`, { titre: "x", date: "2027-01-15" });
-check("le consultant ne crée pas d'activité (403)", r.status === 403);
+r = await B.call("PUT", `${base}/${uuid()}`, { titre: "x", date: "2027-01-15" });
+check("un consultant étranger ne crée pas d'activité (404)", r.status === 404);
 r = await A.call("GET", base);
 check("le consultant propriétaire lit l'agenda (200)", r.status === 200 && Array.isArray(r.data));
 r = await C.call("GET", `/api/clients/${cid2}/activites`);
@@ -130,7 +130,24 @@ check("serie_id invalide → refusé (400)", r.status === 400);
 r = await C.call("PUT", `${base}/${uuid()}`, { titre: "ponctuelle", date: "2027-02-02" });
 check("activité sans série → serie_id null", r.status === 201 && r.data?.serie_id === null);
 
-console.log("\n8. Calcul des occurrences (logique partagée)");
+console.log("\n8. Le consultant ajoute des activités (D)");
+const aCoach = uuid();
+r = await A.call("PUT", `${base}/${aCoach}`, { titre: "Envoyer le tableau de caisse", date: "2027-03-01", rappel_jours_avant: 1 });
+check("le consultant propriétaire crée une activité (201, auteur coach)", r.status === 201 && r.data?.auteur === "coach", `statut ${r.status}`);
+r = await C.call("GET", base);
+check("le client voit l'activité ajoutée par le consultant", r.data.some((x) => x.id === aCoach && x.auteur === "coach"));
+r = await A.call("PUT", `${base}/${a1}`, { titre: "modif par le coach", date: "2027-01-16" });
+check("le consultant ne modifie pas une activité du client (403)", r.status === 403);
+r = await A.call("DELETE", `${base}/${a1}`);
+check("le consultant ne supprime pas une activité du client (403)", r.status === 403);
+r = await C.call("PUT", `${base}/${aCoach}`, { titre: "Envoyer le tableau de caisse", date: "2027-03-01", statut: "fait" });
+check("le client peut agir sur l'activité du consultant (reste auteur coach)", r.status === 200 && r.data?.statut === "fait" && r.data?.auteur === "coach");
+r = await A.call("DELETE", `${base}/${aCoach}`);
+check("le consultant supprime son propre ajout (200)", r.status === 200 && r.data?.supprime === true);
+r = await C.call("GET", base);
+check("l'activité du consultant a bien disparu", !r.data.some((x) => x.id === aCoach));
+
+console.log("\n9. Calcul des occurrences (logique partagée)");
 check("hebdo : une par semaine, fin incluse", JSON.stringify(occurrencesSerie("2027-02-01", "semaine", "2027-02-22")) === JSON.stringify(["2027-02-01", "2027-02-08", "2027-02-15", "2027-02-22"]));
 check("mensuel : même quantième chaque mois", JSON.stringify(occurrencesSerie("2027-01-15", "mois", "2027-03-15")) === JSON.stringify(["2027-01-15", "2027-02-15", "2027-03-15"]));
 check("mensuel : 31 → dernier jour du mois court", decalerMois("2027-01-31", 1) === "2027-02-28");

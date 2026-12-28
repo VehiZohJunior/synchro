@@ -1,7 +1,8 @@
 // SYNCHRO — Mon agenda (migration 0014).
 // Le client note ses activités datées pour ne pas les oublier ; les rappels s'affichent dans l'appli.
 // PUT idempotent par identifiant créé par l'appareil (renvoi sans doublon même après une coupure réseau).
-// Seul le client gère ses activités ; le consultant les voit en lecture seule depuis son aperçu.
+// Le client gère toutes ses activités. Le consultant propriétaire peut en AJOUTER (auteur = 'coach')
+// et ne modifier/supprimer que les siennes ; il ne touche jamais celles créées par le client.
 
 import { estDate, estHeure, RAPPEL_JOURS, MAX_TITRE, MAX_NOTE, MAX_ACTIVITES_PAR_CLIENT } from "../shared/planning.js";
 
@@ -25,13 +26,15 @@ export async function handlePlanning({ request, env, auth, path, method, h }) {
   m = path.match(/^\/api\/clients\/([\w-]+)\/activites\/([\w-]+)$/);
   if (m && (method === "PUT" || method === "DELETE")) {
     const [, clientId, id] = m;
-    const mode = await clientAccess(env, auth, clientId);
-    if (mode !== "self") throw new HttpError(403, "Seul le client gère son agenda.");
+    const mode = await clientAccess(env, auth, clientId); // "self" (le client) ou "coach" (le consultant propriétaire)
     if (!ID.test(id)) throw new HttpError(400, "Identifiant invalide.");
 
     const existante = await env.DB.prepare("select * from activites where id = ?").bind(id).first();
     // Un identifiant déjà utilisé par un autre dossier n'existe pas pour celui-ci.
     if (existante && existante.client_id !== clientId) throw new HttpError(404, "Activité introuvable.");
+    // Le consultant peut ajouter des activités et ne modifier/supprimer que les siennes ;
+    // il ne touche jamais celles créées par le client.
+    if (mode === "coach" && existante && existante.auteur !== "coach") throw new HttpError(403, "Cette activité appartient au client.");
 
     if (method === "DELETE") {
       if (existante) await env.DB.prepare("delete from activites where id = ? and client_id = ?").bind(id, clientId).run();

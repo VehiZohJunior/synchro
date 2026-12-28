@@ -10,7 +10,8 @@ const PREFIXE = "synchro-agenda-";
 const RELANCE_MS = 15000;
 const magasins = new Map();
 
-const CHAMPS = ["titre", "date", "heure", "note", "rappel_jours_avant", "statut", "serie_id"];
+// auteur : utilisé seulement pour l'affichage immédiat côté appareil ; le serveur impose sa propre valeur.
+const CHAMPS = ["titre", "date", "heure", "note", "rappel_jours_avant", "statut", "serie_id", "auteur"];
 
 function lireLocal(clientId) {
   try {

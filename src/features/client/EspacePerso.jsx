@@ -878,7 +878,7 @@ export function EspacePerso({ clientId, client, apercu = false }) {
           <div className={apercu ? undefined : "sy-section"} key={section}>
             {section === "accueil" && <Accueil client={client} clientId={clientId} actions={actions} seances={seances} indicateurs={indicateurs} messagesNonLus={messagesNonLus} taches={taches} setTaches={setTaches} lectureSeule={apercu} onStatut={changerStatut} aller={setSection} />}
             {section === "point" && <PointSemaine clientId={clientId} actions={actions} setActions={setActions} lectureSeule={apercu} />}
-            {section === "planning" && <Planning clientId={clientId} lectureSeule={apercu} />}
+            {section === "planning" && <Planning clientId={clientId} lectureSeule={apercu} coach={apercu} />}
             {section === "compta" && <Comptabilite clientId={clientId} cote="client" accent={VERT} lectureSeule={apercu} />}
             {section === "plan" && <Plan actions={actions} lectureSeule={apercu} onStatut={changerStatut} />}
             {section === "seances" && <Seances seances={seances} />}

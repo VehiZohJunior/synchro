@@ -42,8 +42,11 @@ function libelleRappel(j) {
   return RAPPELS.find((r) => r.key === j)?.label || "";
 }
 
-function CarteActivite({ a, accent, lectureSeule, onFait, onSupprimer, onSupprimerSerie }) {
+function CarteActivite({ a, accent, lectureSeule, coach, onFait, onSupprimer, onSupprimerSerie }) {
   const fait = a.statut === "fait";
+  const parCoach = a.auteur === "coach";
+  // Le client agit sur tout ; le consultant (en aperçu) n'agit que sur ses propres ajouts.
+  const peutGerer = !lectureSeule || (coach && parCoach);
   return (
     <Carte style={{ padding: 14, opacity: fait ? 0.7 : 1 }} accent={accent}>
       <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
@@ -56,20 +59,23 @@ function CarteActivite({ a, accent, lectureSeule, onFait, onSupprimer, onSupprim
             {!fait && a.heure && <Puce color={MUTED}>{a.heure}</Puce>}
             {!fait && a.rappel_jours_avant > 0 && <Puce color={MUTED}>Rappel : {libelleRappel(a.rappel_jours_avant).toLowerCase()}</Puce>}
             {a.serie_id && <Puce color={MUTED}>↻ Série</Puce>}
+            {parCoach && <Puce color={TOKENS.sageText}>Par le consultant</Puce>}
           </div>
           {a.note && <div style={{ fontSize: 13, color: MUTED, marginTop: 8, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{a.note}</div>}
         </div>
       </div>
-      {!lectureSeule && (
+      {peutGerer && (
         <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
-          <button
-            type="button"
-            aria-pressed={fait}
-            onClick={() => onFait(a)}
-            style={{ ...secondaryBtn, flex: 1, minWidth: 140, padding: "7px 0", fontSize: 12.5, borderColor: fait ? VERT : "rgba(255,255,255,0.15)", color: fait ? TOKENS.sageText : MUTED, background: fait ? "rgba(107,143,113,0.12)" : "transparent" }}
-          >
-            {fait ? "Fait ✓" : "Marquer comme fait"}
-          </button>
+          {!lectureSeule && (
+            <button
+              type="button"
+              aria-pressed={fait}
+              onClick={() => onFait(a)}
+              style={{ ...secondaryBtn, flex: 1, minWidth: 140, padding: "7px 0", fontSize: 12.5, borderColor: fait ? VERT : "rgba(255,255,255,0.15)", color: fait ? TOKENS.sageText : MUTED, background: fait ? "rgba(107,143,113,0.12)" : "transparent" }}
+            >
+              {fait ? "Fait ✓" : "Marquer comme fait"}
+            </button>
+          )}
           <button type="button" onClick={() => onSupprimer(a)} aria-label={`Supprimer ${a.titre}`} style={{ ...secondaryBtn, padding: "7px 12px", fontSize: 12.5, color: MUTED }}>
             Supprimer
           </button>
@@ -84,7 +90,7 @@ function CarteActivite({ a, accent, lectureSeule, onFait, onSupprimer, onSupprim
   );
 }
 
-function Groupe({ titre, couleur, activites, accent, lectureSeule, onFait, onSupprimer, onSupprimerSerie }) {
+function Groupe({ titre, couleur, activites, accent, lectureSeule, coach, onFait, onSupprimer, onSupprimerSerie }) {
   if (!activites.length) return null;
   return (
     <div style={{ marginBottom: 22 }}>
@@ -93,7 +99,7 @@ function Groupe({ titre, couleur, activites, accent, lectureSeule, onFait, onSup
       </Libelle>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {activites.map((a) => (
-          <CarteActivite key={a.id} a={a} accent={accent} lectureSeule={lectureSeule} onFait={onFait} onSupprimer={onSupprimer} onSupprimerSerie={onSupprimerSerie} />
+          <CarteActivite key={a.id} a={a} accent={accent} lectureSeule={lectureSeule} coach={coach} onFait={onFait} onSupprimer={onSupprimer} onSupprimerSerie={onSupprimerSerie} />
         ))}
       </div>
     </div>
@@ -170,7 +176,7 @@ function BlocNotifications({ clientId, btnP }) {
 
 const FORM_VIDE = () => ({ titre: "", date: aujourdhui(), heure: "", note: "", rappel: 0, repeter: false, frequence: "semaine", fin: "" });
 
-export function Planning({ clientId, lectureSeule }) {
+export function Planning({ clientId, lectureSeule, coach = false }) {
   const btnP = useBoutonPrincipal();
   const p = usePlanning(clientId);
   const [f, setF] = useState(FORM_VIDE);
@@ -185,7 +191,7 @@ export function Planning({ clientId, lectureSeule }) {
   const ajouter = () => {
     const titre = f.titre.trim();
     if (!prete) return;
-    const base = { titre, date: f.date, heure: f.heure || null, note: f.note.trim(), rappel_jours_avant: f.rappel, statut: "a_faire" };
+    const base = { titre, date: f.date, heure: f.heure || null, note: f.note.trim(), rappel_jours_avant: f.rappel, statut: "a_faire", ...(coach ? { auteur: "coach" } : {}) };
     if (f.repeter) {
       if (!p.noterSerie(base, f.frequence, f.fin)) return;
     } else {
@@ -217,14 +223,19 @@ export function Planning({ clientId, lectureSeule }) {
 
       {!lectureSeule && <BlocNotifications clientId={clientId} btnP={btnP} />}
 
-      {!lectureSeule && (
+      {(!lectureSeule || coach) && (
         <Carte style={{ marginBottom: 24 }} accent="rgba(107,143,113,0.35)">
-          <Libelle>Ajouter une activité</Libelle>
+          <Libelle>{coach ? "Ajouter une activité pour ce client" : "Ajouter une activité"}</Libelle>
+          {coach && (
+            <p style={{ fontSize: 13, color: MUTED, margin: "0 0 10px", lineHeight: 1.5 }}>
+              Elle apparaîtra dans l'agenda du client, avec la mention « Par le consultant ». Vous pourrez la retirer ici ; le client, lui, la gère comme les siennes.
+            </p>
+          )}
           <input
             value={f.titre}
             onChange={(e) => majF("titre", e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && ajouter()}
-            placeholder="Ce que je ne veux pas oublier (ex. : appeler le fournisseur)"
+            placeholder={coach ? "Ce que le client ne doit pas oublier (ex. : envoyer son tableau de caisse)" : "Ce que je ne veux pas oublier (ex. : appeler le fournisseur)"}
             aria-label="Titre de l'activité"
             style={{ ...inputStyle, width: "100%", boxSizing: "border-box", marginBottom: 10 }}
           />
@@ -292,16 +303,18 @@ export function Planning({ clientId, lectureSeule }) {
           </div>
 
           <button onClick={ajouter} disabled={!prete} style={{ ...btnP(VERT), opacity: !prete ? 0.5 : 1 }}>
-            {f.repeter ? "Ajouter la série à mon agenda" : "Ajouter à mon agenda"}
+            {coach
+              ? f.repeter ? "Ajouter la série à l'agenda du client" : "Ajouter à l'agenda du client"
+              : f.repeter ? "Ajouter la série à mon agenda" : "Ajouter à mon agenda"}
           </button>
         </Carte>
       )}
 
       {vide && <EmptyState text={lectureSeule ? "Ce client n'a encore rien noté dans son agenda." : "Votre agenda est vide. Notez une première activité ci-dessus."} />}
 
-      <Groupe titre="En retard" couleur={TOKENS.clayText} activites={g.enRetard} accent={ARGILE} lectureSeule={lectureSeule} onFait={p.basculerFait} onSupprimer={supprimer} onSupprimerSerie={supprimerSerie} />
-      <Groupe titre="Aujourd'hui" couleur={TOKENS.ember} activites={g.aujourdhui} accent="rgba(226,113,29,0.45)" lectureSeule={lectureSeule} onFait={p.basculerFait} onSupprimer={supprimer} onSupprimerSerie={supprimerSerie} />
-      <Groupe titre="À venir" couleur={MUTED} activites={g.aVenir} accent={undefined} lectureSeule={lectureSeule} onFait={p.basculerFait} onSupprimer={supprimer} onSupprimerSerie={supprimerSerie} />
+      <Groupe titre="En retard" couleur={TOKENS.clayText} activites={g.enRetard} accent={ARGILE} lectureSeule={lectureSeule} coach={coach} onFait={p.basculerFait} onSupprimer={supprimer} onSupprimerSerie={supprimerSerie} />
+      <Groupe titre="Aujourd'hui" couleur={TOKENS.ember} activites={g.aujourdhui} accent="rgba(226,113,29,0.45)" lectureSeule={lectureSeule} coach={coach} onFait={p.basculerFait} onSupprimer={supprimer} onSupprimerSerie={supprimerSerie} />
+      <Groupe titre="À venir" couleur={MUTED} activites={g.aVenir} accent={undefined} lectureSeule={lectureSeule} coach={coach} onFait={p.basculerFait} onSupprimer={supprimer} onSupprimerSerie={supprimerSerie} />
 
       {g.faites.length > 0 && (
         <div>
@@ -311,7 +324,7 @@ export function Planning({ clientId, lectureSeule }) {
           {voirFaites && (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {g.faites.map((a) => (
-                <CarteActivite key={a.id} a={a} accent={undefined} lectureSeule={lectureSeule} onFait={p.basculerFait} onSupprimer={supprimer} onSupprimerSerie={supprimerSerie} />
+                <CarteActivite key={a.id} a={a} accent={undefined} lectureSeule={lectureSeule} coach={coach} onFait={p.basculerFait} onSupprimer={supprimer} onSupprimerSerie={supprimerSerie} />
               ))}
             </div>
           )}
