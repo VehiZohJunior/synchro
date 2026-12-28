@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { LOGO_SRC } from "../../assets/logo";
 import { DemandeForm } from "./DemandeForm";
 import { CONTACT, DOMAINES, OFFRE_LEADERSHIP, SIGNES, ETAPES, RESULTATS } from "./contenu";
@@ -26,8 +27,17 @@ function lienWhatsApp(numero) {
   return "https://wa.me/" + numero.replace(/[^\d]/g, "");
 }
 
-export function SiteVitrine({ connecte }) {
+const LIENS_NAV = [
+  { href: "#domaines", texte: "Domaines" },
+  { href: "#pour-qui", texte: "Pour qui" },
+  { href: "#methode", texte: "Méthode" },
+  { href: "#diagnostic", texte: "Diagnostic" },
+];
+
+export function SiteVitrine() {
   const contactVisible = CONTACT.whatsapp || CONTACT.email;
+  const [menuOuvert, setMenuOuvert] = useState(false);
+  const fermer = () => setMenuOuvert(false);
   return (
     <div className="sv">
       <style>{CSS_VITRINE}</style>
@@ -37,13 +47,43 @@ export function SiteVitrine({ connecte }) {
         <a href="/" className="sv-marque" aria-label="SYNCHRO, accueil">
           <img src={LOGO_SRC} alt="SYNCHRO" />
         </a>
-        <nav aria-label="Navigation du site">
-          <a href="#domaines">Domaines</a>
-          <a href="#pour-qui">Pour qui</a>
-          <a href="#methode">Méthode</a>
-          <a href="#diagnostic">Diagnostic</a>
+        <nav className="sv-nav-bureau" aria-label="Navigation du site">
+          {LIENS_NAV.map((l) => (
+            <a key={l.href} href={l.href}>{l.texte}</a>
+          ))}
         </nav>
-        <a href="/espace" className="sv-btn sv-btn-clair">Espace client</a>
+        <a href="/espace" className="sv-btn sv-btn-clair sv-espace-bureau">Espace client</a>
+        <button
+          type="button"
+          className="sv-menu-bouton"
+          aria-expanded={menuOuvert}
+          aria-controls="sv-menu-mobile"
+          onClick={() => setMenuOuvert((o) => !o)}
+        >
+          <span className="sv-sr">{menuOuvert ? "Fermer le menu" : "Ouvrir le menu"}</span>
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            {menuOuvert ? (
+              <>
+                <line x1="4" y1="4" x2="18" y2="18" />
+                <line x1="18" y1="4" x2="4" y2="18" />
+              </>
+            ) : (
+              <>
+                <line x1="3" y1="6" x2="19" y2="6" />
+                <line x1="3" y1="11" x2="19" y2="11" />
+                <line x1="3" y1="16" x2="19" y2="16" />
+              </>
+            )}
+          </svg>
+        </button>
+        {menuOuvert && (
+          <div id="sv-menu-mobile" className="sv-menu-mobile">
+            {LIENS_NAV.map((l) => (
+              <a key={l.href} href={l.href} onClick={fermer}>{l.texte}</a>
+            ))}
+            <a href="/espace" className="sv-menu-espace" onClick={fermer}>Espace client</a>
+          </div>
+        )}
       </header>
 
       <main id="contenu">

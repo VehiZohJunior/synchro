@@ -13,9 +13,13 @@ body:has(.sv) { padding:0; display:block; background:#1C2321; }
 .sv-entete { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:24px; padding:8px clamp(16px,4vw,48px);
   background:var(--ink); color:var(--paper); border-bottom:1px solid rgba(246,244,239,0.1); }
 .sv-marque img { display:block; width:180px; height:54px; object-fit:contain; }
-.sv-entete nav { display:flex; gap:22px; margin-left:auto; font-size:14px; }
-.sv-entete nav a { text-decoration:none; color:rgba(246,244,239,0.78); }
-.sv-entete nav a:hover { color:var(--paper); }
+.sv-nav-bureau { display:flex; gap:22px; margin-left:auto; font-size:14px; }
+.sv-nav-bureau a { text-decoration:none; color:rgba(246,244,239,0.78); }
+.sv-nav-bureau a:hover { color:var(--paper); }
+.sv-menu-bouton { display:none; margin-left:auto; align-items:center; justify-content:center; width:44px; height:40px;
+  background:transparent; color:var(--paper); border:1px solid rgba(246,244,239,0.35); border-radius:10px; cursor:pointer; }
+.sv-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); border:0; }
+.sv-menu-mobile { display:none; }
 
 .sv-btn { display:inline-block; background:var(--ember); color:var(--ink); border:none; border-radius:10px; padding:12px 20px;
   font:700 14.5px 'Inter',sans-serif; text-decoration:none; cursor:pointer; white-space:nowrap; }
@@ -134,8 +138,15 @@ body:has(.sv) { padding:0; display:block; background:#1C2321; }
   .sv-heros, .sv-diag, .sv-confiance-grille, .sv-publics, .sv-change { grid-template-columns:1fr; }
   .sv-plan, .sv-etapes { grid-template-columns:1fr 1fr; }
   .sv-etapes { row-gap:30px; }
-  .sv-entete nav { display:none; }
-  .sv-entete .sv-btn { margin-left:auto; }
+  .sv-nav-bureau, .sv-espace-bureau { display:none; }
+  .sv-menu-bouton { display:inline-flex; }
+  .sv-menu-mobile { display:flex; flex-direction:column; position:absolute; top:100%; left:0; right:0;
+    background:var(--ink); border-bottom:1px solid rgba(246,244,239,0.12); box-shadow:0 12px 26px rgba(0,0,0,0.3);
+    padding:6px clamp(16px,4vw,48px) 14px; }
+  .sv-menu-mobile a { padding:13px 4px; text-decoration:none; color:rgba(246,244,239,0.85); font-size:16px;
+    border-bottom:1px solid rgba(246,244,239,0.08); }
+  .sv-menu-mobile a:last-child { border-bottom:none; }
+  .sv-menu-espace { color:var(--ember); font-weight:700; }
 }
 @media (max-width: 560px) {
   .sv-plan, .sv-etapes, .sv-signes ul, .sv-champs { grid-template-columns:1fr; }
