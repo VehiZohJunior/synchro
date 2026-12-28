@@ -4,10 +4,11 @@ import { SectionHeader, EmptyState } from "../../components/Shared";
 import { fetchApercu, fetchPointsSemaine, fetchMessagesCoach } from "../../lib/dossiersApi";
 import { waLink } from "../../lib/reminders";
 import { libelleSemaine } from "../../../shared/points.js";
+import { libelleEcheance, aujourdhuiIso } from "../../../shared/planning.js";
 import { Carte, Libelle, Erreur, MUTED, fmtSeance, fmtJour } from "../../components/suivi/ui";
 
 // Tableau de bord du cabinet : ce qui demande une action aujourd'hui.
-export function CoachApercu({ roster, onAller }) {
+export function CoachApercu({ roster, onAller, onVoirAgenda }) {
   const [data, setData] = useState(null);
   const [erreur, setErreur] = useState("");
   const [points, setPoints] = useState(null);
@@ -69,6 +70,7 @@ export function CoachApercu({ roster, onAller }) {
 
       {messages && messages.length > 0 && <Messages conversations={messages} onAller={onAller} />}
       {points && <PointsSemaine points={points} onAller={onAller} />}
+      {data?.agenda && data.agenda.length > 0 && <AgendaClients agenda={data.agenda} nomDe={nomDe} onVoirAgenda={onVoirAgenda} />}
 
       {!data ? (
         !erreur && <div style={{ color: MUTED, fontSize: 13.5 }}>Chargement…</div>
@@ -166,6 +168,42 @@ function PointsSemaine({ points, onAller }) {
           ))}
         </Carte>
       )}
+    </div>
+  );
+}
+
+// Encadré « Agenda des clients » : les activités à faire dont le rappel est ouvert (retards d'abord).
+// Un clic ouvre l'espace du client directement sur Mon agenda (où le consultant peut aussi en ajouter).
+function AgendaClients({ agenda, nomDe, onVoirAgenda }) {
+  const today = aujourdhuiIso();
+  const enRetard = agenda.filter((a) => a.date < today).length;
+  return (
+    <div style={{ marginBottom: 26 }}>
+      <Libelle color={enRetard ? TOKENS.clayText : TOKENS.ember}>
+        Agenda des clients · {enRetard ? `${enRetard} en retard` : `${agenda.length} à rappeler`}
+      </Libelle>
+      <Carte style={{ padding: 0 }}>
+        {agenda.slice(0, 12).map((a, i) => {
+          const retard = a.date < today;
+          return (
+            <button
+              key={a.id}
+              onClick={() => onVoirAgenda?.(a.client_id)}
+              style={{ all: "unset", cursor: "pointer", display: "flex", gap: 10, alignItems: "center", padding: "10px 14px", borderTop: i ? "1px solid rgba(255,255,255,0.06)" : "none", width: "100%", boxSizing: "border-box" }}
+            >
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 700, fontSize: 13.5, color: TOKENS.paper }}>{a.titre}</div>
+                <div style={{ fontSize: 12.5, color: MUTED, marginTop: 2 }}>
+                  {nomDe(a)} · <span style={{ color: retard ? TOKENS.clayText : TOKENS.ember }}>{libelleEcheance(a)}</span>
+                  {a.heure ? ` · ${a.heure}` : ""}
+                  {a.auteur === "coach" ? " · ajoutée par vous" : ""}
+                </div>
+              </div>
+              <span style={{ fontSize: 12.5, color: MUTED }}>→</span>
+            </button>
+          );
+        })}
+      </Carte>
     </div>
   );
 }

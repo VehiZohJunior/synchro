@@ -60,7 +60,13 @@ export function CoachWorkspace({ coachId, profil }) {
   const [roster, setRoster] = useState([]);
   const [loading, setLoading] = useState(true);
   const [previewClientId, setPreviewClientId] = useState(null);
+  const [previewSection, setPreviewSection] = useState(null); // section d'ouverture de l'aperçu (ex. agenda)
   const [pickerValue, setPickerValue] = useState("");
+  // Ouvrir l'espace d'un client directement sur son agenda (depuis le tableau de bord).
+  const voirAgendaClient = (id) => {
+    setPreviewSection("planning");
+    setPreviewClientId(id);
+  };
   const [dayStats, setDayStats] = useState({ taskScore: 0, habitScore: 0, focusScore: 0 });
 
   const compterDemandes = () =>
@@ -212,7 +218,10 @@ export function CoachWorkspace({ coachId, profil }) {
               </select>
               <button
                 disabled={!pickerValue}
-                onClick={() => setPreviewClientId(pickerValue)}
+                onClick={() => {
+                  setPreviewSection(null);
+                  setPreviewClientId(pickerValue);
+                }}
                 style={{ ...primaryBtn(TOKENS.sage), width: "100%", padding: "8px 0", fontSize: 12.5, opacity: pickerValue ? 1 : 0.4 }}
               >
                 Voir son espace
@@ -264,7 +273,7 @@ export function CoachWorkspace({ coachId, profil }) {
               </button>
             </div>
             <div style={{ borderRadius: 16, overflow: "hidden", border: "1px solid rgba(255,255,255,0.08)" }}>
-              <EspacePerso clientId={previewClientId} client={previewClient} apercu />
+              <EspacePerso clientId={previewClientId} client={previewClient} apercu sectionInitiale={previewSection} />
             </div>
           </div>
         ) : espace === "dev" ? (
@@ -272,7 +281,7 @@ export function CoachWorkspace({ coachId, profil }) {
         ) : (
           <>
             {tab === "resultats" && <CoachResultats onOuvrir={(id) => aller("clients", id, "synthese")} />}
-            {tab === "apercu" && <CoachApercu roster={roster} onAller={aller} />}
+            {tab === "apercu" && <CoachApercu roster={roster} onAller={aller} onVoirAgenda={voirAgendaClient} />}
             {tab === "demandes" && (
               <CoachDemandes
                 onCount={setNouvelles}

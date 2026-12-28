@@ -117,8 +117,18 @@ export async function handleDossiers({ request, env, auth, path, method, h }) {
       `select s.*, c.nom as client_nom from seances s join clients c on c.id = s.client_id
        where c.coach_id = ? and s.statut = 'prevue' and s.debut < ? order by s.debut desc limit 20`
     ).bind(auth.id, maintenant).all();
+    // Agenda des clients : les activités à faire dont le rappel est ouvert (inclut les retards),
+    // tous clients confondus. Même règle que classer().rappels : dateRappel = date - rappel_jours_avant ≤ aujourd'hui.
+    const { results: agenda } = await env.DB.prepare(
+      `select a.id, a.client_id, a.titre, a.date, a.heure, a.rappel_jours_avant, a.statut, a.auteur,
+              c.nom as client_nom, c.profil, c.entreprise
+       from activites a join clients c on c.id = a.client_id
+       where c.coach_id = ? and a.statut = 'a_faire'
+         and date(a.date, '-' || a.rappel_jours_avant || ' days') <= ?
+       order by a.date asc limit 40`
+    ).bind(auth.id, today).all();
     const nouvelles = await env.DB.prepare("select count(*) as n from demandes where statut = 'nouvelle'").first();
-    return json({ seances_a_venir: seances, actions_en_retard: retards, seances_a_cloturer: aRediger, demandes_nouvelles: nouvelles.n });
+    return json({ seances_a_venir: seances, actions_en_retard: retards, seances_a_cloturer: aRediger, agenda, demandes_nouvelles: nouvelles.n });
   }
 
   /* ---------- résultats de tous les clients (espace admin) ---------- */

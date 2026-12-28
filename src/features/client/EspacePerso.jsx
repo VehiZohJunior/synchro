@@ -683,8 +683,8 @@ function Compte({ client, lectureSeule }) {
 }
 
 // apercu : le consultant regarde l'espace tel que le client le voit (lecture seule).
-export function EspacePerso({ clientId, client, apercu = false }) {
-  const [section, setSection] = useState("accueil");
+export function EspacePerso({ clientId, client, apercu = false, sectionInitiale }) {
+  const [section, setSection] = useState(sectionInitiale || "accueil");
   const [actions, setActions] = useState([]);
   const [seances, setSeances] = useState([]);
   const [diagnostics, setDiagnostics] = useState([]);
