@@ -91,6 +91,17 @@ body:has(.sv) { padding:0; display:block; background:#1C2321; }
 .sv-change .ap { margin:0; font-size:16px; font-weight:600; position:relative; padding-left:28px; line-height:1.45; }
 .sv-change .ap::before { content:"→"; position:absolute; left:0; top:0; color:var(--sage-fonce); font-weight:700; }
 
+.sv-faq { max-width:800px; border-top:1px solid var(--sand); }
+.sv-faq details { border-bottom:1px solid var(--sand); }
+.sv-faq summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:16px; padding:18px 4px;
+  font-family:'Fraunces',serif; font-size:19px; font-weight:600; color:var(--ink); }
+.sv-faq summary::-webkit-details-marker { display:none; }
+.sv-faq summary::after { content:"+"; margin-left:auto; font-family:'Inter',sans-serif; font-size:24px; font-weight:400;
+  color:var(--ember-fonce); line-height:1; transition:transform 0.2s; }
+.sv-faq details[open] summary::after { content:"\\2212"; }
+.sv-faq summary:hover { color:var(--ember-fonce); }
+.sv-faq details > p { margin:0; padding:0 4px 20px; color:var(--gris); font-size:15.5px; max-width:68ch; }
+
 .sv-confiance { background:rgba(107,143,113,0.1); }
 .sv-confiance-grille { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; }
 .sv-confiance h2 { margin:0; }

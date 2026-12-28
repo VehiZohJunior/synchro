@@ -36,6 +36,30 @@ export const SIGNES = [
   "Des tensions internes freinent toute l'équipe.",
 ];
 
+// Questions fréquentes (validées par le fondateur). Aucun prix ni durée inventés.
+export const FAQ = [
+  {
+    q: "Est-ce pour moi si mon activité est petite ?",
+    r: "Oui. Nous accompagnons aussi bien les entreprises que les entrepreneurs seuls. Peu importe la taille : si vous sentez que votre activité manque de structure, nous pouvons vous aider.",
+  },
+  {
+    q: "Mes informations restent-elles confidentielles ?",
+    r: "Oui. Chaque client ne voit que son propre espace, et vos informations servent uniquement à votre accompagnement : elles ne sont ni vendues, ni utilisées pour de la publicité.",
+  },
+  {
+    q: "Combien ça coûte ?",
+    r: "Le premier échange, autour de votre diagnostic, sert à comprendre votre situation. Nous convenons ensuite ensemble de la formule et des conditions adaptées à vos besoins.",
+  },
+  {
+    q: "Combien de temps dure l'accompagnement ?",
+    r: "Cela dépend de votre situation et de vos objectifs. Nous avançons par étapes, avec des séances régulières, jusqu'à ce que les choses tiennent par elles-mêmes.",
+  },
+  {
+    q: "Comment commencer ?",
+    r: "Décrivez votre situation en quelques lignes via le formulaire, ou écrivez-nous sur WhatsApp. Un consultant vous recontacte pour un premier échange.",
+  },
+];
+
 export const ETAPES = [
   { n: "01", titre: "Diagnostic", texte: "Nous écoutons et mesurons où vous en êtes : ce qui marche, ce qui bloque, ce qui coûte." },
   { n: "02", titre: "Plan d'action", texte: "Des actions concrètes, chacune avec un responsable et une échéance, classées par priorité, et des fiches pratiques à remplir." },

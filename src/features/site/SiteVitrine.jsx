@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { LOGO_SRC } from "../../assets/logo";
 import { DemandeForm } from "./DemandeForm";
-import { CONTACT, DOMAINES, OFFRE_LEADERSHIP, SIGNES, ETAPES, RESULTATS } from "./contenu";
+import { CONTACT, DOMAINES, OFFRE_LEADERSHIP, SIGNES, ETAPES, RESULTATS, FAQ } from "./contenu";
 import { CSS_VITRINE } from "./vitrineStyles";
 
 // Le niveau à bulle : l'image du cabinet (remettre une activité d'aplomb).
@@ -209,6 +209,21 @@ export function SiteVitrine() {
                 elles ne sont ni vendues, ni utilisées pour de la publicité.
               </p>
               <a href="/confidentialite" className="sv-lien sv-confiance-lien">Lire notre page Confidentialité →</a>
+            </div>
+          </div>
+        </section>
+
+        <section id="faq" className="sv-bande" aria-labelledby="t-faq">
+          <div className="sv-cadre">
+            <p className="sv-repere">Vos questions</p>
+            <h2 id="t-faq">Questions fréquentes</h2>
+            <div className="sv-faq">
+              {FAQ.map((f) => (
+                <details key={f.q}>
+                  <summary>{f.q}</summary>
+                  <p>{f.r}</p>
+                </details>
+              ))}
             </div>
           </div>
         </section>
