@@ -1,3 +1,7 @@
-# SYNCHRO est une application privée : rien à référencer.
+# SYNCHRO — la vitrine publique est référençable sur les moteurs de recherche.
+# L'espace client (connexion) n'est pas indexé ; la console du cabinet n'est référencée nulle part.
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /espace
+
+Sitemap: https://synchro-coaching.pages.dev/sitemap.xml
