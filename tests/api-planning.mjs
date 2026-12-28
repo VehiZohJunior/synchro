@@ -1,6 +1,7 @@
 // Tests de Mon agenda (migration 0014, worker/planning.js).
 // Le client note ses activités datées (PUT idempotent par identifiant d'appareil) ; le consultant les lit seulement.
 // Usage : node tests/api-planning.mjs <urlDeBase>   (CODE_COACH=... si le code d'inscription est exigé)
+import { occurrencesSerie, decalerMois, MAX_OCCURRENCES } from "../shared/planning.js";
 const BASE = process.argv[2] || "http://127.0.0.1:8787";
 const run = Date.now().toString(36);
 const pw = "motdepasse-test-123";
@@ -116,6 +117,26 @@ r = await D.call("PUT", `/api/clients/${cid2}/activites/${aChezD}`, { titre: "ch
 check("c2 crée une activité chez lui", r.status === 201);
 r = await C.call("PUT", `${base}/${aChezD}`, { titre: "vol d'identifiant", date: "2027-01-15" });
 check("un identifiant d'un autre dossier → 404", r.status === 404);
+
+console.log("\n7. Activités récurrentes (série)");
+const serie = uuid();
+const aSerie = uuid();
+r = await C.call("PUT", `${base}/${aSerie}`, { titre: "Point hebdo", date: "2027-02-01", rappel_jours_avant: 1, serie_id: serie });
+check("occurrence créée avec serie_id (201)", r.status === 201 && r.data?.serie_id === serie, `statut ${r.status}`);
+r = await C.call("PUT", `${base}/${aSerie}`, { titre: "Point hebdo", date: "2027-02-01", statut: "fait" });
+check("serie_id conservé quand on omet le champ (bascule fait)", r.status === 200 && r.data?.serie_id === serie);
+r = await C.call("PUT", `${base}/${uuid()}`, { titre: "x", date: "2027-02-01", serie_id: "pas-un-uuid" });
+check("serie_id invalide → refusé (400)", r.status === 400);
+r = await C.call("PUT", `${base}/${uuid()}`, { titre: "ponctuelle", date: "2027-02-02" });
+check("activité sans série → serie_id null", r.status === 201 && r.data?.serie_id === null);
+
+console.log("\n8. Calcul des occurrences (logique partagée)");
+check("hebdo : une par semaine, fin incluse", JSON.stringify(occurrencesSerie("2027-02-01", "semaine", "2027-02-22")) === JSON.stringify(["2027-02-01", "2027-02-08", "2027-02-15", "2027-02-22"]));
+check("mensuel : même quantième chaque mois", JSON.stringify(occurrencesSerie("2027-01-15", "mois", "2027-03-15")) === JSON.stringify(["2027-01-15", "2027-02-15", "2027-03-15"]));
+check("mensuel : 31 → dernier jour du mois court", decalerMois("2027-01-31", 1) === "2027-02-28");
+check("fin avant début → aucune occurrence", occurrencesSerie("2027-02-10", "semaine", "2027-02-01").length === 0);
+check("fréquence inconnue → aucune occurrence", occurrencesSerie("2027-02-01", "annee", "2030-01-01").length === 0);
+check("plafond respecté", occurrencesSerie("2020-01-01", "semaine", "2030-01-01").length === MAX_OCCURRENCES);
 
 console.log(`\nRésultat : ${ok} réussis, ${ko} échecs`);
 process.exit(ko ? 1 : 0);

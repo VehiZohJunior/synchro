@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { TOKENS, inputStyle, secondaryBtn } from "../../styles/tokens";
 import { Carte, Libelle, Puce, MUTED, fmtJour, aujourdhui, useBoutonPrincipal } from "../../components/suivi/ui";
 import { EmptyState } from "../../components/Shared";
-import { RAPPELS, classer, libelleEcheance } from "../../../shared/planning.js";
+import { RAPPELS, FREQUENCES, classer, libelleEcheance, occurrencesSerie } from "../../../shared/planning.js";
 import { usePlanning } from "../../lib/planningStore";
 import { etatPush, activerPush, couperPush } from "../../lib/push";
 
@@ -42,7 +42,7 @@ function libelleRappel(j) {
   return RAPPELS.find((r) => r.key === j)?.label || "";
 }
 
-function CarteActivite({ a, accent, lectureSeule, onFait, onSupprimer }) {
+function CarteActivite({ a, accent, lectureSeule, onFait, onSupprimer, onSupprimerSerie }) {
   const fait = a.statut === "fait";
   return (
     <Carte style={{ padding: 14, opacity: fait ? 0.7 : 1 }} accent={accent}>
@@ -55,30 +55,36 @@ function CarteActivite({ a, accent, lectureSeule, onFait, onSupprimer }) {
             </Puce>
             {!fait && a.heure && <Puce color={MUTED}>{a.heure}</Puce>}
             {!fait && a.rappel_jours_avant > 0 && <Puce color={MUTED}>Rappel : {libelleRappel(a.rappel_jours_avant).toLowerCase()}</Puce>}
+            {a.serie_id && <Puce color={MUTED}>↻ Série</Puce>}
           </div>
           {a.note && <div style={{ fontSize: 13, color: MUTED, marginTop: 8, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{a.note}</div>}
         </div>
       </div>
       {!lectureSeule && (
-        <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
+        <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
           <button
             type="button"
             aria-pressed={fait}
             onClick={() => onFait(a)}
-            style={{ ...secondaryBtn, flex: 1, padding: "7px 0", fontSize: 12.5, borderColor: fait ? VERT : "rgba(255,255,255,0.15)", color: fait ? TOKENS.sageText : MUTED, background: fait ? "rgba(107,143,113,0.12)" : "transparent" }}
+            style={{ ...secondaryBtn, flex: 1, minWidth: 140, padding: "7px 0", fontSize: 12.5, borderColor: fait ? VERT : "rgba(255,255,255,0.15)", color: fait ? TOKENS.sageText : MUTED, background: fait ? "rgba(107,143,113,0.12)" : "transparent" }}
           >
             {fait ? "Fait ✓" : "Marquer comme fait"}
           </button>
           <button type="button" onClick={() => onSupprimer(a)} aria-label={`Supprimer ${a.titre}`} style={{ ...secondaryBtn, padding: "7px 12px", fontSize: 12.5, color: MUTED }}>
             Supprimer
           </button>
+          {a.serie_id && !fait && (
+            <button type="button" onClick={() => onSupprimerSerie(a)} aria-label={`Supprimer la série ${a.titre}`} style={{ ...secondaryBtn, padding: "7px 12px", fontSize: 12.5, color: MUTED }}>
+              Supprimer la série
+            </button>
+          )}
         </div>
       )}
     </Carte>
   );
 }
 
-function Groupe({ titre, couleur, activites, accent, lectureSeule, onFait, onSupprimer }) {
+function Groupe({ titre, couleur, activites, accent, lectureSeule, onFait, onSupprimer, onSupprimerSerie }) {
   if (!activites.length) return null;
   return (
     <div style={{ marginBottom: 22 }}>
@@ -87,7 +93,7 @@ function Groupe({ titre, couleur, activites, accent, lectureSeule, onFait, onSup
       </Libelle>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {activites.map((a) => (
-          <CarteActivite key={a.id} a={a} accent={accent} lectureSeule={lectureSeule} onFait={onFait} onSupprimer={onSupprimer} />
+          <CarteActivite key={a.id} a={a} accent={accent} lectureSeule={lectureSeule} onFait={onFait} onSupprimer={onSupprimer} onSupprimerSerie={onSupprimerSerie} />
         ))}
       </div>
     </div>
@@ -162,7 +168,7 @@ function BlocNotifications({ clientId, btnP }) {
   );
 }
 
-const FORM_VIDE = () => ({ titre: "", date: aujourdhui(), heure: "", note: "", rappel: 0 });
+const FORM_VIDE = () => ({ titre: "", date: aujourdhui(), heure: "", note: "", rappel: 0, repeter: false, frequence: "semaine", fin: "" });
 
 export function Planning({ clientId, lectureSeule }) {
   const btnP = useBoutonPrincipal();
@@ -172,15 +178,29 @@ export function Planning({ clientId, lectureSeule }) {
   const g = classer(p.activites);
   const majF = (champ, v) => setF((prev) => ({ ...prev, [champ]: v }));
 
+  const nbOccurrences = f.repeter ? occurrencesSerie(f.date, f.frequence, f.fin).length : 0;
+  const serieIncomplete = f.repeter && nbOccurrences === 0;
+  const prete = f.titre.trim() && f.date && !serieIncomplete;
+
   const ajouter = () => {
     const titre = f.titre.trim();
-    if (!titre || !f.date) return;
-    p.noter({ titre, date: f.date, heure: f.heure || null, note: f.note.trim(), rappel_jours_avant: f.rappel, statut: "a_faire" });
+    if (!prete) return;
+    const base = { titre, date: f.date, heure: f.heure || null, note: f.note.trim(), rappel_jours_avant: f.rappel, statut: "a_faire" };
+    if (f.repeter) {
+      if (!p.noterSerie(base, f.frequence, f.fin)) return;
+    } else {
+      p.noter(base);
+    }
     setF(FORM_VIDE());
   };
   const supprimer = (a) => {
     if (typeof window !== "undefined" && !window.confirm(`Supprimer « ${a.titre} » de votre agenda ?`)) return;
     p.supprimer(a.id);
+  };
+  const supprimerSerie = (a) => {
+    const n = p.activites.filter((x) => x.serie_id === a.serie_id && x.statut !== "fait" && x.date >= aujourdhui()).length;
+    if (typeof window !== "undefined" && !window.confirm(`Supprimer les ${n} occurrences à venir de « ${a.titre} » ? (ce qui est déjà fait est gardé)`)) return;
+    p.supprimerSerie(a.serie_id);
   };
 
   const vide = p.charge && p.activites.length === 0;
@@ -236,17 +256,52 @@ export function Planning({ clientId, lectureSeule }) {
             rows={2}
             style={{ ...inputStyle, width: "100%", boxSizing: "border-box", resize: "vertical", fontFamily: "'Inter', sans-serif", lineHeight: 1.5, marginBottom: 10 }}
           />
-          <button onClick={ajouter} disabled={!f.titre.trim() || !f.date} style={{ ...btnP(VERT), opacity: !f.titre.trim() || !f.date ? 0.5 : 1 }}>
-            Ajouter à mon agenda
+
+          <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 12, marginBottom: 10 }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5, color: TOKENS.paper, cursor: "pointer" }}>
+              <input type="checkbox" checked={f.repeter} onChange={(e) => majF("repeter", e.target.checked)} aria-label="Répéter cette activité" style={{ width: 16, height: 16, accentColor: VERT }} />
+              Répéter cette activité
+            </label>
+            {f.repeter && (
+              <>
+                <div className="synchro-grid-2" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: 10, marginTop: 10 }}>
+                  <label style={{ fontSize: 12, color: MUTED }}>
+                    Fréquence
+                    <select value={f.frequence} onChange={(e) => majF("frequence", e.target.value)} aria-label="Fréquence de répétition" style={{ ...inputStyle, width: "100%", marginTop: 4, boxSizing: "border-box" }}>
+                      {FREQUENCES.map((fr) => (
+                        <option key={fr.key} value={fr.key}>
+                          {fr.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label style={{ fontSize: 12, color: MUTED }}>
+                    Jusqu'au
+                    <input type="date" value={f.fin} min={f.date} onChange={(e) => majF("fin", e.target.value)} aria-label="Répéter jusqu'au" style={{ ...inputStyle, width: "100%", marginTop: 4, boxSizing: "border-box" }} />
+                  </label>
+                </div>
+                <div style={{ fontSize: 12.5, color: nbOccurrences ? MUTED : TOKENS.clayText, marginTop: 8, lineHeight: 1.5 }}>
+                  {!f.fin
+                    ? "Choisissez jusqu'à quelle date répéter."
+                    : nbOccurrences === 0
+                      ? "La date de fin doit être après la date de début."
+                      : `${nbOccurrences} activité${nbOccurrences > 1 ? "s" : ""} ${f.frequence === "semaine" ? "chaque semaine" : "chaque mois"} seront créées (vous pourrez tout supprimer d'un geste).`}
+                </div>
+              </>
+            )}
+          </div>
+
+          <button onClick={ajouter} disabled={!prete} style={{ ...btnP(VERT), opacity: !prete ? 0.5 : 1 }}>
+            {f.repeter ? "Ajouter la série à mon agenda" : "Ajouter à mon agenda"}
           </button>
         </Carte>
       )}
 
       {vide && <EmptyState text={lectureSeule ? "Ce client n'a encore rien noté dans son agenda." : "Votre agenda est vide. Notez une première activité ci-dessus."} />}
 
-      <Groupe titre="En retard" couleur={TOKENS.clayText} activites={g.enRetard} accent={ARGILE} lectureSeule={lectureSeule} onFait={p.basculerFait} onSupprimer={supprimer} />
-      <Groupe titre="Aujourd'hui" couleur={TOKENS.ember} activites={g.aujourdhui} accent="rgba(226,113,29,0.45)" lectureSeule={lectureSeule} onFait={p.basculerFait} onSupprimer={supprimer} />
-      <Groupe titre="À venir" couleur={MUTED} activites={g.aVenir} accent={undefined} lectureSeule={lectureSeule} onFait={p.basculerFait} onSupprimer={supprimer} />
+      <Groupe titre="En retard" couleur={TOKENS.clayText} activites={g.enRetard} accent={ARGILE} lectureSeule={lectureSeule} onFait={p.basculerFait} onSupprimer={supprimer} onSupprimerSerie={supprimerSerie} />
+      <Groupe titre="Aujourd'hui" couleur={TOKENS.ember} activites={g.aujourdhui} accent="rgba(226,113,29,0.45)" lectureSeule={lectureSeule} onFait={p.basculerFait} onSupprimer={supprimer} onSupprimerSerie={supprimerSerie} />
+      <Groupe titre="À venir" couleur={MUTED} activites={g.aVenir} accent={undefined} lectureSeule={lectureSeule} onFait={p.basculerFait} onSupprimer={supprimer} onSupprimerSerie={supprimerSerie} />
 
       {g.faites.length > 0 && (
         <div>
@@ -256,7 +311,7 @@ export function Planning({ clientId, lectureSeule }) {
           {voirFaites && (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {g.faites.map((a) => (
-                <CarteActivite key={a.id} a={a} accent={undefined} lectureSeule={lectureSeule} onFait={p.basculerFait} onSupprimer={supprimer} />
+                <CarteActivite key={a.id} a={a} accent={undefined} lectureSeule={lectureSeule} onFait={p.basculerFait} onSupprimer={supprimer} onSupprimerSerie={supprimerSerie} />
               ))}
             </div>
           )}

@@ -60,6 +60,13 @@ export async function handlePlanning({ request, env, auth, path, method, h }) {
     const statut = b.statut === undefined ? existante?.statut || "a_faire" : b.statut;
     if (statut !== "a_faire" && statut !== "fait") throw new HttpError(400, "Statut invalide.");
 
+    // Identifiant de série (activités récurrentes) : nul pour une activité ponctuelle.
+    // Absent du corps = on garde celui déjà enregistré (ex. quand on bascule « fait »).
+    let serieId = b.serie_id === undefined ? existante?.serie_id ?? null : b.serie_id;
+    if (serieId !== null) {
+      if (typeof serieId !== "string" || !ID.test(serieId)) throw new HttpError(400, "Série invalide.");
+    }
+
     if (!existante) {
       const n = await env.DB.prepare("select count(*) as n from activites where client_id = ?").bind(clientId).first();
       if (n.n >= MAX_ACTIVITES_PAR_CLIENT) throw new HttpError(400, "Vous avez atteint le nombre maximum d'activités.");
@@ -71,11 +78,11 @@ export async function handlePlanning({ request, env, auth, path, method, h }) {
     const auteur = existante?.auteur || (mode === "coach" ? "coach" : "client");
 
     await env.DB.prepare(
-      `insert into activites (id, client_id, titre, date, heure, note, rappel_jours_avant, statut, fait_le, auteur, created_at, updated_at)
-       values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `insert into activites (id, client_id, titre, date, heure, note, rappel_jours_avant, statut, fait_le, auteur, serie_id, created_at, updated_at)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        on conflict(id) do update set titre = excluded.titre, date = excluded.date, heure = excluded.heure, note = excluded.note,
-         rappel_jours_avant = excluded.rappel_jours_avant, statut = excluded.statut, fait_le = excluded.fait_le, updated_at = excluded.updated_at`
-    ).bind(id, clientId, titre, date, heure, note, rappel, statut, faitLe, auteur, createdAt, now).run();
+         rappel_jours_avant = excluded.rappel_jours_avant, statut = excluded.statut, fait_le = excluded.fait_le, serie_id = excluded.serie_id, updated_at = excluded.updated_at`
+    ).bind(id, clientId, titre, date, heure, note, rappel, statut, faitLe, auteur, serieId, createdAt, now).run();
 
     const row = await env.DB.prepare("select * from activites where id = ?").bind(id).first();
     return json(row, existante ? 200 : 201);

@@ -13,6 +13,14 @@ export const MAX_TITRE = 200;
 export const MAX_NOTE = 1000;
 export const MAX_ACTIVITES_PAR_CLIENT = 2000;
 
+// Activités récurrentes : une activité qui se répète chaque semaine ou chaque mois.
+export const FREQUENCES = [
+  { key: "semaine", label: "Chaque semaine" },
+  { key: "mois", label: "Chaque mois" },
+];
+export const FREQUENCE_CLES = FREQUENCES.map((f) => f.key);
+export const MAX_OCCURRENCES = 60; // plafond de sécurité (plus d'un an de semaines, cinq ans de mois).
+
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
 export const aujourdhuiIso = (maintenant = new Date()) => maintenant.toISOString().slice(0, 10);
@@ -32,6 +40,30 @@ export function ecartJours(iso, jour = aujourdhuiIso()) {
   const a = new Date(iso.slice(0, 10) + "T00:00:00Z").getTime();
   const b = new Date(jour.slice(0, 10) + "T00:00:00Z").getTime();
   return Math.round((a - b) / 86400000);
+}
+
+/** Décale une date (AAAA-MM-JJ) de n mois, en calant sur le dernier jour quand le jour n'existe pas
+ *  (ex. 31 janv. + 1 mois → 28 févr.). On part toujours du jour d'origine pour éviter toute dérive. */
+export function decalerMois(iso, n) {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  const cible = new Date(Date.UTC(y, m - 1 + n, 1));
+  const dernierJour = new Date(Date.UTC(cible.getUTCFullYear(), cible.getUTCMonth() + 1, 0)).getUTCDate();
+  cible.setUTCDate(Math.min(d, dernierJour));
+  return cible.toISOString().slice(0, 10);
+}
+
+/** Liste des dates d'une série récurrente, de la date de début jusqu'à la date de fin incluse.
+ *  frequence = "semaine" (tous les 7 jours) ou "mois" (même quantième, calé si besoin).
+ *  Plafonnée à `max` occurrences. Renvoie [] si les entrées sont invalides. */
+export function occurrencesSerie(debut, frequence, fin, max = MAX_OCCURRENCES) {
+  if (!estDate(debut) || !estDate(fin) || !FREQUENCE_CLES.includes(frequence) || fin < debut) return [];
+  const dates = [];
+  for (let i = 0; i < max; i++) {
+    const d = frequence === "semaine" ? decalerJours(debut, 7 * i) : decalerMois(debut, i);
+    if (d > fin) break;
+    dates.push(d);
+  }
+  return dates;
 }
 
 /** Jour à partir duquel l'activité commence à être rappelée. */

@@ -4,12 +4,13 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { http } from "./http";
 import { nouvelId } from "./fichesStore";
+import { occurrencesSerie, aujourdhuiIso } from "../../shared/planning.js";
 
 const PREFIXE = "synchro-agenda-";
 const RELANCE_MS = 15000;
 const magasins = new Map();
 
-const CHAMPS = ["titre", "date", "heure", "note", "rappel_jours_avant", "statut"];
+const CHAMPS = ["titre", "date", "heure", "note", "rappel_jours_avant", "statut", "serie_id"];
 
 function lireLocal(clientId) {
   try {
@@ -160,9 +161,27 @@ class MagasinAgenda {
     return id;
   }
 
+  // Activité récurrente : crée à l'avance une vraie activité par occurrence (toutes reliées par le même serie_id).
+  // Renvoie le nombre d'occurrences créées (0 si les paramètres ne donnent aucune date).
+  noterSerie(base, frequence, fin) {
+    const dates = occurrencesSerie(base.date, frequence, fin);
+    if (!dates.length) return 0;
+    const serieId = nouvelId();
+    for (const date of dates) this.noter({ ...base, date, serie_id: serieId });
+    return dates.length;
+  }
+
   basculerFait(activite) {
     const statut = activite.statut === "fait" ? "a_faire" : "fait";
-    this.noter({ titre: activite.titre, date: activite.date, heure: activite.heure, note: activite.note, rappel_jours_avant: activite.rappel_jours_avant, statut }, activite.id);
+    this.noter({ titre: activite.titre, date: activite.date, heure: activite.heure, note: activite.note, rappel_jours_avant: activite.rappel_jours_avant, statut, serie_id: activite.serie_id ?? null }, activite.id);
+  }
+
+  // Supprime d'un coup les occurrences futures encore à faire d'une série (on garde le passé et le fait).
+  supprimerSerie(serieId) {
+    const jour = aujourdhuiIso();
+    const aSupprimer = this.activites.filter((a) => a.serie_id === serieId && a.statut !== "fait" && a.date >= jour);
+    for (const a of aSupprimer) this.supprimer(a.id);
+    return aSupprimer.length;
   }
 
   supprimer(id) {
@@ -210,8 +229,10 @@ export function usePlanning(clientId) {
   return {
     ...etat,
     noter: (valeurs, id) => m?.noter(valeurs, id),
+    noterSerie: (base, frequence, fin) => m?.noterSerie(base, frequence, fin),
     basculerFait: (activite) => m?.basculerFait(activite),
     supprimer: (id) => m?.supprimer(id),
+    supprimerSerie: (serieId) => m?.supprimerSerie(serieId),
     reessayer: () => m?.envoyer(),
   };
 }
