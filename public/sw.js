@@ -52,11 +52,26 @@ self.addEventListener("message", (e) => {
   );
 });
 
-// Rappels « Mon agenda » : le serveur envoie un signal (sans contenu), on affiche un message générique.
+// Rappels « Mon agenda » : si le serveur a joint un message chiffré, on affiche le nom de
+// l'activité ; sinon (push sans contenu), on retombe sur un message générique.
 self.addEventListener("push", (e) => {
+  let titre = "SYNCHRO";
+  let corps = "Vous avez des activités à ne pas oublier.";
+  if (e.data) {
+    try {
+      const d = e.data.json();
+      if (d && typeof d === "object") {
+        if (d.titre) titre = d.titre;
+        if (d.corps) corps = d.corps;
+      }
+    } catch {
+      const t = e.data.text();
+      if (t) corps = t;
+    }
+  }
   e.waitUntil(
-    self.registration.showNotification("SYNCHRO", {
-      body: "Vous avez des activités à ne pas oublier.",
+    self.registration.showNotification(titre, {
+      body: corps,
       icon: "/icones/icone-192.png",
       badge: "/icones/favicon.png",
       tag: "synchro-agenda",
